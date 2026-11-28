@@ -190,8 +190,15 @@ function setLiveBadge(panel) {
 }
 
 function animateNumber(element, target, suffix = "") {
+  const missing = target == null ||
+    (typeof target === "string" && target.trim() === "") ||
+    (typeof target === "number" && target === 0);
+  if (missing) {
+    element.textContent = "—";
+    return;
+  }
   if (!Number.isFinite(Number(target))) {
-    element.textContent = target == null ? "Not set" : String(target);
+    element.textContent = String(target);
     return;
   }
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -244,7 +251,7 @@ function addTextStat(panel, label, value) {
   const item = document.createElement("div");
   item.className = "platform-stat platform-stat-text";
   const title = document.createElement("strong");
-  title.textContent = value || "Not set";
+  title.textContent = value == null || (typeof value === "string" && value.trim() === "") ? "—" : value;
   const text = document.createElement("span");
   text.textContent = label;
   item.append(title, text);
@@ -263,15 +270,19 @@ async function loadManualStats() {
     manual = await response.json();
   } catch {
     for (const panel of statsById.values()) {
-      panel.querySelector(".stats-skeleton")?.remove();
-      panel.classList.remove("is-loading");
       const fallback = document.createElement("p");
       fallback.className = "stats-fallback";
       fallback.textContent = "Stats could not be loaded. Please check back later.";
       panel.append(fallback);
     }
-    return;
+  } finally {
+    for (const panel of statsById.values()) {
+      panel.querySelector(".stats-skeleton")?.remove();
+      panel.classList.remove("is-loading");
+    }
   }
+
+  if (!manual) return;
 
   const instagram = manual.instagram ?? {};
   const instagramPanel = statsById.get("instagram");
@@ -292,22 +303,28 @@ async function loadManualStats() {
   setManualBadge(spotifyPanel);
   addStat(spotifyPanel, "public playlists", spotify.publicPlaylists);
   addStat(spotifyPanel, "followers", spotify.followers);
-  addTextStat(spotifyPanel, "currently on repeat", spotify.onRepeat?.track ? `${spotify.onRepeat.track} — ${spotify.onRepeat.artist ?? ""}`.trim() : "Not set");
+  addTextStat(spotifyPanel, "currently on repeat", spotify.onRepeat?.track ? `${spotify.onRepeat.track} — ${spotify.onRepeat.artist ?? ""}`.trim() : "—");
   addTextStat(spotifyPanel, "top genre", spotify.topGenre);
 
   const letterboxd = manual.letterboxd ?? {};
   const letterboxdPanel = statsById.get("letterboxd");
   setManualBadge(letterboxdPanel);
-  addStat(letterboxdPanel, "films watched this year", letterboxd.filmsWatchedThisYear);
+  addStat(letterboxdPanel, "films this year", letterboxd.filmsWatchedThisYear);
   addStat(letterboxdPanel, "total films", letterboxd.totalFilms);
-  addTextStat(letterboxdPanel, "average rating", letterboxd.averageRating == null ? "Not set" : `${letterboxd.averageRating} / 5`);
+  addTextStat(letterboxdPanel, "average rating", letterboxd.averageRating == null || letterboxd.averageRating === 0 ? "—" : `${letterboxd.averageRating} / 5`);
   renderWatchedFilms(letterboxdPanel, letterboxd.lastWatched ?? []);
   fetchLetterboxdRss(letterboxdPanel);
 
   const telegram = manual.telegram ?? {};
   const telegramPanel = statsById.get("telegram");
   setManualBadge(telegramPanel);
-  if (telegram.isChannel && telegram.subscribers != null) addStat(telegramPanel, "subscribers", telegram.subscribers);
+  if (telegram.isChannel && telegram.subscribers != null && telegram.subscribers !== 0) {
+    addStat(telegramPanel, "subscribers", telegram.subscribers);
+  } else {
+    telegramPanel.querySelector(".stats-skeleton")?.remove();
+    telegramPanel.classList.remove("is-loading");
+    addTextStat(telegramPanel, "Telegram", "Message me on Telegram · @meqione");
+  }
 
   const youtube = manual.youtube ?? {};
   const youtubePanel = statsById.get("youtube");
@@ -443,11 +460,13 @@ async function renderGitHubStats() {
     addStat(card, "followers", data.followers);
   } catch {
     card.replaceChildren(heading);
-    card.classList.remove("is-loading");
     const fallback = document.createElement("p");
     fallback.className = "stats-fallback";
     fallback.textContent = "GitHub stats are unavailable right now. You can still visit my profile.";
     card.append(fallback);
+  } finally {
+    card.querySelector(".stats-skeleton")?.remove();
+    card.classList.remove("is-loading");
   }
 }
 
