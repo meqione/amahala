@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07080d">
+    <meta name="description" content="Projects by Maharram Verdiyev. [TODO: Add a concise description of your projects.]">
+    <meta property="og:title" content="Maharram Verdiyev | Projects">
+    <meta property="og:description" content="Projects by Maharram Verdiyev. [TODO: Add a concise description of your projects.]">
+    <meta property="og:type" content="website">
+    <title>Maharram Verdiyev | Projects</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/pages/projects.css">
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/pages/projects.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header" data-open="false">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+          <span class="brand-mark" aria-hidden="true">MV</span>
+          <span class="brand-name">Maharram Verdiyev</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+        </button>
+        <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+          <ul>
+            <li><a href="index.html" data-page="index.html">Home</a></li>
+            <li><a href="about.html" data-page="about.html">About</a></li>
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main class="container page-content projects-page" id="main-content">
+      <header class="projects-heading">
+        <p class="eyebrow">PROJECT LOG</p>
+        <h1>Projects</h1>
+      </header>
+      <div class="project-filters" role="group" aria-label="Filter projects by tool" data-project-filters></div>
+      <p class="filter-status" aria-live="polite" data-filter-status></p>
+      <section class="projects-grid" aria-label="Project list" data-project-grid></section>
+    </main>
+    <dialog class="project-dialog" aria-labelledby="project-dialog-title" data-project-dialog>
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <div>
+            <p class="eyebrow">PROJECT DETAILS</p>
+            <h2 id="project-dialog-title" data-dialog-title></h2>
+          </div>
+          <button class="dialog-close" type="button" aria-label="Close project details" data-dialog-close>
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </header>
+        <div class="dialog-content">
+          <div class="detail-sections">
+            <section>
+              <h3>What it is</h3>
+              <p data-detail-description></p>
+            </section>
+            <section>
+              <h3>My role</h3>
+              <p data-detail-role></p>
+            </section>
+            <section>
+              <h3>What I built/learned</h3>
+              <p data-detail-learned></p>
+            </section>
+            <section>
+              <h3>Challenges</h3>
+              <p data-detail-challenges></p>
+            </section>
+            <section>
+              <h3>Result</h3>
+              <p data-detail-result></p>
+            </section>
+          </div>
+          <section class="dialog-gallery" aria-labelledby="gallery-heading">
+            <h3 id="gallery-heading">Image gallery</h3>
+            <div class="gallery-grid" data-project-gallery></div>
+          </section>
+          <section class="dialog-links" aria-labelledby="project-links-heading">
+            <h3 id="project-links-heading">Links</h3>
+            <ul data-project-links></ul>
+          </section>
+        </div>
+      </div>
+    </dialog>
+    <dialog class="lightbox-dialog" aria-label="Project image" data-lightbox-dialog>
+      <button class="dialog-close lightbox-close" type="button" aria-label="Close image" data-lightbox-close>
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <figure>
+        <img src="" alt="" data-lightbox-image>
+        <figcaption data-lightbox-caption></figcaption>
+      </figure>
+    </dialog>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>
+        <p class="footer-note">Built with HTML, CSS, JS and AI assistance</p>
+        <ul class="social-links" aria-label="Social links">
+          <li>
+            <a href="https://github.com/meqione/amahala" aria-label="GitHub repository">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://az.linkedin.com/in/maharram-verdiyev-018414382" aria-label="LinkedIn profile">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z"/></svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

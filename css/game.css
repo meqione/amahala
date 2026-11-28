@@ -1,0 +1,19 @@
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}

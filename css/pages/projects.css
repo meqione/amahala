@@ -1,0 +1,341 @@
+.projects-page {
+  padding-block: 3rem 5rem;
+}
+
+.projects-heading {
+  margin-bottom: 2rem;
+}
+
+.projects-heading .eyebrow {
+  margin-bottom: 0.75rem;
+}
+
+.projects-heading h1 {
+  margin-bottom: 0;
+  font-size: 2.5rem;
+}
+
+.project-filters {
+  display: flex;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-chip {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.filter-chip:hover,
+.filter-chip[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.filter-status {
+  min-height: 1.5rem;
+  margin-bottom: 1.25rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.project-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  background: var(--color-surface);
+}
+
+.project-card[hidden] {
+  display: none;
+}
+
+.project-cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+}
+
+.project-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  place-items: center;
+  color: var(--color-muted);
+  background-color: var(--color-surface-raised);
+  background-image:
+    linear-gradient(rgb(161 168 201 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(161 168 201 / 5%) 1px, transparent 1px);
+  background-size: 1.25rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.project-card-body {
+  display: flex;
+  padding: 1.25rem;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.project-card h2 {
+  margin-bottom: 0.6rem;
+  font-size: 1.25rem;
+}
+
+.project-card-description {
+  margin-bottom: 1rem;
+  color: var(--color-muted);
+}
+
+.project-tools {
+  display: flex;
+  margin: auto 0 1.25rem;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  list-style: none;
+}
+
+.details-button {
+  gap: 0.5rem;
+}
+
+.project-dialog,
+.lightbox-dialog {
+  width: min(52rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.45rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 55%);
+}
+
+.project-dialog::backdrop,
+.lightbox-dialog::backdrop {
+  background: rgb(3 4 9 / 82%);
+  backdrop-filter: blur(5px);
+}
+
+.dialog-shell {
+  display: flex;
+  max-height: calc(100dvh - 2rem);
+  flex-direction: column;
+}
+
+.dialog-header {
+  display: flex;
+  padding: 1.1rem 1.25rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dialog-header .eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.dialog-close {
+  display: grid;
+  width: 2.75rem;
+  min-width: 2.75rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.dialog-close:hover {
+  border-color: var(--color-pink);
+  color: var(--color-pink);
+}
+
+.dialog-content {
+  overflow-y: auto;
+  padding: 1.25rem;
+}
+
+.detail-sections {
+  display: grid;
+  gap: 0;
+}
+
+.detail-sections section,
+.dialog-gallery,
+.dialog-links {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.detail-sections section:first-child {
+  padding-top: 0;
+}
+
+.detail-sections h3,
+.dialog-gallery h3,
+.dialog-links h3 {
+  margin-bottom: 0.45rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.detail-sections p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.dialog-gallery,
+.dialog-links {
+  border-bottom: 0;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.gallery-item {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  background: var(--color-surface-raised);
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+button.gallery-item {
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.gallery-placeholder {
+  display: grid;
+  height: 100%;
+  padding: 1rem;
+  place-items: center;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.dialog-links ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  list-style: none;
+}
+
+.dialog-links a {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+}
+
+.dialog-links li {
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.lightbox-dialog {
+  width: min(72rem, calc(100% - 2rem));
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translateY(calc(-100% - 0.5rem));
+}
+
+.lightbox-dialog figure {
+  margin: 0;
+  text-align: center;
+}
+
+.lightbox-dialog img {
+  width: 100%;
+  max-height: 75dvh;
+  object-fit: contain;
+}
+
+.lightbox-dialog figcaption {
+  margin-top: 0.75rem;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+@media (min-width: 42rem) {
+  .projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .projects-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,60 @@
+.button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-background);
+  background: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover {
+  border-color: var(--color-neon-green);
+  color: var(--color-background);
+  background: var(--color-neon-green);
+}
+
+.button-secondary {
+  color: var(--color-cyan);
+  background: transparent;
+}
+
+.button-secondary:hover {
+  color: var(--color-background);
+}
+
+.card {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.chip,
+.badge {
+  display: inline-flex;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.55rem;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.badge-success {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+
+.badge-warning {
+  border-color: var(--color-pink);
+  color: var(--color-pink);
+}

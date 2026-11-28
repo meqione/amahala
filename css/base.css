@@ -1,0 +1,125 @@
+:root {
+  color-scheme: dark;
+  --color-background: #07080d;
+  --color-surface: #0f1220;
+  --color-surface-raised: #161a2e;
+  --color-border: #232845;
+  --color-text: #e8eaf6;
+  --color-muted: #a1a8c9;
+  --color-cyan: #00e5ff;
+  --color-violet: #b26bff;
+  --color-neon-green: #39ff88;
+  --color-pink: #ff4d8d;
+  --font-body: "Space Grotesk", "Trebuchet MS", sans-serif;
+  --font-mono: "JetBrains Mono", "Courier New", monospace;
+  --font-pixel: "Press Start 2P", "Courier New", monospace;
+  font-family: var(--font-body);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 20rem;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-text);
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(ellipse at 12% 18%, rgb(0 229 255 / 8%), transparent 34rem),
+    radial-gradient(ellipse at 88% 55%, rgb(178 107 255 / 8%), transparent 38rem),
+    linear-gradient(rgb(161 168 201 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(161 168 201 / 5%) 1px, transparent 1px);
+  background-size: auto, auto, 2rem 2rem, 2rem 2rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+a {
+  color: inherit;
+  font: inherit;
+}
+
+a {
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-cyan);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-neon-green);
+  outline-offset: 4px;
+}
+
+::selection {
+  color: var(--color-background);
+  background: var(--color-cyan);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(2rem, 8vw, 3.5rem);
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.eyebrow,
+.code-label {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.pixel-label {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  line-height: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
