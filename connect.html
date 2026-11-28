@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07080d">
+    <meta name="description" content="Connect with Maharram Verdiyev.">
+    <meta property="og:title" content="Maharram Verdiyev | Connect">
+    <meta property="og:description" content="Connect with Maharram Verdiyev.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/images/og-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Maharram Verdiyev | Connect">
+    <meta name="twitter:description" content="Connect with Maharram Verdiyev.">
+    <meta name="twitter:image" content="assets/images/og-preview.png">
+    <title>Maharram Verdiyev | Connect</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/pages/connect.css">
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/pages/connect.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header" data-open="false">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+          <span class="brand-mark" aria-hidden="true">MV</span>
+          <span class="brand-name">Maharram Verdiyev</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+        </button>
+        <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+          <ul>
+            <li><a href="index.html" data-page="index.html">Home</a></li>
+            <li><a href="about.html" data-page="about.html">About</a></li>
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+            <li><a href="connect.html" data-page="connect.html">Connect</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container page-content connect-page" id="main-content">
+      <section class="connect-hero" aria-labelledby="connect-title">
+        <div class="connect-avatar-wrap">
+          <img class="connect-avatar" src="assets/images/profile/me.jpg" alt="" width="600" height="600" loading="eager" fetchpriority="high" data-connect-avatar>
+          <div class="connect-avatar-fallback" data-connect-avatar-fallback hidden>
+            <span>MV</span>
+            <small>[TODO: Add assets/images/profile/me.jpg.]</small>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">PARTY LOBBY</p>
+          <h1 id="connect-title">Add me as a friend.</h1>
+          <p class="connect-intro">I'm Maharram; these are the places where I share my work, learning, and the people I connect with.</p>
+          <p class="connect-status" aria-live="polite" data-connect-status></p>
+        </div>
+      </section>
+
+      <section class="social-section" aria-label="Social accounts">
+        <div class="social-grid" data-social-grid></div>
+        <article class="github-stats" data-github-stats aria-live="polite"></article>
+      </section>
+    </main>
+
+    <div class="connect-toast-region" data-connect-toast aria-live="polite" aria-atomic="false"></div>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>
+        <p class="footer-note">Built with HTML, CSS, JS and AI assistance</p>
+        <ul class="social-links" aria-label="Social links">
+          <li><a href="https://github.com/meqione/amahala" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg></a></li>
+          <li><a href="https://az.linkedin.com/in/maharram-verdiyev-018414382" aria-label="LinkedIn profile"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z"/></svg></a></li>
+        </ul>
+        <a class="footer-connect" href="connect.html">Connect ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>

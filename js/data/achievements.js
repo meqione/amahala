@@ -69,4 +69,11 @@ export const achievements = [
     icon: "BS",
     xpReward: 0,
   },
+  {
+    id: "party-leader",
+    title: "Party Leader",
+    hint: "Visit 3 different social platforms.",
+    icon: "PL",
+    xpReward: 15,
+  },
 ];

@@ -1,5 +1,6 @@
 import { profile } from "../data/profile.js";
 import { projects } from "../data/projects.js";
+import { getGameState, getXPProgress } from "../game/xp.js";
 
 document.querySelector("[data-profile-name]").textContent = profile.name;
 document.querySelector("[data-profile-tagline]").textContent = profile.tagline;
@@ -53,6 +54,33 @@ for (const tool of featuredProject.tools) {
 
 featuredContainer.append(projectTitle, projectDescription, toolList);
 document.querySelector("[data-profile-github]").href = profile.links.github;
+
+function renderPlayerStatus() {
+  const progress = getXPProgress();
+  const state = getGameState();
+  const title = document.querySelector("[data-player-status-title]");
+  const copy = document.querySelector("[data-player-status-copy]");
+  const bar = document.querySelector("[data-home-xp-bar]");
+  const fill = document.querySelector("[data-home-xp-fill]");
+  if (!title || !copy || !bar || !fill) return;
+
+  if (!state.started && progress.xp === 0) {
+    title.textContent = "Press start";
+    copy.textContent = "No progress recorded yet.";
+  } else {
+    title.textContent = `Level ${progress.level}`;
+    copy.textContent = `${progress.xp} XP · ${progress.achievements} achievements`;
+  }
+
+  bar.setAttribute("aria-valuemax", String(progress.nextLevelXP));
+  bar.setAttribute("aria-valuemin", String(progress.currentLevelXP));
+  bar.setAttribute("aria-valuenow", String(progress.xp));
+  fill.style.width = `${progress.progress}%`;
+}
+
+renderPlayerStatus();
+window.addEventListener("xp:change", renderPlayerStatus);
+window.addEventListener("game:viewchange", renderPlayerStatus);
 
 const canUseMotion =
   window.matchMedia("(hover: hover) and (pointer: fine)").matches &&

@@ -1,6 +1,9 @@
 import { initVisits } from "./game/visits.js";
+import { initSound } from "./game/sound.js";
 
 initVisits();
+initSound();
+window.requestAnimationFrame(() => document.body.classList.add("page-ready"));
 
 const header = document.querySelector(".site-header");
 const menuButton = document.querySelector(".menu-toggle");

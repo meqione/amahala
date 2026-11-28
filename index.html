@@ -8,6 +8,13 @@
     <meta property="og:title" content="Maharram Verdiyev | Home">
     <meta property="og:description" content="Portfolio of Maharram Verdiyev. [TODO: Add a concise home page description.]">
     <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/images/og-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Maharram Verdiyev | Home">
+    <meta name="twitter:description" content="Portfolio of Maharram Verdiyev.">
+    <meta name="twitter:image" content="assets/images/og-preview.png">
     <title>Maharram Verdiyev | Home</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +43,7 @@
             <li><a href="index.html" data-page="index.html">Home</a></li>
             <li><a href="about.html" data-page="about.html">About</a></li>
             <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+            <li><a href="connect.html" data-page="connect.html">Connect</a></li>
           </ul>
         </nav>
       </div>
@@ -54,7 +62,7 @@
         </div>
         <div class="home-portrait" data-reveal>
           <figure class="profile-frame">
-            <img class="profile-photo" src="assets/images/profile/me.jpg" alt="" data-profile-image>
+            <img class="profile-photo" src="assets/images/profile/me.jpg" alt="" width="600" height="600" loading="eager" fetchpriority="high" data-profile-image>
             <div class="profile-avatar" data-profile-avatar hidden>
               <span class="profile-initials" data-profile-initials aria-hidden="true"></span>
               <span class="profile-fallback-note">[TODO: Add assets/images/profile/me.jpg.]</span>
@@ -74,6 +82,15 @@
           <h2>Featured project</h2>
           <div class="featured-content" data-featured-project></div>
           <a class="featured-link" href="projects.html">See all projects <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="card player-status-card" data-reveal>
+          <p class="eyebrow">PLAYER STATUS</p>
+          <h2 data-player-status-title>Press start</h2>
+          <p data-player-status-copy>No progress recorded yet.</p>
+          <div class="player-status-progress" role="progressbar" aria-label="Player experience" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0" data-home-xp-bar>
+            <span data-home-xp-fill></span>
+          </div>
+          <a class="featured-link" href="about.html">Open player profile <span aria-hidden="true">→</span></a>
         </article>
       </section>
 
@@ -105,6 +122,7 @@
             </a>
           </li>
         </ul>
+        <a class="footer-connect" href="connect.html">Connect ↗</a>
       </div>
     </footer>
     <script type="module" src="js/pages/home.js"></script>

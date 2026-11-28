@@ -12,6 +12,8 @@ const DEFAULT_STATE = {
   openedProjects: [],
   miniGamesCompleted: [],
   easterEggsFound: [],
+  clickedPlatforms: [],
+  partyLeader: false,
   bossDefeated: false,
   resumeRewardUnlocked: false,
   classicView: false,
@@ -40,6 +42,7 @@ for (const key of [
   "openedProjects",
   "miniGamesCompleted",
   "easterEggsFound",
+  "clickedPlatforms",
 ]) {
   state[key] = Array.isArray(state[key])
     ? [...new Set(state[key].filter((value) => typeof value === "string"))]
@@ -302,4 +305,29 @@ export function unlockBossReward({ skipped = false } = {}) {
 
   addXP(skipped ? 10 : 50, skipped ? "Boss skipped" : "Bug Slayer: Boss defeated");
   return true;
+}
+
+export function recordPlatformClick(platformId) {
+  if (typeof platformId !== "string") return { firstClick: false, partyLeader: false };
+
+  if (!state.clickedPlatforms.includes(platformId)) {
+    state.clickedPlatforms.push(platformId);
+    saveState();
+    addXP(5, `Connected on ${platformId}`);
+
+    if (state.clickedPlatforms.length >= 3 && !state.partyLeader) {
+      state.partyLeader = true;
+      saveState();
+      unlockAchievement("party-leader", 15);
+      return { firstClick: true, partyLeader: true };
+    }
+
+    return { firstClick: true, partyLeader: false };
+  }
+
+  return { firstClick: false, partyLeader: state.partyLeader };
+}
+
+export function getClickedPlatformIds() {
+  return [...state.clickedPlatforms];
 }

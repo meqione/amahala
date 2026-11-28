@@ -41,6 +41,7 @@ function evaluate() {
   if (state.bossDefeated) unlock("bug-slayer");
   if (state.easterEggsFound?.length > 0) unlock("secret-seeker");
   if (state.miniGamesCompleted?.length > 0) unlock("pathfinder");
+  if (state.partyLeader || state.clickedPlatforms?.length >= 3) unlock("party-leader");
 }
 
 export function render() {
@@ -85,6 +86,7 @@ export function initAchievements() {
   window.addEventListener("page:visited", evaluate);
   window.addEventListener("minigame:completed", evaluate);
   window.addEventListener("easteregg:found", evaluate);
+  window.addEventListener("achievement:unlocked", evaluate);
   window.addEventListener("game:unlocked", () => {
     for (const achievement of achievements) unlockAchievement(achievement.id, 0);
     render();

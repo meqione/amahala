@@ -8,6 +8,13 @@
     <meta property="og:title" content="Maharram Verdiyev | About">
     <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
     <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/images/og-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Maharram Verdiyev | About">
+    <meta name="twitter:description" content="About Maharram Verdiyev.">
+    <meta name="twitter:image" content="assets/images/og-preview.png">
     <title>Maharram Verdiyev | About</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,6 +44,7 @@
             <li><a href="index.html" data-page="index.html">Home</a></li>
             <li><a href="about.html" data-page="about.html">About</a></li>
             <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+            <li><a href="connect.html" data-page="connect.html">Connect</a></li>
           </ul>
         </nav>
       </div>
@@ -57,8 +65,9 @@
       <div class="hud-actions">
         <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
         <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+        <button class="hud-button" type="button" aria-pressed="false" data-sound-toggle>Sound: off</button>
         <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
-        <button class="hud-button terminal-open-button" type="button" aria-label="Open command terminal" data-terminal-open>&gt;_</button>
+        <button class="hud-button" type="button" aria-label="Open command terminal" data-terminal-open>&gt;_</button>
       </div>
     </aside>
     <main class="container page-content about-page" id="main-content">
@@ -75,7 +84,7 @@
           <article class="character-card game-panel" data-character-card>
             <div class="character-intro">
               <figure class="character-portrait">
-                <img class="character-photo" src="assets/images/profile/me.jpg" alt="" data-character-photo>
+                <img class="character-photo" src="assets/images/profile/me.jpg" alt="" width="600" height="600" loading="eager" fetchpriority="high" data-character-photo>
                 <div class="character-avatar" data-character-avatar hidden>
                   <span data-character-initials aria-hidden="true"></span>
                   <small>[TODO: Add assets/images/profile/me.jpg.]</small>
@@ -177,6 +186,7 @@
             </a>
           </li>
         </ul>
+        <a class="footer-connect" href="connect.html">Connect ↗</a>
       </div>
     </footer>
   </body>
