@@ -21687,3 +21687,64972 @@ Changed `about.html`, `css/pages/about.css`, `css/game.css`, `js/pages/about.js`
 **Suggested commit:** `Add character card and interactive skill tree`
 
 I’ll pause here for your feedback before the next step.
+
+---
+
+_**User (2026-11-28 18:58:20Z)**_
+
+/compact
+
+---
+
+_**Agent (copilot/auto)**_
+
+Compacted conversation.
+
+---
+
+_**User (2026-11-28 18:59:10Z)**_
+
+Step 7 — About, part 3: Quest Log + Achievements (js/game/quests.js, achievements.js, js/data/achievements.js, js/game/visits.js).
+
+Quest Log: a vertical timeline built from quests.js (type: education | course | project | activity; title; period; status: completed | in-progress; description; "loot" = what I learned). Cards look like game quests: type badge, status stamp, XP reward. Collapsed by default; opening a quest for the first time gives +10 XP and marks it "claimed". Filter chips by type.
+
+Achievements: 8-10 badges that listen to game events (xp:change, level:up, skill unlocked, quest opened, project:opened, page visits, mini-game, easter eggs). Locked badges show as silhouettes with a hint. Examples (adapt to my real activities): "First Steps" (first visit), "Skill Collector" (5 skills), "Quest Reader" (all quests), "Explorer" (visited Home, About and Projects), "Night Owl" (visit between 22:00 and 05:00), "Curious Mind" (opened 3 project details). Unlocking = toast + XP, saved via storage.js. Page visits must be recorded on every page by a tiny shared module loaded from js/main.js.
+
+---
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.js`
+
+**Input:**
+
+- endLine: `260`
+- filePath: `e:\z\amahala\js\pages\about.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { profile } from "../data/profile.js";
+import { skills } from "../data/skills.js";
+import { quests } from "../data/quests.js";
+import { initHUD } from "../game/hud.js";
+import { initSkillTree } from "../game/skilltree.js";
+import {
+  awardFirstVisitXP,
+  getGameState,
+  hasSavedProgressOnLoad,
+  markGameStarted,
+  setClassicView,
+  startNewGame,
+} from "../game/xp.js";
+
+const startScreen = document.querySelector("[data-start-screen]");
+const continueButton = document.querySelector("[data-continue-game]");
+const gameHUD = document.querySelector("[data-game-hud]");
+const gameContent = document.querySelector("[data-game-content]");
+const classicResume = document.querySelector("[data-classic-resume]");
+const classicControls = document.querySelector("[data-classic-controls]");
+
+function appendElement(parent, tagName, text, className = "") {
+  const element = document.createElement(tagName);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+function appendList(parent, items) {
+  const list = document.createElement("ul");
+  for (const item of items) appendElement(list, "li", item);
+  parent.append(list);
+}
+
+function renderCharacter() {
+  const character = document.querySelector("[data-classic-character]");
+  character.replaceChildren();
+  appendElement(character, "h3", profile.name);
+  appendElement(character, "p", profile.tagline, "resume-tagline");
+  for (const sentence of profile.about) appendElement(character, "p", sentence);
+
+  appendElement(character, "h3", "Currently");
+  appendElement(character, "p", profile.currently);
+
+  appendElement(character, "h3", "Education");
+  appendElement(
+    character,
+    "p",
+    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
+  );
+
+  appendElement(character, "h3", "Interests");
+  appendElement(character, "p", profile.interes
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `quests.js`
+
+**Input:**
+
+- endLine: `200`
+- filePath: `e:\z\amahala\js\data\quests.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const quests = [
+  {
+    title: "[TODO: Add activity title.]",
+    period: "[TODO: Add period.]",
+    description:
+      "After 8 years of participating in amateur dance classes, I was awarded a diploma in recognition of my achievement. I am now qualified to teach dance classes as a professional dancer.",
+    learned: "[TODO: Add what you learned.]",
+  },
+];
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `xp.js`
+
+**Input:**
+
+- endLine: `260`
+- filePath: `e:\z\amahala\js\game\xp.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+
+const DEFAULT_STATE = {
+  xp: 0,
+  achievements: 0,
+  achievementTotal: 0,
+  classicView: false,
+  firstVisitAwarded: false,
+  started: false,
+  unlockedEverything: false,
+  unlockedSkills: [],
+};
+
+const savedStateOnLoad = loadGameState();
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+state.achievements = Number.isFinite(state.achievements)
+  ? Math.max(0, state.achievements)
+  : 0;
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+  ? Math.max(0, state.achievementTotal)
+  : 0;
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+  : [];
+
+export function hasSavedProgressOnLoad() {
+  return savedStateOnLoad !== null;
+}
+
+export function getGameState() {
+  return { ...state };
+}
+
+export function getUnlockedSkillIds() {
+  return [...state.unlockedSkills];
+}
+
+export function unlockSkill(skillId) {
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+    return false;
+  }
+
+  state.unlockedSkills.push(skillId);
+  saveState();
+  window.dispatchEvent(
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+  );
+  return true;
+}
+
+export function getXPProgress() {
+  let level = 1;
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+    level = index + 1;
+  }
+
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+  const progress = level === LEVEL_THRESHOLDS.length
+    ? 100
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+
+  return {
+    level,
+    xp: state.xp,
+    currentLevelX
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `main.js`
+
+**Input:**
+
+- endLine: `220`
+- filePath: `e:\z\amahala\js\main.js`
+- startLine: `1`
+
+**Result:**
+
+```
+const header = document.querySelector(".site-header");
+const menuButton = document.querySelector(".menu-toggle");
+const navigation = document.querySelector("#primary-navigation");
+
+const currentPage = window.location.pathname.endsWith("/")
+  ? "index.html"
+  : window.location.pathname.split("/").pop();
+
+for (const link of document.querySelectorAll("[data-page]")) {
+  if (link.dataset.page === currentPage) {
+    link.setAttribute("aria-current", "page");
+  }
+}
+
+function closeMenu() {
+  header.dataset.open = "false";
+  menuButton.setAttribute("aria-expanded", "false");
+  menuButton.setAttribute("aria-label", "Open navigation menu");
+}
+
+menuButton.addEventListener("click", () => {
+  const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
+  header.dataset.open = String(!isExpanded);
+  menuButton.setAttribute("aria-expanded", String(!isExpanded));
+  menuButton.setAttribute(
+    "aria-label",
+    isExpanded ? "Open navigation menu" : "Close navigation menu",
+  );
+});
+
+navigation.addEventListener("click", (event) => {
+  if (event.target.closest("a")) {
+    closeMenu();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && header.dataset.open === "true") {
+    closeMenu();
+    menuButton.focus();
+  }
+});
+
+document.querySelector("#current-year").textContent = String(new Date().getFullYear());
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.html`
+
+**Input:**
+
+- endLine: `220`
+- filePath: `e:\z\amahala\about.html`
+- startLine: `1`
+
+**Result:**
+
+```
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07080d">
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:title" content="Maharram Verdiyev | About">
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:type" content="website">
+    <title>Maharram Verdiyev | About</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/pages/about.css">
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/pages/about.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header" data-open="false">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+          <span class="brand-mark" aria-hidden="true">MV</span>
+          <span class="brand-name">
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `game.css`, lines 1 to 260
+
+**Input:**
+
+- endLine: `260`
+- filePath: `e:\z\amahala\css\game.css`
+- startLine: `1`
+
+**Result:**
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.game-hud {
+  position: sticky;
+  z-index: 9;
+  top: 4.5rem;
+  display: grid;
+  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(15 18 32 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.game-hud[hidden],
+.game-sections[hidden],
+.classic-resume[hidden],
+.classic-controls[hidden] {
+  display: none;
+}
+
+.hud-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud-avatar {
+  display: grid;
+  width: 2rem;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-level {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.25rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.hud-xp {
+  display: flex;
+  min-width: 7rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xp-track {
+  flex: 1;
+}
+
+.xp-fill {
+  display: block;
+  transition: width 350ms ease;
+}
+
+.xp-readout {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.hud-achievements {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-achievements span {
+  margin-left: 0.25rem;
+  color: var(--color-neon-green);
+}
+
+.hud-actions {
+  display: flex;
+  grid-column: 1;
+  justify
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Completed: *Build character card and tree* (3/4)
+
+- [x] Inspect character and skill data
+- [x] Define skill tree data
+- [x] Build character card and tree
+- [ ] Validate unlock and panel flows
+
+**Result:**
+
+```
+Successfully wrote todo list
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for regex `quest-|achievement|xp-track|data-skill|game-section` (`**/css/**/*.css`), 15 results
+
+**Input:**
+
+- includePattern: `css/**/*.css`
+- isRegexp: `true`
+- maxResults: `100`
+- query: `quest-|achievement|xp-track|data-skill|game-section`
+
+**Result:**
+
+```
+Found 15 matches in 2 files for "quest-|achievement|xp-track|data-skill|game-section"
+
+css/game.css
+22:.game-sections[hidden],
+75:.xp-track {
+91:.hud-achievements {
+99:.hud-achievements span {
+211:.game-toast-achievement,
+250:  .hud-achievements {
+267:.xp-track {
+
+css/pages/about.css
+26:.game-sections {
+31:.game-sections[hidden] {
+35:.game-section {
+45:.game-section h2,
+107:.classic-view .game-sections {
+121:  .game-sections {
+131:  .game-sections {
+136:.game-section[aria-labelledby="character-heading"],
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `storage.js`
+
+**Input:**
+
+- endLine: `220`
+- filePath: `e:\z\amahala\js\game\storage.js`
+- startLine: `1`
+
+**Result:**
+
+```
+const STORAGE_VERSION = 1;
+const STORAGE_KEY = `amahala-player-one-v${STORAGE_VERSION}`;
+let memoryState = null;
+
+export function loadGameState() {
+  try {
+    const savedValue = window.localStorage.getItem(STORAGE_KEY);
+    if (!savedValue) return memoryState ? { ...memoryState } : null;
+
+    const savedState = JSON.parse(savedValue);
+    if (savedState.version !== STORAGE_VERSION) return null;
+
+    memoryState = savedState;
+    return { ...savedState };
+  } catch {
+    return memoryState ? { ...memoryState } : null;
+  }
+}
+
+export function saveGameState(state) {
+  memoryState = { ...state, version: STORAGE_VERSION };
+
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryState));
+  } catch {
+    // Keep the in-memory copy so the game still works for this page visit.
+  }
+
+  return { ...memoryState };
+}
+
+export function clearGameState() {
+  memoryState = null;
+
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Clearing the in-memory copy is enough when browser storage is blocked.
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `hud.js`
+
+**Input:**
+
+- endLine: `220`
+- filePath: `e:\z\amahala\js\game\hud.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { profile } from "../data/profile.js";
+import {
+  getGameState,
+  getXPProgress,
+  resetProgress,
+  setClassicView,
+  unlockEverything,
+} from "./xp.js";
+import { launchConfetti } from "./confetti.js";
+import { showToast, showXPToast } from "./toast.js";
+
+const hud = document.querySelector("[data-game-hud]");
+const xpBar = document.querySelector("[data-xp-bar]");
+const xpFill = document.querySelector("[data-xp-fill]");
+const xpReadout = document.querySelector("[data-xp-readout]");
+const levelLabel = document.querySelector("[data-level-label]");
+const achievementCount = document.querySelector("[data-achievement-count]");
+const classicToggle = document.querySelector("[data-classic-toggle]");
+
+function getInitials(name) {
+  return name
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function renderHUD() {
+  const progress = getXPProgress();
+  const state = getGameState();
+  const isMaxLevel = progress.level === 7;
+
+  document.querySelector("[data-player-initials]").textContent = getInitials(profile.name);
+  document.querySelector("[data-player-name]").textContent = profile.name;
+  levelLabel.textContent = `LV ${progress.level}`;
+  xpReadout.textContent = isMaxLevel
+    ? `${progress.xp} / ${progress.nextLevelXP} XP MAX`
+    : `${progress.xp} / ${progress.nextLevelXP} XP`;
+  xpBar.setAttribute(
+    "aria-valuemin",
+    String(isMaxLevel ? 0 : progress.currentLevelXP),
+  );
+  xpBar.setAttribute("aria-valuemax", String(progress.nextLevelXP));
+  xpBar.setAttribute("aria-valuenow", String(progress.xp));
+  xpFill.style.width = `${progress.progress}%`;
+  achievementCount.textContent = `${progress.achievements} / ${progress.achievementTotal}`;
+  classicToggle.setAttribute("aria-pressed", String(state.classicView));
+}
+
+export function initHUD() {
+  if (!hud) return;
+
+  document.querySelector("[data-player-initials]").textContent = getInitials(profile.name);
+  
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `projects.js`, lines 1 to 220
+
+**Input:**
+
+- endLine: `220`
+- filePath: `e:\z\amahala\js\pages\projects.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { projects } from "../data/projects.js";
+
+const projectGrid = document.querySelector("[data-project-grid]");
+const filterContainer = document.querySelector("[data-project-filters]");
+const filterStatus = document.querySelector("[data-filter-status]");
+const projectDialog = document.querySelector("[data-project-dialog]");
+const lightboxDialog = document.querySelector("[data-lightbox-dialog]");
+const projectCards = new Map();
+let activeFilter = "all";
+let activeProject = null;
+let returnFocusTarget = null;
+let galleryReturnFocusTarget = null;
+let switchingToLightbox = false;
+
+function isTodo(value) {
+  return typeof value === "string" && value.startsWith("[TODO:");
+}
+
+function hasImageSource(image) {
+  return (
+    Boolean(image?.src) &&
+    !isTodo(image.src) &&
+    !image.src.startsWith("/") &&
+    !/^[a-z][a-z\d+.-]*:/i.test(image.src)
+  );
+}
+
+function createImagePlaceholder(label, className) {
+  const placeholder = document.createElement("div");
+  placeholder.className = className;
+  placeholder.setAttribute("role", "img");
+  placeholder.setAttribute("aria-label", label);
+  placeholder.textContent = label;
+  return placeholder;
+}
+
+function addCover(project) {
+  const cover = document.createElement("figure");
+  cover.className = "project-cover";
+  const imageData = project.images?.[0];
+
+  if (!hasImageSource(imageData)) {
+    cover.append(
+      createImagePlaceholder(
+        imageData?.alt ?? "[TODO: Add a project image.]",
+        "image-placeholder",
+      ),
+    );
+    return cover;
+  }
+
+  const image = document.createElement("img");
+  image.src = imageData.src;
+  image.alt = imageData.alt;
+  image.loading = "lazy";
+  image.addEventListener(
+    "error",
+    () => {
+      cover.replaceChildren(
+        createImagePlaceholder(imageData.alt, "image-placeholder"),
+      );
+    },
+    { once: true },
+  );
+  cover.append(image);
+  return cover;
+}
+
+function createProjectCard(project) {
+  con
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.css`
+
+**Input:**
+
+- endLine: `260`
+- filePath: `e:\z\amahala\css\pages\about.css`
+- startLine: `1`
+
+**Result:**
+
+```
+.resume-section {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.about-page {
+  padding-block: 2rem 5rem;
+}
+
+.about-heading {
+  margin-bottom: 2rem;
+}
+
+.about-heading .eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+.about-heading h1 {
+  margin-bottom: 0;
+  color: var(--color-cyan);
+  font-size: 2.5rem;
+}
+
+.game-sections {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.game-sections[hidden] {
+  display: none;
+}
+
+.game-section {
+  display: grid;
+  min-height: 8rem;
+  padding: 1.25rem;
+  align-content: start;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.35rem;
+  background: rgb(15 18 32 / 62%);
+}
+
+.game-section h2,
+.resume-section h2 {
+  margin: 0;
+  color: var(--color-cyan);
+  font-size: 1.25rem;
+}
+
+.classic-controls {
+  margin-bottom: 1rem;
+}
+
+.classic-resume {
+  display: grid;
+}
+
+.resume-section h2 {
+  font-family: var(--font-mono);
+}
+
+.resume-content {
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.resume-content p {
+  color: var(--color-muted);
+}
+
+.resume-content h3 {
+  margin-block: 1.25rem 0.5rem;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.resume-content ul {
+  margin-block: 0.5rem 1rem;
+  padding-left: 1.25rem;
+  color: var(--color-muted);
+}
+
+.resume-content a {
+  color: var(--color-cyan);
+}
+
+.resume-content .resume-links {
+  display: flex;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  list-style: none;
+}
+
+.resume-content .resume-links a {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+}
+
+.classic-view .game-hud {
+  display: none;
+}
+
+.classic-view .game-sections {
+  display: none;
+}
+
+.classic-view .classic-resume {
+  display: grid;
+}
+
+@media (min-width: 48rem) {
+  .resume-section {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .game-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-heading 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `projects.js`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\js\data\projects.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const projects = [
+  {
+    id: "logic-gates",
+    title: "Logic Gates Project",
+    description:
+      "Explores the fundamentals of digital logic by constructing three logic gates in the laboratory: NOT, AND, and OR.",
+    role: "Editor & Cameraman",
+    tools: ["DaVinci Resolve", "iPhone 16 Pro"],
+    learned:
+      "I learned to build logic gates and about their role in processing binary inputs and producing outputs.",
+    challenges: "[TODO: Add the challenges you faced.]",
+    result: "[TODO: Add the project result.]",
+    images: [
+      {
+        src: "",
+        alt: "[TODO: Describe the Logic Gates Project image when provided.]",
+      },
+    ],
+    links: {
+      repository: "[TODO: Add the repository URL if available.]",
+      demo: "[TODO: Add the demo URL if available.]",
+    },
+  },
+  {
+    id: "hour-of-code",
+    title: "Hour of Code",
+    description:
+      "Taught one lesson to a community with limited access to technology.",
+    role: "Editor & Cameraman & Educator",
+    tools: ["DaVinci Resolve", "iPhone 16 Pro"],
+    learned: "I learned how to be a pedagogue and how hard it is.",
+    challenges: "[TODO: Add the challenges you faced.]",
+    result: "[TODO: Add the project result.]",
+    images: [
+      {
+        src: "",
+        alt: "[TODO: Describe the Hour of Code image when provided.]",
+      },
+    ],
+    links: {
+      repository: "[TODO: Add the repository URL if available.]",
+      demo: "[TODO: Add the demo URL if available.]",
+    },
+  },
+  {
+    id: "robotics",
+    title: "Robotics",
+    description:
+      "A LEGO Mindstorms EV3 robot programmed in MakeCode (JavaScript) to follow a black-tape line along two predefined paths: a rectangle and a complex path.",
+    role: "Editor & Cameraman",
+    tools: ["DaVinci Resolve", "iPhone 16 Pro", "MakeCode (JavaScript)"],
+    learned: "[TODO: Add what you learned.]",
+    challenges: "[TODO: Add the challenges you faced.]",
+    result: "[
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `projects.js`, lines 220 to 315
+
+**Input:**
+
+- endLine: `360`
+- filePath: `e:\z\amahala\js\pages\projects.js`
+- startLine: `220`
+
+**Result:**
+
+```
+  setDetailText("[data-dialog-title]", project.title);
+  setDetailText("[data-detail-description]", project.description);
+  setDetailText("[data-detail-role]", project.role);
+  setDetailText("[data-detail-learned]", project.learned);
+  setDetailText("[data-detail-challenges]", project.challenges);
+  setDetailText("[data-detail-result]", project.result);
+  renderGallery(project);
+  renderLinks(project);
+  projectDialog.showModal();
+  document.querySelector("[data-dialog-close]").focus();
+
+  window.dispatchEvent(
+    new CustomEvent("project:opened", {
+      detail: { projectId: project.id },
+    }),
+  );
+}
+
+function getFocusableElements(dialog) {
+  return [...dialog.querySelectorAll("a[href], button:not([disabled])")].filter(
+    (element) => element.getClientRects().length > 0,
+  );
+}
+
+function trapTabKey(dialog, event) {
+  if (event.key !== "Tab") return;
+
+  const focusableElements = getFocusableElements(dialog);
+  if (focusableElements.length === 0) {
+    event.preventDefault();
+    return;
+  }
+
+  const first = focusableElements[0];
+  const last = focusableElements[focusableElements.length - 1];
+
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+projectGrid.append(...projects.map(createProjectCard));
+renderFilters();
+
+projectDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    projectDialog.close();
+    return;
+  }
+
+  trapTabKey(projectDialog, event);
+});
+
+lightboxDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    lightboxDialog.close();
+    return;
+  }
+
+  trapTabKey(lightboxDialog, event);
+});
+
+projectDialog.addEventListener("click", (event) => {
+  if (event.target === projectDialog) projectDialog.close(
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `game.css`, lines 260 to 520
+
+**Input:**
+
+- endLine: `520`
+- filePath: `e:\z\amahala\css\game.css`
+- startLine: `260`
+
+**Result:**
+
+```
+@media (prefers-reduced-motion: reduce) {
+  .xp-fill,
+  .game-toast {
+    transition: none;
+  }
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}
+
+.character-card {
+  display: grid;
+  width: 100%;
+  padding: 1rem;
+  gap: 1.5rem;
+}
+
+.character-intro {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.character-portrait {
+  width: min(100%, 12rem);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.7rem;
+  background: var(--color-surface-raised);
+}
+
+.character-photo,
+.character-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.45rem;
+}
+
+.character-photo {
+  object-fit: cover;
+}
+
+.character-photo[hidden],
+.character-avatar[hidden],
+.skill-detail-panel[hidden] {
+  display: none;
+}
+
+.character-avatar {
+  display: grid;
+  padding: 0.5rem;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  background:
+    radial-gradient(ellipse at 30% 25%, rgb(0 229 255 / 14%), transparent 55%),
+    var(--color-surface);
+}
+
+.character-avatar > span {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.character-avatar small {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-align: center;
+}
+
+.character-identity .eyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.character-class {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.character-identity h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.5rem;
+}
+
+.character-bio {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.character-stats h3,
+.character-loadout h3 {
+  margin-b
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `skilltree.js`, lines 1 to 260
+
+**Input:**
+
+- endLine: `260`
+- filePath: `e:\z\amahala\js\game\skilltree.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { skills } from "../data/skills.js";
+import { projects } from "../data/projects.js";
+import { addXP, getUnlockedSkillIds, unlockSkill } from "./xp.js";
+import { showToast } from "./toast.js";
+
+const graph = document.querySelector("[data-skill-graph]");
+const layout = document.querySelector("[data-skill-tree-layout]");
+const panel = document.querySelector("[data-skill-panel]");
+const nodeById = new Map(skills.tree.map((node) => [node.id, node]));
+const projectById = new Map(projects.map((project) => [project.id, project]));
+const roots = skills.tree.filter((node) => node.requires.length === 0);
+const unlockedIds = new Set([
+  ...roots.map((node) => node.id),
+  ...getUnlockedSkillIds(),
+]);
+const nodeButtons = new Map();
+const branches = [];
+let lastFocusedNode = null;
+
+function createLockIcon() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("skill-lock-icon");
+
+  const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  body.setAttribute("x", "3.5");
+  body.setAttribute("y", "8");
+  body.setAttribute("width", "13");
+  body.setAttribute("height", "9");
+  body.setAttribute("rx", "1.5");
+
+  const shackle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shackle.setAttribute("d", "M6 8V5.8a4 4 0 0 1 8 0V8");
+  icon.append(body, shackle);
+  return icon;
+}
+
+function createNodeButton(node) {
+  const button = document.createElement("button");
+  button.className = "skill-node";
+  button.type = "button";
+  button.dataset.skillId = node.id;
+  button.addEventListener("click", () => activateNode(node, button));
+  nodeButtons.set(node.id, button);
+  updateNodeButton(node, button);
+  return button;
+}
+
+function createBranch(root) {
+  const branch = document.createElement("section");
+  branch.className = "skill-branch";
+  branch.setAttribute("aria
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `index.html`, lines 1 to 90
+
+**Input:**
+
+- endLine: `90`
+- filePath: `e:\z\amahala\index.html`
+- startLine: `1`
+
+**Result:**
+
+```
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07080d">
+    <meta name="description" content="Portfolio of Maharram Verdiyev. [TODO: Add a concise home page description.]">
+    <meta property="og:title" content="Maharram Verdiyev | Home">
+    <meta property="og:description" content="Portfolio of Maharram Verdiyev. [TODO: Add a concise home page description.]">
+    <meta property="og:type" content="website">
+    <title>Maharram Verdiyev | Home</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/pages/home.css">
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header" data-open="false">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+          <span class="brand-mark" aria-hidden="true">MV</span>
+          <span class="brand-name">Maharram Verdiyev</span>
+        </a>
+        <button class="menu-toggle" type="bu
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `projects.html`, lines 1 to 70
+
+**Input:**
+
+- endLine: `70`
+- filePath: `e:\z\amahala\projects.html`
+- startLine: `1`
+
+**Result:**
+
+```
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07080d">
+    <meta name="description" content="Projects by Maharram Verdiyev. [TODO: Add a concise description of your projects.]">
+    <meta property="og:title" content="Maharram Verdiyev | Projects">
+    <meta property="og:description" content="Projects by Maharram Verdiyev. [TODO: Add a concise description of your projects.]">
+    <meta property="og:type" content="website">
+    <title>Maharram Verdiyev | Projects</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/pages/projects.css">
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/pages/projects.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header" data-open="false">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+          <span class="brand-mark" aria-hidden="true">MV</span>
+          <span class="brand-na
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for regex `mini-game|easter|quest:|achievement` (`**/js/**/*.js`), 16 results
+
+**Input:**
+
+- includePattern: `js/**/*.js`
+- isRegexp: `true`
+- maxResults: `100`
+- query: `mini-game|easter|quest:|achievement`
+
+**Result:**
+
+```
+Found 16 matches in 5 files for "mini-game|easter|quest:|achievement"
+
+js/data/quests.js
+6:      "After 8 years of participating in amateur dance classes, I was awarded a diploma in recognition of my achievement. I am now qualified to teach dance classes as a professional dancer.",
+
+js/game/hud.js
+17:const achievementCount = document.querySelector("[data-achievement-count]");
+47:  achievementCount.textContent = `${progress.achievements} / ${progress.achievementTotal}`;
+84:  window.addEventListener("game:unlocked", () => showToast("Everything unlocked.", "achievement"));
+
+js/game/skilltree.js
+247:  showToast(`Skill unlocked: ${node.label}`, "achievement");
+
+js/game/toast.js
+33:export function showAchievementToast(name) {
+34:  showToast(`Achievement unlocked: ${name}`, "achievement");
+
+js/game/xp.js
+7:  achievements: 0,
+8:  achievementTotal: 0,
+19:state.achievements = Number.isFinite(state.achievements)
+20:  ? Math.max(0, state.achievements)
+22:state.achievementTotal = Number.isFinite(state.achievementTotal)
+23:  ? Math.max(0, state.achievementTotal)
+73:    achievements: state.achievements,
+74:    achievementTotal: state.achievementTotal,
+162:  state.achievements = state.achievementTotal;
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `profile.js`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\js\data\profile.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const profile = {
+  name: "Maharram Verdiyev",
+  classTitle: "[TODO: Choose your class title.]",
+  tagline: "pulsuzlara ver",
+  about: [
+    "I'm Maharram Verdiyev, a guy trying to survive in Binaqadi while working towards his future—and yes, you're currently on his profile...",
+    "[TODO: Add another sentence about yourself.]",
+    "[TODO: Add another sentence about yourself.]",
+  ],
+  callToAction: "Click for a free → ||HUG||",
+  currently:
+    "Currently, I'm working alongside my cousin to develop and improve 8008gear, a computer hardware retail brand, while focusing on my academic life and pursuing my growth in the field of cybersecurity.",
+  education: {
+    institution: "ADA University",
+    program: "BSM'30 program",
+    status: "Currently pursuing undergraduate studies",
+    years: "[TODO: Add study years.]",
+  },
+  interests:
+    "In my free time, I enjoy watching movies, listening to music, and playing video games. When I'm free from any kind of pressure, especially academic pressure, I prefer spending my time reading books.",
+  funFacts: [
+    "[TODO: Add a fun fact.]",
+    "[TODO: Add a fun fact.]",
+    "[TODO: Add a fun fact.]",
+  ],
+  links: {
+    github: "https://github.com/meqione",
+    linkedin: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+  },
+};
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `skills.js`
+
+**Input:**
+
+- endLine: `220`
+- filePath: `e:\z\amahala\js\data\skills.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const skills = {
+  languages: [
+    { name: "Azerbaijani", level: "C2" },
+    { name: "English", level: "B2" },
+    { name: "Turkish", level: "B1" },
+  ],
+  areas: [
+    "Pursuing growth in cybersecurity",
+    "Building NOT, AND, and OR logic gates",
+    "Programming LEGO Mindstorms EV3 with MakeCode (JavaScript)",
+    "Dance instruction; qualified to teach dance classes as a professional dancer",
+    "Editing and camerawork",
+  ],
+  tools: ["DaVinci Resolve", "iPhone 16 Pro", "MakeCode (JavaScript)"],
+  // Tree levels are game progression ranks, not self-assessed proficiency.
+  tree: [
+    {
+      id: "cybersecurity-focus",
+      label: "Pursuing growth in cybersecurity",
+      level: 1,
+      category: "Current focus",
+      requires: [],
+      evidence: [],
+    },
+    {
+      id: "logic-building",
+      label: "Building NOT, AND, and OR logic gates",
+      level: 1,
+      category: "Digital logic",
+      requires: [],
+      evidence: [
+        {
+          projectId: "logic-gates",
+          detail: "Constructed three logic gates in the laboratory.",
+        },
+      ],
+    },
+    {
+      id: "logic-not",
+      label: "NOT gate",
+      level: 2,
+      category: "Digital logic",
+      requires: ["logic-building"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Built a NOT gate." },
+      ],
+    },
+    {
+      id: "logic-and",
+      label: "AND gate",
+      level: 2,
+      category: "Digital logic",
+      requires: ["logic-building"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Built an AND gate." },
+      ],
+    },
+    {
+      id: "logic-or",
+      label: "OR gate",
+      level: 2,
+      category: "Digital logic",
+      requires: ["logic-building"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Built an OR gate." },
+      ],
+    },
+    {
+      id: "binary-processing",
+      label: "Processing binary inputs and producing outputs",
+      le
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `skilltree.js`, lines 260 to 281
+
+**Input:**
+
+- endLine: `340`
+- filePath: `e:\z\amahala\js\game\skilltree.js`
+- startLine: `260`
+
+**Result:**
+
+```
+    unlockedIds.add(event.detail.skillId);
+    updateNodeButtons();
+    const unlockedButton = nodeButtons.get(event.detail.skillId);
+    unlockedButton?.classList.add("is-newly-unlocked");
+    window.setTimeout(() => {
+      unlockedButton?.classList.remove("is-newly-unlocked");
+    }, 950);
+    scheduleConnectionDraw();
+  });
+
+  window.addEventListener("game:unlocked", () => {
+    for (const node of skills.tree) {
+      if (!unlockedIds.has(node.id)) unlockSkill(node.id);
+    }
+  });
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(scheduleConnectionDraw);
+    resizeObserver.observe(graph);
+  }
+  window.addEventListener("resize", scheduleConnectionDraw, { passive: true });
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `toast.js`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\js\game\toast.js`
+- startLine: `1`
+
+**Result:**
+
+```
+let toastRegion;
+
+function getToastRegion() {
+  if (toastRegion?.isConnected) return toastRegion;
+
+  toastRegion = document.createElement("div");
+  toastRegion.className = "toast-region";
+  toastRegion.setAttribute("aria-live", "polite");
+  toastRegion.setAttribute("aria-atomic", "false");
+  document.body.append(toastRegion);
+  return toastRegion;
+}
+
+export function showToast(message, kind = "xp") {
+  const toast = document.createElement("p");
+  toast.className = `game-toast game-toast-${kind}`;
+  toast.setAttribute("role", "status");
+  toast.textContent = message;
+  getToastRegion().append(toast);
+
+  window.setTimeout(() => {
+    toast.classList.add("is-dismissed");
+    toast.addEventListener("transitionend", () => toast.remove(), { once: true });
+    window.setTimeout(() => toast.remove(), 300);
+  }, 3200);
+}
+
+export function showXPToast(amount, reason) {
+  const context = reason ? `: ${reason}` : "";
+  showToast(`+${amount} XP${context}`, "xp");
+}
+
+export function showAchievementToast(name) {
+  showToast(`Achievement unlocked: ${name}`, "achievement");
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Starting: *Build quests timeline* (2/5)
+
+- [x] Inspect character and skill data
+- [ ] Build quests timeline _(in progress)_
+- [ ] Add achievement system
+- [ ] Record page visits
+- [ ] Validate quest and badge flows
+
+**Result:**
+
+```
+Successfully wrote todo list
+
+Warning: Did you mean to update so many todos at the same time? Consider working on them one by one.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  started: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 20-20 @@
+
+```
+};
+```
+
+@@ lines 21-21 @@ (deleted)
+
+@@ lines 22-22 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 23-23 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 24-24 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 25-25 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 26-26 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 27-27 @@
+
+```
+  : 0;
+```
+
+@@ lines 28-28 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 29-29 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 30-30 @@
+
+```
+  : 0;
+```
+
+@@ lines 31-31 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 32-32 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 33-33 @@
+
+```
+  : [];
+```
+
+@@ lines 34-34 @@ (deleted)
+
+@@ lines 35-35 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 36-36 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 37-37 @@
+
+```
+}
+```
+
+@@ lines 38-38 @@ (deleted)
+
+@@ lines 39-39 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 40-40 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 41-41 @@
+
+```
+}
+```
+
+@@ lines 42-42 @@ (deleted)
+
+@@ lines 43-43 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 44-44 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 45-45 @@
+
+```
+}
+```
+
+@@ lines 46-46 @@ (deleted)
+
+@@ lines 47-47 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 48-48 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 49-49 @@
+
+```
+    return false;
+```
+
+@@ lines 50-50 @@
+
+```
+  }
+```
+
+@@ lines 51-51 @@ (deleted)
+
+@@ lines 52-52 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 53-53 @@
+
+```
+  saveState();
+```
+
+@@ lines 54-54 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 55-55 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 56-56 @@
+
+```
+  );
+```
+
+@@ lines 57-57 @@
+
+```
+  return true;
+```
+
+@@ lines 58-58 @@
+
+```
+}
+```
+
+@@ lines 59-59 @@ (deleted)
+
+@@ lines 60-60 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 61-61 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 62-62 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 63-63 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 64-64 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 65-65 @@
+
+```
+  }
+```
+
+@@ lines 66-66 @@ (deleted)
+
+@@ lines 67-67 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 68-68 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 69-69 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 70-70 @@
+
+```
+    ? 100
+```
+
+@@ lines 71-71 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 72-72 @@ (deleted)
+
+@@ lines 73-73 @@
+
+```
+  return {
+```
+
+@@ lines 74-74 @@
+
+```
+    level,
+```
+
+@@ lines 75-75 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 76-76 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 77-77 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 78-78 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 79-79 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 80-80 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 81-81 @@
+
+```
+  };
+```
+
+@@ lines 82-82 @@
+
+```
+}
+```
+
+@@ lines 83-83 @@ (deleted)
+
+@@ lines 84-84 @@
+
+```
+function saveState() {
+```
+
+@@ lines 85-85 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 86-86 @@
+
+```
+}
+```
+
+@@ lines 87-87 @@ (deleted)
+
+@@ lines 88-88 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 89-89 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 90-90 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 91-91 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 92-92 @@
+
+```
+    }),
+```
+
+@@ lines 93-93 @@
+
+```
+  );
+```
+
+@@ lines 94-94 @@
+
+```
+}
+```
+
+@@ lines 95-95 @@ (deleted)
+
+@@ lines 96-96 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 97-97 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 98-98 @@ (deleted)
+
+@@ lines 99-99 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 100-100 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 101-101 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 102-102 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 103-103 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 104-104 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 105-105 @@ (deleted)
+
+@@ lines 106-106 @@
+
+```
+  saveState();
+```
+
+@@ lines 107-107 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 108-108 @@ (deleted)
+
+@@ lines 109-109 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 110-110 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 111-111 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 112-112 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 113-113 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 114-114 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 115-115 @@
+
+```
+        }),
+```
+
+@@ lines 116-116 @@
+
+```
+      );
+```
+
+@@ lines 117-117 @@
+
+```
+    }
+```
+
+@@ lines 118-118 @@
+
+```
+  }
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 121-121 @@
+
+```
+}
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 124-124 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 125-125 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 126-126 @@
+
+```
+  saveState();
+```
+
+@@ lines 127-127 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 128-128 @@
+
+```
+  return true;
+```
+
+@@ lines 129-129 @@
+
+```
+}
+```
+
+@@ lines 130-130 @@ (deleted)
+
+@@ lines 131-131 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 132-132 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 133-133 @@
+
+```
+  saveState();
+```
+
+@@ lines 134-134 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 135-135 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 136-136 @@
+
+```
+  );
+```
+
+@@ lines 137-137 @@
+
+```
+}
+```
+
+@@ lines 138-138 @@ (deleted)
+
+@@ lines 139-139 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 140-140 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 141-141 @@
+
+```
+  saveState();
+```
+
+@@ lines 142-142 @@
+
+```
+}
+```
+
+@@ lines 143-143 @@ (deleted)
+
+@@ lines 144-144 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 145-145 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 146-146 @@
+
+```
+  state = {
+```
+
+@@ lines 147-147 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 148-148 @@
+
+```
+    started: true,
+```
+
+@@ lines 149-149 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 150-150 @@
+
+```
+  };
+```
+
+@@ lines 151-151 @@
+
+```
+  saveState();
+```
+
+@@ lines 152-152 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 153-153 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 154-154 @@
+
+```
+}
+```
+
+@@ lines 155-155 @@ (deleted)
+
+@@ lines 156-156 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 157-157 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 158-158 @@
+
+```
+}
+```
+
+@@ lines 159-159 @@ (deleted)
+
+@@ lines 160-160 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 161-161 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 162-162 @@
+
+```
+}
+```
+
+@@ lines 163-163 @@ (deleted)
+
+@@ lines 164-164 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 165-165 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 166-166 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 167-167 @@
+
+```
+
+
+```
+
+@@ lines 168-168 @@
+
+```
+
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 169-169 @@
+
+```
+
+  state.unlockedEverything = true;
+```
+
+@@ lines 170-170 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 171-171 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 172-172 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `xp.js`, lines 12 to 172
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\js\game\xp.js`
+- startLine: `12`
+
+**Result:**
+
+```
+  openedProjects: [],
+  miniGamesCompleted: [],
+  easterEggsFound: [],
+  classicView: false,
+  firstVisitAwarded: false,
+  started: false,
+  unlockedEverything: false,
+  unlockedSkills: [],
+};
+
+const savedStateOnLoad = loadGameState();
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+state.achievements = Number.isFinite(state.achievements)
+  ? Math.max(0, state.achievements)
+  : 0;
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+  ? Math.max(0, state.achievementTotal)
+  : 0;
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+  : [];
+
+export function hasSavedProgressOnLoad() {
+  return savedStateOnLoad !== null;
+}
+
+export function getGameState() {
+  return { ...state };
+}
+
+export function getUnlockedSkillIds() {
+  return [...state.unlockedSkills];
+}
+
+export function unlockSkill(skillId) {
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+    return false;
+  }
+
+  state.unlockedSkills.push(skillId);
+  saveState();
+  window.dispatchEvent(
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+  );
+  return true;
+}
+
+export function getXPProgress() {
+  let level = 1;
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+    level = index + 1;
+  }
+
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+  const progress = level === LEVEL_THRESHOLDS.length
+    ? 100
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+
+  return {
+    level,
+    xp: state.xp,
+    currentLevelXP,
+    nextLevelXP,
+    progress: Math.max(0, Math.min(100, progress)),
+    achievements: state.achievements,
+    achievementTotal: state.achievementT
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  started: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 20-20 @@
+
+```
+};
+```
+
+@@ lines 21-21 @@ (deleted)
+
+@@ lines 22-22 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 23-23 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 24-24 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 25-25 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 26-26 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 27-27 @@
+
+```
+  : 0;
+```
+
+@@ lines 28-28 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 29-29 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 30-30 @@
+
+```
+  : 0;
+```
+
+@@ lines 31-31 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 32-32 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 33-33 @@
+
+```
+  : [];
+```
+
+@@ lines 34-34 @@
+
+```
+for (const key of [
+```
+
+@@ lines 35-35 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 36-36 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 37-37 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 38-38 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 39-39 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 40-40 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 41-41 @@
+
+```
+]) {
+```
+
+@@ lines 42-42 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 43-43 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 44-44 @@
+
+```
+    : [];
+```
+
+@@ lines 45-45 @@
+
+```
+}
+```
+
+@@ lines 46-46 @@ (deleted)
+
+@@ lines 47-47 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 48-48 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 49-49 @@
+
+```
+}
+```
+
+@@ lines 50-50 @@ (deleted)
+
+@@ lines 51-51 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 52-52 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 53-53 @@
+
+```
+}
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 56-56 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 57-57 @@
+
+```
+}
+```
+
+@@ lines 58-58 @@ (deleted)
+
+@@ lines 59-59 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 60-60 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 61-61 @@
+
+```
+    return false;
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 65-65 @@
+
+```
+  saveState();
+```
+
+@@ lines 66-66 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 67-67 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 68-68 @@
+
+```
+  );
+```
+
+@@ lines 69-69 @@
+
+```
+  return true;
+```
+
+@@ lines 70-70 @@
+
+```
+}
+```
+
+@@ lines 71-71 @@ (deleted)
+
+@@ lines 72-72 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 73-73 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 74-74 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 75-75 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 76-76 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 77-77 @@
+
+```
+  }
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 80-80 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 81-81 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 82-82 @@
+
+```
+    ? 100
+```
+
+@@ lines 83-83 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+  return {
+```
+
+@@ lines 86-86 @@
+
+```
+    level,
+```
+
+@@ lines 87-87 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 88-88 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 89-89 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 90-90 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 91-91 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 92-92 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 93-93 @@
+
+```
+  };
+```
+
+@@ lines 94-94 @@
+
+```
+}
+```
+
+@@ lines 95-95 @@ (deleted)
+
+@@ lines 96-96 @@
+
+```
+function saveState() {
+```
+
+@@ lines 97-97 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 98-98 @@
+
+```
+}
+```
+
+@@ lines 99-99 @@ (deleted)
+
+@@ lines 100-100 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 101-101 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 102-102 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 103-103 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 104-104 @@
+
+```
+    }),
+```
+
+@@ lines 105-105 @@
+
+```
+  );
+```
+
+@@ lines 106-106 @@
+
+```
+}
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 109-109 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 112-112 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 113-113 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 114-114 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 115-115 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 116-116 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 117-117 @@ (deleted)
+
+@@ lines 118-118 @@
+
+```
+  saveState();
+```
+
+@@ lines 119-119 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 120-120 @@ (deleted)
+
+@@ lines 121-121 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 122-122 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 123-123 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 124-124 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 125-125 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 126-126 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 127-127 @@
+
+```
+        }),
+```
+
+@@ lines 128-128 @@
+
+```
+      );
+```
+
+@@ lines 129-129 @@
+
+```
+    }
+```
+
+@@ lines 130-130 @@
+
+```
+  }
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 133-133 @@
+
+```
+}
+```
+
+@@ lines 134-134 @@ (deleted)
+
+@@ lines 135-135 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 136-136 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 137-137 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 138-138 @@
+
+```
+  saveState();
+```
+
+@@ lines 139-139 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 140-140 @@
+
+```
+  return true;
+```
+
+@@ lines 141-141 @@
+
+```
+}
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 144-144 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 145-145 @@
+
+```
+  saveState();
+```
+
+@@ lines 146-146 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 147-147 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 148-148 @@
+
+```
+  );
+```
+
+@@ lines 149-149 @@
+
+```
+}
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 152-152 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 153-153 @@
+
+```
+  saveState();
+```
+
+@@ lines 154-154 @@
+
+```
+}
+```
+
+@@ lines 155-155 @@ (deleted)
+
+@@ lines 156-156 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 157-157 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 158-158 @@
+
+```
+  state = {
+```
+
+@@ lines 159-159 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 160-160 @@
+
+```
+    started: true,
+```
+
+@@ lines 161-161 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 162-162 @@
+
+```
+  };
+```
+
+@@ lines 163-163 @@
+
+```
+  saveState();
+```
+
+@@ lines 164-164 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 165-165 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 166-166 @@
+
+```
+}
+```
+
+@@ lines 167-167 @@ (deleted)
+
+@@ lines 168-168 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 169-169 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 170-170 @@
+
+```
+}
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 173-173 @@
+
+```
+
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 174-174 @@
+
+```
+
+}
+```
+
+@@ lines 175-175 @@
+
+```
+
+
+```
+
+@@ lines 176-176 @@
+
+```
+
+export function unlockEverything() {
+```
+
+@@ lines 177-177 @@
+
+```
+
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 178-178 @@
+
+```
+
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 179-179 @@
+
+```
+
+
+```
+
+@@ lines 180-180 @@
+
+```
+
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 181-181 @@
+
+```
+
+  state.unlockedEverything = true;
+```
+
+@@ lines 182-182 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 183-183 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 184-184 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’ve reached Step 7. Before the visual pass, I’m extending the persisted state with quest, visit, project, and achievement records so every unlock survives reload.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  started: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 20-20 @@
+
+```
+};
+```
+
+@@ lines 21-21 @@ (deleted)
+
+@@ lines 22-22 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 23-23 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 24-24 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 25-25 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 26-26 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 27-27 @@
+
+```
+  : 0;
+```
+
+@@ lines 28-28 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 29-29 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 30-30 @@
+
+```
+  : 0;
+```
+
+@@ lines 31-31 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 32-32 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 33-33 @@
+
+```
+  : [];
+```
+
+@@ lines 34-34 @@
+
+```
+for (const key of [
+```
+
+@@ lines 35-35 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 36-36 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 37-37 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 38-38 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 39-39 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 40-40 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 41-41 @@
+
+```
+]) {
+```
+
+@@ lines 42-42 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 43-43 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 44-44 @@
+
+```
+    : [];
+```
+
+@@ lines 45-45 @@
+
+```
+}
+```
+
+@@ lines 46-46 @@ (deleted)
+
+@@ lines 47-47 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 48-48 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 49-49 @@
+
+```
+}
+```
+
+@@ lines 50-50 @@ (deleted)
+
+@@ lines 51-51 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 52-52 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 53-53 @@
+
+```
+}
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 56-56 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 57-57 @@
+
+```
+}
+```
+
+@@ lines 58-58 @@ (deleted)
+
+@@ lines 59-59 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 60-60 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 61-61 @@
+
+```
+    return false;
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 65-65 @@
+
+```
+  saveState();
+```
+
+@@ lines 66-66 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 67-67 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 68-68 @@
+
+```
+  );
+```
+
+@@ lines 69-69 @@
+
+```
+  return true;
+```
+
+@@ lines 70-70 @@
+
+```
+}
+```
+
+@@ lines 71-71 @@ (deleted)
+
+@@ lines 72-72 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 73-73 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 74-74 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 75-75 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 76-76 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 77-77 @@
+
+```
+  }
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 80-80 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 81-81 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 82-82 @@
+
+```
+    ? 100
+```
+
+@@ lines 83-83 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+  return {
+```
+
+@@ lines 86-86 @@
+
+```
+    level,
+```
+
+@@ lines 87-87 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 88-88 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 89-89 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 90-90 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 91-91 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 92-92 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 93-93 @@
+
+```
+  };
+```
+
+@@ lines 94-94 @@
+
+```
+}
+```
+
+@@ lines 95-95 @@ (deleted)
+
+@@ lines 96-96 @@
+
+```
+function saveState() {
+```
+
+@@ lines 97-97 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 98-98 @@
+
+```
+}
+```
+
+@@ lines 99-99 @@ (deleted)
+
+@@ lines 100-100 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 101-101 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 102-102 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 103-103 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 104-104 @@
+
+```
+    }),
+```
+
+@@ lines 105-105 @@
+
+```
+  );
+```
+
+@@ lines 106-106 @@
+
+```
+}
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 109-109 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 112-112 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 113-113 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 114-114 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 115-115 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 116-116 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 117-117 @@ (deleted)
+
+@@ lines 118-118 @@
+
+```
+  saveState();
+```
+
+@@ lines 119-119 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 120-120 @@ (deleted)
+
+@@ lines 121-121 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 122-122 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 123-123 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 124-124 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 125-125 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 126-126 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 127-127 @@
+
+```
+        }),
+```
+
+@@ lines 128-128 @@
+
+```
+      );
+```
+
+@@ lines 129-129 @@
+
+```
+    }
+```
+
+@@ lines 130-130 @@
+
+```
+  }
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 133-133 @@
+
+```
+}
+```
+
+@@ lines 134-134 @@ (deleted)
+
+@@ lines 135-135 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 136-136 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 137-137 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 138-138 @@
+
+```
+  saveState();
+```
+
+@@ lines 139-139 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 140-140 @@
+
+```
+  return true;
+```
+
+@@ lines 141-141 @@
+
+```
+}
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 144-144 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 145-145 @@
+
+```
+  saveState();
+```
+
+@@ lines 146-146 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 147-147 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 148-148 @@
+
+```
+  );
+```
+
+@@ lines 149-149 @@
+
+```
+}
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 152-152 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 153-153 @@
+
+```
+  saveState();
+```
+
+@@ lines 154-154 @@
+
+```
+}
+```
+
+@@ lines 155-155 @@ (deleted)
+
+@@ lines 156-156 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 157-157 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 158-158 @@
+
+```
+  state = {
+```
+
+@@ lines 159-159 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 160-160 @@
+
+```
+    started: true,
+```
+
+@@ lines 161-161 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 162-162 @@
+
+```
+  };
+```
+
+@@ lines 163-163 @@
+
+```
+  saveState();
+```
+
+@@ lines 164-164 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 165-165 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 166-166 @@
+
+```
+}
+```
+
+@@ lines 167-167 @@ (deleted)
+
+@@ lines 168-168 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 169-169 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 170-170 @@
+
+```
+}
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 173-173 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 174-174 @@
+
+```
+}
+```
+
+@@ lines 175-175 @@ (deleted)
+
+@@ lines 176-176 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 177-177 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 178-178 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 179-179 @@ (deleted)
+
+@@ lines 180-180 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 181-181 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 182-182 @@
+
+```
+  saveState();
+```
+
+@@ lines 183-183 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 184-184 @@
+
+```
+}
+```
+
+@@ lines 185-185 @@
+
+```
+
+
+```
+
+@@ lines 186-186 @@
+
+```
+
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 187-187 @@
+
+```
+
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 188-188 @@
+
+```
+
+}
+```
+
+@@ lines 189-189 @@
+
+```
+
+
+```
+
+@@ lines 190-190 @@
+
+```
+
+export function getClaimedQuestIds() {
+```
+
+@@ lines 191-191 @@
+
+```
+
+  return [...state.claimedQuests];
+```
+
+@@ lines 192-192 @@
+
+```
+
+}
+```
+
+@@ lines 193-193 @@
+
+```
+
+
+```
+
+@@ lines 194-194 @@
+
+```
+
+export function getVisitedPages() {
+```
+
+@@ lines 195-195 @@
+
+```
+
+  return [...state.visitedPages];
+```
+
+@@ lines 196-196 @@
+
+```
+
+}
+```
+
+@@ lines 197-197 @@
+
+```
+
+
+```
+
+@@ lines 198-198 @@
+
+```
+
+export function getOpenedProjectIds() {
+```
+
+@@ lines 199-199 @@
+
+```
+
+  return [...state.openedProjects];
+```
+
+@@ lines 200-200 @@
+
+```
+
+}
+```
+
+@@ lines 201-201 @@
+
+```
+
+
+```
+
+@@ lines 202-202 @@
+
+```
+
+export function claimQuest(questId) {
+```
+
+@@ lines 203-203 @@
+
+```
+
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 204-204 @@
+
+```
+
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 205-205 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 206-206 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 207-207 @@
+
+```
+
+  return true;
+```
+
+@@ lines 208-208 @@
+
+```
+
+}
+```
+
+@@ lines 209-209 @@
+
+```
+
+
+```
+
+@@ lines 210-210 @@
+
+```
+
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 211-211 @@
+
+```
+
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 212-212 @@
+
+```
+
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 213-213 @@
+
+```
+
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 214-214 @@
+
+```
+
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 215-215 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 216-216 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 217-217 @@
+
+```
+
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 218-218 @@
+
+```
+
+  }));
+```
+
+@@ lines 219-219 @@
+
+```
+
+  return true;
+```
+
+@@ lines 220-220 @@
+
+```
+
+}
+```
+
+@@ lines 221-221 @@
+
+```
+
+
+```
+
+@@ lines 222-222 @@
+
+```
+
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 223-223 @@
+
+```
+
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 224-224 @@
+
+```
+
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 225-225 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 226-226 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 227-227 @@
+
+```
+
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 228-228 @@
+
+```
+
+  }));
+```
+
+@@ lines 229-229 @@
+
+```
+
+  return true;
+```
+
+@@ lines 230-230 @@
+
+```
+
+}
+```
+
+@@ lines 231-231 @@
+
+```
+
+
+```
+
+@@ lines 232-232 @@
+
+```
+
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 233-233 @@
+
+```
+
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 234-234 @@
+
+```
+
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 235-235 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 236-236 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 237-237 @@
+
+```
+
+  return true;
+```
+
+@@ lines 238-238 @@
+
+```
+
+}
+```
+
+@@ lines 239-239 @@
+
+```
+
+
+```
+
+@@ lines 240-240 @@
+
+```
+
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 241-241 @@
+
+```
+
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 242-242 @@
+
+```
+
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 243-243 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 244-244 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 245-245 @@
+
+```
+
+  return true;
+```
+
+@@ lines 246-246 @@
+
+```
+
+}
+```
+
+@@ lines 247-247 @@
+
+```
+
+
+```
+
+@@ lines 248-248 @@
+
+```
+
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 249-249 @@
+
+```
+
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 250-250 @@
+
+```
+
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 251-251 @@
+
+```
+
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 252-252 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 253-253 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 254-254 @@
+
+```
+
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 255-255 @@
+
+```
+
+  return true;
+```
+
+@@ lines 256-256 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **quests.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+export const quests = [
+```
+
+@@ lines 2-2 @@
+
+```
+  {
+```
+
+@@ lines 3-3 @@
+
+```
+    id: "ada-education",
+```
+
+@@ lines 4-4 @@
+
+```
+    type: "education",
+```
+
+@@ lines 5-5 @@
+
+```
+    title: "ADA University",
+```
+
+@@ lines 6-6 @@
+
+```
+    period: "[TODO: Add study years.]",
+```
+
+@@ lines 7-7 @@
+
+```
+    status: "in-progress",
+```
+
+@@ lines 8-8 @@
+
+```
+    description:
+```
+
+@@ lines 9-9 @@
+
+```
+      "Currently pursuing undergraduate studies in the BSM'30 program at ADA University.",
+```
+
+@@ lines 10-10 @@
+
+```
+
+    loot: "[TODO: Add the key knowledge gained from this education quest.]",
+```
+
+@@ lines 11-11 @@
+
+```
+
+    xpReward: 10,
+```
+
+@@ lines 12-12 @@
+
+```
+
+  },
+```
+
+@@ lines 13-13 @@
+
+```
+
+  {
+```
+
+@@ lines 14-14 @@
+
+```
+
+    id: "logic-gates",
+```
+
+@@ lines 15-15 @@
+
+```
+
+    type: "project",
+```
+
+@@ lines 16-16 @@
+
+```
+
+    title: "Logic Gates Project",
+```
+
+@@ lines 17-17 @@
+
+```
+
+    period: "[TODO: Add project period.]",
+```
+
+@@ lines 18-18 @@
+
+```
+
+    status: "completed",
+```
+
+@@ lines 19-19 @@
+
+```
+
+    description:
+```
+
+@@ lines 20-20 @@
+
+```
+
+      "Constructed NOT, AND, and OR gates in the laboratory and explored binary input processing.",
+```
+
+@@ lines 21-21 @@
+
+```
+
+    loot: "I learned how logic gates process binary inputs and produce outputs.",
+```
+
+@@ lines 22-22 @@
+
+```
+
+    xpReward: 10,
+```
+
+@@ lines 23-23 @@
+
+```
+
+  },
+```
+
+@@ lines 24-24 @@
+
+```
+
+  {
+```
+
+@@ lines 25-25 @@
+
+```
+
+    id: "hour-of-code",
+```
+
+@@ lines 26-26 @@
+
+```
+
+    type: "course",
+```
+
+@@ lines 27-27 @@
+
+```
+
+    title: "Hour of Code",
+```
+
+@@ lines 28-28 @@
+
+```
+
+    period: "[TODO: Add course period.]",
+```
+
+@@ lines 29-29 @@
+
+```
+
+    status: "completed",
+```
+
+@@ lines 30-30 @@
+
+```
+
+    description:
+```
+
+@@ lines 31-31 @@
+
+```
+
+      "Taught one lesson to a community with limited access to technology.",
+```
+
+@@ lines 32-32 @@
+
+```
+
+    loot: "I learned how to be a pedagogue and how demanding it is to teach.",
+```
+
+@@ lines 33-33 @@
+
+```
+
+    xpReward: 10,
+```
+
+@@ lines 34-34 @@
+
+```
+
+  },
+```
+
+@@ lines 35-35 @@
+
+```
+
+  {
+```
+
+@@ lines 36-36 @@
+
+```
+
+    id: "robotics",
+```
+
+@@ lines 37-37 @@
+
+```
+
+    type: "project",
+```
+
+@@ lines 38-38 @@
+
+```
+
+    title: "Robotics",
+```
+
+@@ lines 39-39 @@
+
+```
+
+    period: "[TODO: Add project period.]",
+```
+
+@@ lines 40-40 @@
+
+```
+
+    status: "completed",
+```
+
+@@ lines 41-41 @@
+
+```
+
+    description:
+```
+
+@@ lines 42-42 @@
+
+```
+
+      "Programmed a LEGO Mindstorms EV3 robot in MakeCode (JavaScript) to follow a black-tape line along a rectangle and a complex path.",
+```
+
+@@ lines 43-43 @@
+
+```
+
+    loot: "[TODO: Add what you learned from the robotics quest.]",
+```
+
+@@ lines 44-44 @@
+
+```
+
+    xpReward: 10,
+```
+
+@@ lines 45-45 @@
+
+```
+
+  },
+```
+
+@@ lines 46-46 @@
+
+```
+
+  {
+```
+
+@@ lines 47-47 @@
+
+```
+
+    id: "dance-activity",
+```
+
+@@ lines 48-48 @@
+
+```
+
+    type: "activity",
+```
+
+@@ lines 49-49 @@
+
+```
+
+    title: "Dance Diploma",
+```
+
+@@ lines 50-50 @@
+
+```
+
+    period: "[TODO: Add dance activity period.]",
+```
+
+@@ lines 51-51 @@
+
+```
+
+    status: "completed",
+```
+
+@@ lines 52-52 @@
+
+```
+
+    description:
+```
+
+@@ lines 53-53 @@
+
+```
+
+      "After 8 years of participating in amateur dance classes, I was awarded a diploma and qualified to teach dance classes as a professional dancer.",
+```
+
+@@ lines 54-54 @@
+
+```
+
+    loot: "[TODO: Add what you learned from dance classes.]",
+```
+
+@@ lines 55-55 @@
+
+```
+
+    xpReward: 10,
+```
+
+@@ lines 56-56 @@
+
+```
+
+  },
+```
+
+@@ lines 57-57 @@
+
+```
+
+];
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="create_file"><details>
+<summary>Tool use: **create_file**</summary>
+
+Created `achievements.js`
+
+**Input:**
+
+- content:
+
+```
+export const achievements = [
+  {
+    id: "first-steps",
+    title: "First Steps",
+    hint: "Start or continue your portfolio game.",
+    icon: "01",
+    xpReward: 10,
+  },
+  {
+    id: "skill-collector",
+    title: "Skill Collector",
+    hint: "Unlock 5 skill nodes.",
+    icon: "05",
+    xpReward: 20,
+  },
+  {
+    id: "quest-reader",
+    title: "Quest Reader",
+    hint: "Open every quest in the Quest Log.",
+    icon: "QL",
+    xpReward: 25,
+  },
+  {
+    id: "explorer",
+    title: "Explorer",
+    hint: "Visit Home, About, and Projects.",
+    icon: "EX",
+    xpReward: 20,
+  },
+  {
+    id: "night-owl",
+    title: "Night Owl",
+    hint: "Visit the portfolio between 22:00 and 05:00.",
+    icon: "NO",
+    xpReward: 15,
+  },
+  {
+    id: "curious-mind",
+    title: "Curious Mind",
+    hint: "Open details for 3 projects.",
+    icon: "03",
+    xpReward: 20,
+  },
+  {
+    id: "level-two",
+    title: "Level Two",
+    hint: "Reach level 2.",
+    icon: "L2",
+    xpReward: 15,
+  },
+  {
+    id: "pathfinder",
+    title: "Pathfinder",
+    hint: "Complete a mini-game.",
+    icon: "PG",
+    xpReward: 20,
+  },
+  {
+    id: "secret-seeker",
+    title: "Secret Seeker",
+    hint: "Find a hidden easter egg.",
+    icon: "?",
+    xpReward: 25,
+  },
+];
+
+```
+
+- filePath: `e:\z\amahala\js\data\achievements.js`
+
+**Result:**
+
+```
+The following files were successfully edited:
+e:\z\amahala\js\data\achievements.js
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **achievements.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+export const achievements = [
+  {
+    id: "first-steps",
+    title: "First Steps",
+    hint: "Start or continue your portfolio game.",
+    icon: "01",
+    xpReward: 10,
+  },
+  {
+    id: "skill-collector",
+    title: "Skill Collector",
+    hint: "Unlock 5 skill nodes.",
+    icon: "05",
+    xpReward: 20,
+  },
+  {
+    id: "quest-reader",
+    title: "Quest Reader",
+    hint: "Open every quest in the Quest Log.",
+    icon: "QL",
+    xpReward: 25,
+  },
+  {
+    id: "explorer",
+    title: "Explorer",
+    hint: "Visit Home, About, and Projects.",
+    icon: "EX",
+    xpReward: 20,
+  },
+  {
+    id: "night-owl",
+    title: "Night Owl",
+    hint: "Visit the portfolio between 22:00 and 05:00.",
+    icon: "NO",
+    xpReward: 15,
+  },
+  {
+    id: "curious-mind",
+    title: "Curious Mind",
+    hint: "Open details for 3 projects.",
+    icon: "03",
+    xpReward: 20,
+  },
+  {
+    id: "level-two",
+    title: "Level Two",
+    hint: "Reach level 2.",
+    icon: "L2",
+    xpReward: 15,
+  },
+  {
+    id: "pathfinder",
+    title: "Pathfinder",
+    hint: "Complete a mini-game.",
+    icon: "PG",
+    xpReward: 20,
+  },
+  {
+    id: "secret-seeker",
+    title: "Secret Seeker",
+    hint: "Find a hidden easter egg.",
+    icon: "?",
+    xpReward: 25,
+  },
+];
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="create_file"><details>
+<summary>Tool use: **create_file**</summary>
+
+Created `quests.js`
+
+**Input:**
+
+- content:
+
+```
+import { quests } from "../data/quests.js";
+import { addXP, claimQuest, getClaimedQuestIds } from "./xp.js";
+
+const section = document.querySelector("[data-quest-log]");
+let activeFilter = "all";
+
+export function initQuestLog() {
+  if (!section) return;
+
+  section.replaceChildren();
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "quest-filters";
+  toolbar.setAttribute("role", "group");
+  toolbar.setAttribute("aria-label", "Filter quests by type");
+
+  const timeline = document.createElement("ol");
+  timeline.className = "quest-timeline";
+
+  const claimed = new Set(getClaimedQuestIds());
+  const types = ["all", ...new Set(quests.map((quest) => quest.type))];
+
+  for (const type of types) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "filter-chip quest-filter";
+    button.dataset.questFilter = type;
+    button.textContent = type === "all" ? "All" : type[0].toUpperCase() + type.slice(1);
+    button.setAttribute("aria-pressed", String(type === activeFilter));
+    button.addEventListener("click", () => {
+      activeFilter = type;
+      toolbar.querySelectorAll("button").forEach((item) => {
+        item.setAttribute("aria-pressed", String(item.dataset.questFilter === type));
+      });
+      timeline.querySelectorAll("[data-quest-type]").forEach((card) => {
+        card.hidden = type !== "all" && card.dataset.questType !== type;
+      });
+    });
+    toolbar.append(button);
+  }
+
+  for (const quest of quests) {
+    const item = document.createElement("li");
+    item.className = "quest-item";
+    item.dataset.questType = quest.type;
+
+    const card = document.createElement("details");
+    card.className = "quest-card";
+    card.dataset.questId = quest.id;
+
+    const summary = document.createElement("summary");
+    summary.className = "quest-summary";
+
+    const top = document.createElement("div");
+    top.className = "quest-summary-top";
+
+    const badges = document.createElement("div");
+    badges.className = "quest-badges";
+    const typeBadge = document.createElement("span");
+    typeBadge.className = `quest-type quest-type-${quest.type}`;
+    typeBadge.textContent = quest.type;
+    const statusBadge = document.createElement("span");
+    statusBadge.className = `quest-status quest-status-${quest.status}`;
+    statusBadge.textContent = quest.status;
+    badges.append(typeBadge, statusBadge);
+
+    const reward = document.createElement("span");
+    reward.className = "quest-reward";
+    reward.textContent = `+${quest.xpReward} XP`;
+    top.append(badges, reward);
+
+    const title = document.createElement("h3");
+    title.textContent = quest.title;
+    const period = document.createElement("p");
+    period.className = "quest-period";
+    period.textContent = quest.period;
+    summary.append(top, title, period);
+
+    const body = document.createElement("div");
+    body.className = "quest-body";
+    const description = document.createElement("p");
+    description.textContent = quest.description;
+    const lootLabel = document.createElement("h4");
+    lootLabel.textContent = "Loot: what I learned";
+    const loot = document.createElement("p");
+    loot.textContent = quest.loot;
+    body.append(description, lootLabel, loot);
+
+    const claimedStamp = document.createElement("span");
+    claimedStamp.className = "quest-claimed";
+    claimedStamp.textContent = "CLAIMED";
+    claimedStamp.hidden = !claimed.has(quest.id);
+    body.append(claimedStamp);
+
+    card.append(summary, body);
+    card.addEventListener("toggle", () => {
+      if (!card.open) return;
+      if (!claimQuest(quest.id)) return;
+      claimedStamp.hidden = false;
+      addXP(quest.xpReward, `Opened ${quest.title}`);
+    });
+
+    item.append(card);
+    timeline.append(item);
+  }
+
+  section.append(toolbar, timeline);
+}
+
+```
+
+- filePath: `e:\z\amahala\js\game\quests.js`
+
+**Result:**
+
+```
+The following files were successfully edited:
+e:\z\amahala\js\game\quests.js
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **quests.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { quests } from "../data/quests.js";
+import { addXP, claimQuest, getClaimedQuestIds } from "./xp.js";
+
+const section = document.querySelector("[data-quest-log]");
+let activeFilter = "all";
+
+export function initQuestLog() {
+  if (!section) return;
+
+  section.replaceChildren();
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "quest-filters";
+  toolbar.setAttribute("role", "group");
+  toolbar.setAttribute("aria-label", "Filter quests by type");
+
+  const timeline = document.createElement("ol");
+  timeline.className = "quest-timeline";
+
+  const claimed = new Set(getClaimedQuestIds());
+  const types = ["all", ...new Set(quests.map((quest) => quest.type))];
+
+  for (const type of types) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "filter-chip quest-filter";
+    button.dataset.questFilter = type;
+    button.textContent = type === "all" ? "All" : type[0].toUpperCase() + type.slice(1);
+    button.setAttribute("aria-pressed", String(type === activeFilter));
+    button.addEventListener("click", () => {
+      activeFilter = type;
+      toolbar.querySelectorAll("button").forEach((item) => {
+        item.setAttribute("aria-pressed", String(item.dataset.questFilter === type));
+      });
+      timeline.querySelectorAll("[data-quest-type]").forEach((card) => {
+        card.hidden = type !== "all" && card.dataset.questType !== type;
+      });
+    });
+    toolbar.append(button);
+  }
+
+  for (const quest of quests) {
+    const item = document.createElement("li");
+    item.className = "quest-item";
+    item.dataset.questType = quest.type;
+
+    const card = document.createElement("details");
+    card.className = "quest-card";
+    card.dataset.questId = quest.id;
+
+    const summary = document.createElement("summary");
+    summary.className = "quest-summary";
+
+    const top = document.createElement("div");
+    top.className = "quest-summary-top";
+
+    const badges = document.createElement("div");
+    badges.className = "quest-badges";
+    const typeBadge = document.createElement("span");
+    typeBadge.className = `quest-type quest-type-${quest.type}`;
+    typeBadge.textContent = quest.type;
+    const statusBadge = document.createElement("span");
+    statusBadge.className = `quest-status quest-status-${quest.status}`;
+    statusBadge.textContent = quest.status;
+    badges.append(typeBadge, statusBadge);
+
+    const reward = document.createElement("span");
+    reward.className = "quest-reward";
+    reward.textContent = `+${quest.xpReward} XP`;
+    top.append(badges, reward);
+
+    const title = document.createElement("h3");
+    title.textContent = quest.title;
+    const period = document.createElement("p");
+    period.className = "quest-period";
+    period.textContent = quest.period;
+    summary.append(top, title, period);
+
+    const body = document.createElement("div");
+    body.className = "quest-body";
+    const description = document.createElement("p");
+    description.textContent = quest.description;
+    const lootLabel = document.createElement("h4");
+    lootLabel.textContent = "Loot: what I learned";
+    const loot = document.createElement("p");
+    loot.textContent = quest.loot;
+    body.append(description, lootLabel, loot);
+
+    const claimedStamp = document.createElement("span");
+    claimedStamp.className = "quest-claimed";
+    claimedStamp.textContent = "CLAIMED";
+    claimedStamp.hidden = !claimed.has(quest.id);
+    body.append(claimedStamp);
+
+    card.append(summary, body);
+    card.addEventListener("toggle", () => {
+      if (!card.open) return;
+      if (!claimQuest(quest.id)) return;
+      claimedStamp.hidden = false;
+      addXP(quest.xpReward, `Opened ${quest.title}`);
+    });
+
+    item.append(card);
+    timeline.append(item);
+  }
+
+  section.append(toolbar, timeline);
+}
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  started: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 20-20 @@
+
+```
+};
+```
+
+@@ lines 21-21 @@ (deleted)
+
+@@ lines 22-22 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 23-23 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 24-24 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 25-25 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 26-26 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 27-27 @@
+
+```
+  : 0;
+```
+
+@@ lines 28-28 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 29-29 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 30-30 @@
+
+```
+  : 0;
+```
+
+@@ lines 31-31 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 32-32 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 33-33 @@
+
+```
+  : [];
+```
+
+@@ lines 34-34 @@
+
+```
+for (const key of [
+```
+
+@@ lines 35-35 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 36-36 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 37-37 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 38-38 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 39-39 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 40-40 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 41-41 @@
+
+```
+]) {
+```
+
+@@ lines 42-42 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 43-43 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 44-44 @@
+
+```
+    : [];
+```
+
+@@ lines 45-45 @@
+
+```
+}
+```
+
+@@ lines 46-46 @@ (deleted)
+
+@@ lines 47-47 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 48-48 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 49-49 @@
+
+```
+}
+```
+
+@@ lines 50-50 @@ (deleted)
+
+@@ lines 51-51 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 52-52 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 53-53 @@
+
+```
+}
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 56-56 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 57-57 @@
+
+```
+}
+```
+
+@@ lines 58-58 @@ (deleted)
+
+@@ lines 59-59 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 60-60 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 61-61 @@
+
+```
+    return false;
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 65-65 @@
+
+```
+  saveState();
+```
+
+@@ lines 66-66 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 67-67 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 68-68 @@
+
+```
+  );
+```
+
+@@ lines 69-69 @@
+
+```
+  return true;
+```
+
+@@ lines 70-70 @@
+
+```
+}
+```
+
+@@ lines 71-71 @@ (deleted)
+
+@@ lines 72-72 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 73-73 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 74-74 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 75-75 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 76-76 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 77-77 @@
+
+```
+  }
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 80-80 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 81-81 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 82-82 @@
+
+```
+    ? 100
+```
+
+@@ lines 83-83 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+  return {
+```
+
+@@ lines 86-86 @@
+
+```
+    level,
+```
+
+@@ lines 87-87 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 88-88 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 89-89 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 90-90 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 91-91 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 92-92 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 93-93 @@
+
+```
+  };
+```
+
+@@ lines 94-94 @@
+
+```
+}
+```
+
+@@ lines 95-95 @@ (deleted)
+
+@@ lines 96-96 @@
+
+```
+function saveState() {
+```
+
+@@ lines 97-97 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 98-98 @@
+
+```
+}
+```
+
+@@ lines 99-99 @@ (deleted)
+
+@@ lines 100-100 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 101-101 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 102-102 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 103-103 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 104-104 @@
+
+```
+    }),
+```
+
+@@ lines 105-105 @@
+
+```
+  );
+```
+
+@@ lines 106-106 @@
+
+```
+}
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 109-109 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 112-112 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 113-113 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 114-114 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 115-115 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 116-116 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 117-117 @@ (deleted)
+
+@@ lines 118-118 @@
+
+```
+  saveState();
+```
+
+@@ lines 119-119 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 120-120 @@ (deleted)
+
+@@ lines 121-121 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 122-122 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 123-123 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 124-124 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 125-125 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 126-126 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 127-127 @@
+
+```
+        }),
+```
+
+@@ lines 128-128 @@
+
+```
+      );
+```
+
+@@ lines 129-129 @@
+
+```
+    }
+```
+
+@@ lines 130-130 @@
+
+```
+  }
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 133-133 @@
+
+```
+}
+```
+
+@@ lines 134-134 @@ (deleted)
+
+@@ lines 135-135 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 136-136 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 137-137 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 138-138 @@
+
+```
+  saveState();
+```
+
+@@ lines 139-139 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 140-140 @@
+
+```
+  return true;
+```
+
+@@ lines 141-141 @@
+
+```
+}
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 144-144 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 145-145 @@
+
+```
+  saveState();
+```
+
+@@ lines 146-146 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 147-147 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 148-148 @@
+
+```
+  );
+```
+
+@@ lines 149-149 @@
+
+```
+}
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 152-152 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 153-153 @@
+
+```
+  saveState();
+```
+
+@@ lines 154-154 @@
+
+```
+}
+```
+
+@@ lines 155-155 @@ (deleted)
+
+@@ lines 156-156 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 157-157 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 158-158 @@
+
+```
+  state = {
+```
+
+@@ lines 159-159 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 160-160 @@
+
+```
+    started: true,
+```
+
+@@ lines 161-161 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 162-162 @@
+
+```
+  };
+```
+
+@@ lines 163-163 @@
+
+```
+  saveState();
+```
+
+@@ lines 164-164 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 165-165 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 166-166 @@
+
+```
+}
+```
+
+@@ lines 167-167 @@ (deleted)
+
+@@ lines 168-168 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 169-169 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 170-170 @@
+
+```
+}
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 173-173 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 174-174 @@
+
+```
+}
+```
+
+@@ lines 175-175 @@ (deleted)
+
+@@ lines 176-176 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 177-177 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 178-178 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 179-179 @@ (deleted)
+
+@@ lines 180-180 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 181-181 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 182-182 @@
+
+```
+  saveState();
+```
+
+@@ lines 183-183 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 184-184 @@
+
+```
+}
+```
+
+@@ lines 185-185 @@ (deleted)
+
+@@ lines 186-186 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 187-187 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 188-188 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 189-189 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 190-190 @@
+
+```
+  saveState();
+```
+
+@@ lines 191-191 @@
+
+```
+}
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 194-194 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 195-195 @@
+
+```
+}
+```
+
+@@ lines 196-196 @@ (deleted)
+
+@@ lines 197-197 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 198-198 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 199-199 @@
+
+```
+}
+```
+
+@@ lines 200-200 @@ (deleted)
+
+@@ lines 201-201 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 202-202 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 203-203 @@
+
+```
+}
+```
+
+@@ lines 204-204 @@ (deleted)
+
+@@ lines 205-205 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 206-206 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 207-207 @@
+
+```
+}
+```
+
+@@ lines 208-208 @@ (deleted)
+
+@@ lines 209-209 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 210-210 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 211-211 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 212-212 @@
+
+```
+  saveState();
+```
+
+@@ lines 213-213 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 214-214 @@
+
+```
+  return true;
+```
+
+@@ lines 215-215 @@
+
+```
+}
+```
+
+@@ lines 216-216 @@ (deleted)
+
+@@ lines 217-217 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 218-218 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 219-219 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 220-220 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 221-221 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 222-222 @@
+
+```
+  saveState();
+```
+
+@@ lines 223-223 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 224-224 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 225-225 @@
+
+```
+  }));
+```
+
+@@ lines 226-226 @@
+
+```
+  return true;
+```
+
+@@ lines 227-227 @@
+
+```
+}
+```
+
+@@ lines 228-228 @@ (deleted)
+
+@@ lines 229-229 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 230-230 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 231-231 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 232-232 @@
+
+```
+  saveState();
+```
+
+@@ lines 233-233 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 234-234 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 235-235 @@
+
+```
+  }));
+```
+
+@@ lines 236-236 @@
+
+```
+  return true;
+```
+
+@@ lines 237-237 @@
+
+```
+}
+```
+
+@@ lines 238-238 @@ (deleted)
+
+@@ lines 239-239 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 240-240 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 241-241 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 242-242 @@
+
+```
+  saveState();
+```
+
+@@ lines 243-243 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 244-244 @@
+
+```
+  return true;
+```
+
+@@ lines 245-245 @@
+
+```
+}
+```
+
+@@ lines 246-246 @@ (deleted)
+
+@@ lines 247-247 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 248-248 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 249-249 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 250-250 @@
+
+```
+  saveState();
+```
+
+@@ lines 251-251 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 252-252 @@
+
+```
+  return true;
+```
+
+@@ lines 253-253 @@
+
+```
+}
+```
+
+@@ lines 254-254 @@ (deleted)
+
+@@ lines 255-255 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 256-256 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 257-257 @@
+
+```
+
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 258-258 @@
+
+```
+
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 259-259 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 260-260 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 261-261 @@
+
+```
+
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 262-262 @@
+
+```
+
+  return true;
+```
+
+@@ lines 263-263 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="create_file"><details>
+<summary>Tool use: **create_file**</summary>
+
+Created `achievements.js`
+
+**Input:**
+
+- content:
+
+```
+import { achievements } from "../data/achievements.js";
+import { skills } from "../data/skills.js";
+import { quests } from "../data/quests.js";
+import {
+  getClaimedQuestIds,
+  getGameState,
+  getOpenedProjectIds,
+  getUnlockedAchievementIds,
+  getUnlockedSkillIds,
+  getVisitedPages,
+  setAchievementTotal,
+  unlockAchievement,
+} from "./xp.js";
+import { showAchievementToast } from "./toast.js";
+
+const grid = document.querySelector("[data-achievement-grid]");
+
+function unlock(id) {
+  const achievement = achievements.find((item) => item.id === id);
+  if (!achievement || !unlockAchievement(id, achievement.xpReward)) return;
+  showAchievementToast(achievement.title);
+  render();
+}
+
+function evaluate() {
+  const state = getGameState();
+
+  if (state.started || state.firstVisitAwarded) unlock("first-steps");
+  if (getUnlockedSkillIds().length >= 5) unlock("skill-collector");
+  if (getClaimedQuestIds().length >= quests.length) unlock("quest-reader");
+
+  const visited = new Set(getVisitedPages());
+  if (["index.html", "about.html", "projects.html"].every((page) => visited.has(page))) {
+    unlock("explorer");
+  }
+
+  const hour = new Date().getHours();
+  if (hour >= 22 || hour < 5) unlock("night-owl");
+  if (getOpenedProjectIds().length >= 3) unlock("curious-mind");
+  if (state.xp >= 40) unlock("level-two");
+}
+
+export function render() {
+  if (!grid) return;
+  const unlocked = new Set(getUnlockedAchievementIds());
+  grid.replaceChildren();
+
+  for (const achievement of achievements) {
+    const card = document.createElement("article");
+    card.className = `achievement-badge ${unlocked.has(achievement.id) ? "is-unlocked" : "is-locked"}`;
+
+    const icon = document.createElement("div");
+    icon.className = "achievement-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = unlocked.has(achievement.id) ? achievement.icon : "?";
+
+    const title = document.createElement("h3");
+    title.textContent = unlocked.has(achievement.id) ? achievement.title : "Locked";
+
+    const hint = document.createElement("p");
+    hint.textContent = unlocked.has(achievement.id)
+      ? `${achievement.title} · +${achievement.xpReward} XP`
+      : achievement.hint;
+
+    card.append(icon, title, hint);
+    grid.append(card);
+  }
+}
+
+export function initAchievements() {
+  if (!grid) return;
+  setAchievementTotal(achievements.length);
+  render();
+  evaluate();
+  render();
+
+  window.addEventListener("xp:change", evaluate);
+  window.addEventListener("level:up", evaluate);
+  window.addEventListener("skill:unlocked", evaluate);
+  window.addEventListener("quest:opened", evaluate);
+  window.addEventListener("project:recorded", evaluate);
+  window.addEventListener("page:visited", evaluate);
+  window.addEventListener("minigame:completed", evaluate);
+  window.addEventListener("easteregg:found", evaluate);
+  window.addEventListener("game:unlocked", () => {
+    for (const achievement of achievements) unlockAchievement(achievement.id, 0);
+    render();
+  });
+}
+
+```
+
+- filePath: `e:\z\amahala\js\game\achievements.js`
+
+**Result:**
+
+```
+The following files were successfully edited:
+e:\z\amahala\js\game\achievements.js
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **achievements.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { achievements } from "../data/achievements.js";
+import { skills } from "../data/skills.js";
+import { quests } from "../data/quests.js";
+import {
+  getClaimedQuestIds,
+  getGameState,
+  getOpenedProjectIds,
+  getUnlockedAchievementIds,
+  getUnlockedSkillIds,
+  getVisitedPages,
+  setAchievementTotal,
+  unlockAchievement,
+} from "./xp.js";
+import { showAchievementToast } from "./toast.js";
+
+const grid = document.querySelector("[data-achievement-grid]");
+
+function unlock(id) {
+  const achievement = achievements.find((item) => item.id === id);
+  if (!achievement || !unlockAchievement(id, achievement.xpReward)) return;
+  showAchievementToast(achievement.title);
+  render();
+}
+
+function evaluate() {
+  const state = getGameState();
+
+  if (state.started || state.firstVisitAwarded) unlock("first-steps");
+  if (getUnlockedSkillIds().length >= 5) unlock("skill-collector");
+  if (getClaimedQuestIds().length >= quests.length) unlock("quest-reader");
+
+  const visited = new Set(getVisitedPages());
+  if (["index.html", "about.html", "projects.html"].every((page) => visited.has(page))) {
+    unlock("explorer");
+  }
+
+  const hour = new Date().getHours();
+  if (hour >= 22 || hour < 5) unlock("night-owl");
+  if (getOpenedProjectIds().length >= 3) unlock("curious-mind");
+  if (state.xp >= 40) unlock("level-two");
+}
+
+export function render() {
+  if (!grid) return;
+  const unlocked = new Set(getUnlockedAchievementIds());
+  grid.replaceChildren();
+
+  for (const achievement of achievements) {
+    const card = document.createElement("article");
+    card.className = `achievement-badge ${unlocked.has(achievement.id) ? "is-unlocked" : "is-locked"}`;
+
+    const icon = document.createElement("div");
+    icon.className = "achievement-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = unlocked.has(achievement.id) ? achievement.icon : "?";
+
+    const title = document.createElement("h3");
+    title.textContent = unlocked.has(achievement.id) ? achievement.title : "Locked";
+
+    const hint = document.createElement("p");
+    hint.textContent = unlocked.has(achievement.id)
+      ? `${achievement.title} · +${achievement.xpReward} XP`
+      : achievement.hint;
+
+    card.append(icon, title, hint);
+    grid.append(card);
+  }
+}
+
+export function initAchievements() {
+  if (!grid) return;
+  setAchievementTotal(achievements.length);
+  render();
+  evaluate();
+  render();
+
+  window.addEventListener("xp:change", evaluate);
+  window.addEventListener("level:up", evaluate);
+  window.addEventListener("skill:unlocked", evaluate);
+  window.addEventListener("quest:opened", evaluate);
+  window.addEventListener("project:recorded", evaluate);
+  window.addEventListener("page:visited", evaluate);
+  window.addEventListener("minigame:completed", evaluate);
+  window.addEventListener("easteregg:found", evaluate);
+  window.addEventListener("game:unlocked", () => {
+    for (const achievement of achievements) unlockAchievement(achievement.id, 0);
+    render();
+  });
+}
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="create_file"><details>
+<summary>Tool use: **create_file**</summary>
+
+Created `visits.js`
+
+**Input:**
+
+- content:
+
+```
+import { recordVisitedPage } from "./xp.js";
+
+export function initVisits() {
+  const pathname = window.location.pathname;
+  let pageName = pathname.endsWith("/")
+    ? "index.html"
+    : pathname.split("/").pop() || "index.html";
+  pageName = pageName.toLowerCase();
+  recordVisitedPage(pageName);
+}
+
+```
+
+- filePath: `e:\z\amahala\js\game\visits.js`
+
+**Result:**
+
+```
+The following files were successfully edited:
+e:\z\amahala\js\game\visits.js
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **visits.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { recordVisitedPage } from "./xp.js";
+
+export function initVisits() {
+  const pathname = window.location.pathname;
+  let pageName = pathname.endsWith("/")
+    ? "index.html"
+    : pathname.split("/").pop() || "index.html";
+  pageName = pageName.toLowerCase();
+  recordVisitedPage(pageName);
+}
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The core Quest and Achievement modules are now in place. Next I’m wiring them into the shared shell and project-open events, then I’ll add responsive styling and run syntax/browser checks.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **main.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { initVisits } from "./game/visits.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+const header = document.querySelector(".site-header");
+```
+
+@@ lines 4-4 @@
+
+```
+const menuButton = document.querySelector(".menu-toggle");
+```
+
+@@ lines 5-5 @@
+
+```
+const navigation = document.querySelector("#primary-navigation");
+```
+
+@@ lines 6-6 @@ (deleted)
+
+@@ lines 7-7 @@
+
+```
+const currentPage = window.location.pathname.endsWith("/")
+```
+
+@@ lines 8-8 @@
+
+```
+  ? "index.html"
+```
+
+@@ lines 9-9 @@
+
+```
+  : window.location.pathname.split("/").pop();
+```
+
+@@ lines 10-10 @@ (deleted)
+
+@@ lines 11-11 @@
+
+```
+for (const link of document.querySelectorAll("[data-page]")) {
+```
+
+@@ lines 12-12 @@
+
+```
+  if (link.dataset.page === currentPage) {
+```
+
+@@ lines 13-13 @@
+
+```
+    link.setAttribute("aria-current", "page");
+```
+
+@@ lines 14-14 @@
+
+```
+  }
+```
+
+@@ lines 15-15 @@
+
+```
+}
+```
+
+@@ lines 16-16 @@ (deleted)
+
+@@ lines 17-17 @@
+
+```
+function closeMenu() {
+```
+
+@@ lines 18-18 @@
+
+```
+  header.dataset.open = "false";
+```
+
+@@ lines 19-19 @@
+
+```
+  menuButton.setAttribute("aria-expanded", "false");
+```
+
+@@ lines 20-20 @@
+
+```
+  menuButton.setAttribute("aria-label", "Open navigation menu");
+```
+
+@@ lines 21-21 @@
+
+```
+}
+```
+
+@@ lines 22-22 @@ (deleted)
+
+@@ lines 23-23 @@
+
+```
+menuButton.addEventListener("click", () => {
+```
+
+@@ lines 24-24 @@
+
+```
+  const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
+```
+
+@@ lines 25-25 @@
+
+```
+  header.dataset.open = String(!isExpanded);
+```
+
+@@ lines 26-26 @@
+
+```
+  menuButton.setAttribute("aria-expanded", String(!isExpanded));
+```
+
+@@ lines 27-27 @@
+
+```
+  menuButton.setAttribute(
+```
+
+@@ lines 28-28 @@
+
+```
+    "aria-label",
+```
+
+@@ lines 29-29 @@
+
+```
+    isExpanded ? "Open navigation menu" : "Close navigation menu",
+```
+
+@@ lines 30-30 @@
+
+```
+  );
+```
+
+@@ lines 31-31 @@
+
+```
+});
+```
+
+@@ lines 32-32 @@ (deleted)
+
+@@ lines 33-33 @@
+
+```
+navigation.addEventListener("click", (event) => {
+```
+
+@@ lines 34-34 @@
+
+```
+  if (event.target.closest("a")) {
+```
+
+@@ lines 35-35 @@
+
+```
+    closeMenu();
+```
+
+@@ lines 36-36 @@
+
+```
+  }
+```
+
+@@ lines 37-37 @@
+
+```
+});
+```
+
+@@ lines 38-38 @@ (deleted)
+
+@@ lines 39-39 @@
+
+```
+document.addEventListener("keydown", (event) => {
+```
+
+@@ lines 40-40 @@
+
+```
+  if (event.key === "Escape" && header.dataset.open === "true") {
+```
+
+@@ lines 41-41 @@
+
+```
+    closeMenu();
+```
+
+@@ lines 42-42 @@
+
+```
+    menuButton.focus();
+```
+
+@@ lines 43-43 @@
+
+```
+  }
+```
+
+@@ lines 44-44 @@
+
+```
+});
+```
+
+@@ lines 45-45 @@
+
+```
+
+
+```
+
+@@ lines 46-46 @@
+
+```
+
+document.querySelector("#current-year").textContent = String(new Date().getFullYear());
+```
+
+@@ lines 47-47 @@
+
+```
+
+
+```
+
+@@ lines 48-48 @@
+
+```
+
+initVisits();
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `main.js`, lines 1 to 30
+
+**Input:**
+
+- endLine: `30`
+- filePath: `e:\z\amahala\js\main.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { initVisits } from "./game/visits.js";
+
+const header = document.querySelector(".site-header");
+const menuButton = document.querySelector(".menu-toggle");
+const navigation = document.querySelector("#primary-navigation");
+
+const currentPage = window.location.pathname.endsWith("/")
+  ? "index.html"
+  : window.location.pathname.split("/").pop();
+
+for (const link of document.querySelectorAll("[data-page]")) {
+  if (link.dataset.page === currentPage) {
+    link.setAttribute("aria-current", "page");
+  }
+}
+
+function closeMenu() {
+  header.dataset.open = "false";
+  menuButton.setAttribute("aria-expanded", "false");
+  menuButton.setAttribute("aria-label", "Open navigation menu");
+}
+
+menuButton.addEventListener("click", () => {
+  const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
+  header.dataset.open = String(!isExpanded);
+  menuButton.setAttribute("aria-expanded", String(!isExpanded));
+  menuButton.setAttribute(
+    "aria-label",
+    isExpanded ? "Open navigation menu" : "Close navigation menu",
+  );
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **main.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { initVisits } from "./game/visits.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+initVisits();
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const header = document.querySelector(".site-header");
+```
+
+@@ lines 6-6 @@
+
+```
+const menuButton = document.querySelector(".menu-toggle");
+```
+
+@@ lines 7-7 @@
+
+```
+const navigation = document.querySelector("#primary-navigation");
+```
+
+@@ lines 8-8 @@ (deleted)
+
+@@ lines 9-9 @@
+
+```
+const currentPage = window.location.pathname.endsWith("/")
+```
+
+@@ lines 10-10 @@
+
+```
+  ? "index.html"
+```
+
+@@ lines 11-11 @@
+
+```
+  : window.location.pathname.split("/").pop();
+```
+
+@@ lines 12-12 @@ (deleted)
+
+@@ lines 13-13 @@
+
+```
+for (const link of document.querySelectorAll("[data-page]")) {
+```
+
+@@ lines 14-14 @@
+
+```
+  if (link.dataset.page === currentPage) {
+```
+
+@@ lines 15-15 @@
+
+```
+    link.setAttribute("aria-current", "page");
+```
+
+@@ lines 16-16 @@
+
+```
+  }
+```
+
+@@ lines 17-17 @@
+
+```
+}
+```
+
+@@ lines 18-18 @@ (deleted)
+
+@@ lines 19-19 @@
+
+```
+function closeMenu() {
+```
+
+@@ lines 20-20 @@
+
+```
+  header.dataset.open = "false";
+```
+
+@@ lines 21-21 @@
+
+```
+  menuButton.setAttribute("aria-expanded", "false");
+```
+
+@@ lines 22-22 @@
+
+```
+  menuButton.setAttribute("aria-label", "Open navigation menu");
+```
+
+@@ lines 23-23 @@
+
+```
+}
+```
+
+@@ lines 24-24 @@ (deleted)
+
+@@ lines 25-25 @@
+
+```
+menuButton.addEventListener("click", () => {
+```
+
+@@ lines 26-26 @@
+
+```
+  const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
+```
+
+@@ lines 27-27 @@
+
+```
+  header.dataset.open = String(!isExpanded);
+```
+
+@@ lines 28-28 @@
+
+```
+  menuButton.setAttribute("aria-expanded", String(!isExpanded));
+```
+
+@@ lines 29-29 @@
+
+```
+  menuButton.setAttribute(
+```
+
+@@ lines 30-30 @@
+
+```
+    "aria-label",
+```
+
+@@ lines 31-31 @@
+
+```
+    isExpanded ? "Open navigation menu" : "Close navigation menu",
+```
+
+@@ lines 32-32 @@
+
+```
+  );
+```
+
+@@ lines 33-33 @@
+
+```
+});
+```
+
+@@ lines 34-34 @@ (deleted)
+
+@@ lines 35-35 @@
+
+```
+navigation.addEventListener("click", (event) => {
+```
+
+@@ lines 36-36 @@
+
+```
+  if (event.target.closest("a")) {
+```
+
+@@ lines 37-37 @@
+
+```
+    closeMenu();
+```
+
+@@ lines 38-38 @@
+
+```
+  }
+```
+
+@@ lines 39-39 @@
+
+```
+});
+```
+
+@@ lines 40-40 @@ (deleted)
+
+@@ lines 41-41 @@
+
+```
+document.addEventListener("keydown", (event) => {
+```
+
+@@ lines 42-42 @@
+
+```
+  if (event.key === "Escape" && header.dataset.open === "true") {
+```
+
+@@ lines 43-43 @@
+
+```
+    closeMenu();
+```
+
+@@ lines 44-44 @@
+
+```
+    menuButton.focus();
+```
+
+@@ lines 45-45 @@
+
+```
+  }
+```
+
+@@ lines 46-46 @@
+
+```
+});
+```
+
+@@ lines 47-47 @@ (deleted)
+
+@@ lines 48-48 @@
+
+```
+document.querySelector("#current-year").textContent = String(new Date().getFullYear());
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **main.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { initVisits } from "./game/visits.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+initVisits();
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const header = document.querySelector(".site-header");
+```
+
+@@ lines 6-6 @@
+
+```
+const menuButton = document.querySelector(".menu-toggle");
+```
+
+@@ lines 7-7 @@
+
+```
+const navigation = document.querySelector("#primary-navigation");
+```
+
+@@ lines 8-8 @@ (deleted)
+
+@@ lines 9-9 @@
+
+```
+const currentPage = window.location.pathname.endsWith("/")
+```
+
+@@ lines 10-10 @@
+
+```
+  ? "index.html"
+```
+
+@@ lines 11-11 @@
+
+```
+  : window.location.pathname.split("/").pop();
+```
+
+@@ lines 12-12 @@ (deleted)
+
+@@ lines 13-13 @@
+
+```
+for (const link of document.querySelectorAll("[data-page]")) {
+```
+
+@@ lines 14-14 @@
+
+```
+  if (link.dataset.page === currentPage) {
+```
+
+@@ lines 15-15 @@
+
+```
+    link.setAttribute("aria-current", "page");
+```
+
+@@ lines 16-16 @@
+
+```
+  }
+```
+
+@@ lines 17-17 @@
+
+```
+}
+```
+
+@@ lines 18-18 @@ (deleted)
+
+@@ lines 19-19 @@
+
+```
+function closeMenu() {
+```
+
+@@ lines 20-20 @@
+
+```
+  header.dataset.open = "false";
+```
+
+@@ lines 21-21 @@
+
+```
+  menuButton.setAttribute("aria-expanded", "false");
+```
+
+@@ lines 22-22 @@
+
+```
+  menuButton.setAttribute("aria-label", "Open navigation menu");
+```
+
+@@ lines 23-23 @@
+
+```
+}
+```
+
+@@ lines 24-24 @@ (deleted)
+
+@@ lines 25-25 @@
+
+```
+menuButton.addEventListener("click", () => {
+```
+
+@@ lines 26-26 @@
+
+```
+  const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
+```
+
+@@ lines 27-27 @@
+
+```
+  header.dataset.open = String(!isExpanded);
+```
+
+@@ lines 28-28 @@
+
+```
+  menuButton.setAttribute("aria-expanded", String(!isExpanded));
+```
+
+@@ lines 29-29 @@
+
+```
+  menuButton.setAttribute(
+```
+
+@@ lines 30-30 @@
+
+```
+    "aria-label",
+```
+
+@@ lines 31-31 @@
+
+```
+    isExpanded ? "Open navigation menu" : "Close navigation menu",
+```
+
+@@ lines 32-32 @@
+
+```
+  );
+```
+
+@@ lines 33-33 @@
+
+```
+});
+```
+
+@@ lines 34-34 @@ (deleted)
+
+@@ lines 35-35 @@
+
+```
+navigation.addEventListener("click", (event) => {
+```
+
+@@ lines 36-36 @@
+
+```
+  if (event.target.closest("a")) {
+```
+
+@@ lines 37-37 @@
+
+```
+    closeMenu();
+```
+
+@@ lines 38-38 @@
+
+```
+  }
+```
+
+@@ lines 39-39 @@
+
+```
+});
+```
+
+@@ lines 40-40 @@ (deleted)
+
+@@ lines 41-41 @@
+
+```
+document.addEventListener("keydown", (event) => {
+```
+
+@@ lines 42-42 @@
+
+```
+  if (event.key === "Escape" && header.dataset.open === "true") {
+```
+
+@@ lines 43-43 @@
+
+```
+    closeMenu();
+```
+
+@@ lines 44-44 @@
+
+```
+    menuButton.focus();
+```
+
+@@ lines 45-45 @@
+
+```
+  }
+```
+
+@@ lines 46-46 @@
+
+```
+});
+```
+
+@@ lines 47-47 @@ (deleted)
+
+@@ lines 48-48 @@
+
+```
+document.querySelector("#current-year").textContent = String(new Date().getFullYear());
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `main.js`, lines 1 to 12
+
+**Input:**
+
+- endLine: `12`
+- filePath: `e:\z\amahala\js\main.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { initVisits } from "./game/visits.js";
+
+initVisits();
+
+const header = document.querySelector(".site-header");
+const menuButton = document.querySelector(".menu-toggle");
+const navigation = document.querySelector("#primary-navigation");
+
+const currentPage = window.location.pathname.endsWith("/")
+  ? "index.html"
+  : window.location.pathname.split("/").pop();
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import { initHUD } from "../game/hud.js";
+```
+
+@@ lines 5-5 @@
+
+```
+import { initSkillTree } from "../game/skilltree.js";
+```
+
+@@ lines 6-6 @@
+
+```
+import { initQuestLog } from "../game/quests.js";
+```
+
+@@ lines 7-7 @@
+
+```
+import { initAchievements } from "../game/achievements.js";
+```
+
+@@ lines 8-8 @@
+
+```
+import {
+```
+
+@@ lines 9-9 @@
+
+```
+  awardFirstVisitXP,
+```
+
+@@ lines 10-10 @@
+
+```
+  getGameState,
+```
+
+@@ lines 11-11 @@
+
+```
+  hasSavedProgressOnLoad,
+```
+
+@@ lines 12-12 @@
+
+```
+  markGameStarted,
+```
+
+@@ lines 13-13 @@
+
+```
+  setClassicView,
+```
+
+@@ lines 14-14 @@
+
+```
+  startNewGame,
+```
+
+@@ lines 15-15 @@
+
+```
+} from "../game/xp.js";
+```
+
+@@ lines 16-16 @@ (deleted)
+
+@@ lines 17-17 @@
+
+```
+const startScreen = document.querySelector("[data-start-screen]");
+```
+
+@@ lines 18-18 @@
+
+```
+const continueButton = document.querySelector("[data-continue-game]");
+```
+
+@@ lines 19-19 @@
+
+```
+const gameHUD = document.querySelector("[data-game-hud]");
+```
+
+@@ lines 20-20 @@
+
+```
+const gameContent = document.querySelector("[data-game-content]");
+```
+
+@@ lines 21-21 @@
+
+```
+const classicResume = document.querySelector("[data-classic-resume]");
+```
+
+@@ lines 22-22 @@
+
+```
+const classicControls = document.querySelector("[data-classic-controls]");
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+function appendElement(parent, tagName, text, className = "") {
+```
+
+@@ lines 25-25 @@
+
+```
+  const element = document.createElement(tagName);
+```
+
+@@ lines 26-26 @@
+
+```
+  element.textContent = text;
+```
+
+@@ lines 27-27 @@
+
+```
+  if (className) element.className = className;
+```
+
+@@ lines 28-28 @@
+
+```
+  parent.append(element);
+```
+
+@@ lines 29-29 @@
+
+```
+  return element;
+```
+
+@@ lines 30-30 @@
+
+```
+}
+```
+
+@@ lines 31-31 @@ (deleted)
+
+@@ lines 32-32 @@
+
+```
+function appendList(parent, items) {
+```
+
+@@ lines 33-33 @@
+
+```
+  const list = document.createElement("ul");
+```
+
+@@ lines 34-34 @@
+
+```
+  for (const item of items) appendElement(list, "li", item);
+```
+
+@@ lines 35-35 @@
+
+```
+  parent.append(list);
+```
+
+@@ lines 36-36 @@
+
+```
+}
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+function renderCharacter() {
+```
+
+@@ lines 39-39 @@
+
+```
+  const character = document.querySelector("[data-classic-character]");
+```
+
+@@ lines 40-40 @@
+
+```
+  character.replaceChildren();
+```
+
+@@ lines 41-41 @@
+
+```
+  appendElement(character, "h3", profile.name);
+```
+
+@@ lines 42-42 @@
+
+```
+  appendElement(character, "p", profile.tagline, "resume-tagline");
+```
+
+@@ lines 43-43 @@
+
+```
+  for (const sentence of profile.about) appendElement(character, "p", sentence);
+```
+
+@@ lines 44-44 @@ (deleted)
+
+@@ lines 45-45 @@
+
+```
+  appendElement(character, "h3", "Currently");
+```
+
+@@ lines 46-46 @@
+
+```
+  appendElement(character, "p", profile.currently);
+```
+
+@@ lines 47-47 @@ (deleted)
+
+@@ lines 48-48 @@
+
+```
+  appendElement(character, "h3", "Education");
+```
+
+@@ lines 49-49 @@
+
+```
+  appendElement(
+```
+
+@@ lines 50-50 @@
+
+```
+    character,
+```
+
+@@ lines 51-51 @@
+
+```
+    "p",
+```
+
+@@ lines 52-52 @@
+
+```
+    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
+```
+
+@@ lines 53-53 @@
+
+```
+  );
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+  appendElement(character, "h3", "Interests");
+```
+
+@@ lines 56-56 @@
+
+```
+  appendElement(character, "p", profile.interests);
+```
+
+@@ lines 57-57 @@
+
+```
+  appendElement(character, "h3", "Fun facts");
+```
+
+@@ lines 58-58 @@
+
+```
+  appendList(character, profile.funFacts);
+```
+
+@@ lines 59-59 @@ (deleted)
+
+@@ lines 60-60 @@
+
+```
+  const links = document.createElement("ul");
+```
+
+@@ lines 61-61 @@
+
+```
+  links.className = "resume-links";
+```
+
+@@ lines 62-62 @@
+
+```
+  for (const [label, url] of Object.entries(profile.links)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 64-64 @@
+
+```
+    const link = document.createElement("a");
+```
+
+@@ lines 65-65 @@
+
+```
+    link.href = url;
+```
+
+@@ lines 66-66 @@
+
+```
+    link.textContent = label === "github" ? "GitHub" : "LinkedIn";
+```
+
+@@ lines 67-67 @@
+
+```
+    item.append(link);
+```
+
+@@ lines 68-68 @@
+
+```
+    links.append(item);
+```
+
+@@ lines 69-69 @@
+
+```
+  }
+```
+
+@@ lines 70-70 @@
+
+```
+  character.append(links);
+```
+
+@@ lines 71-71 @@
+
+```
+}
+```
+
+@@ lines 72-72 @@ (deleted)
+
+@@ lines 73-73 @@
+
+```
+function renderSkills() {
+```
+
+@@ lines 74-74 @@
+
+```
+  const skillContent = document.querySelector("[data-classic-skills]");
+```
+
+@@ lines 75-75 @@
+
+```
+  skillContent.replaceChildren();
+```
+
+@@ lines 76-76 @@ (deleted)
+
+@@ lines 77-77 @@
+
+```
+  appendElement(skillContent, "h3", "Languages");
+```
+
+@@ lines 78-78 @@
+
+```
+  appendList(skillContent, skills.languages.map(({ name, level }) => `${name} ${level}`));
+```
+
+@@ lines 79-79 @@
+
+```
+  appendElement(skillContent, "h3", "Areas");
+```
+
+@@ lines 80-80 @@
+
+```
+  appendList(skillContent, skills.areas);
+```
+
+@@ lines 81-81 @@
+
+```
+  appendElement(skillContent, "h3", "Tools");
+```
+
+@@ lines 82-82 @@
+
+```
+  appendList(skillContent, skills.tools);
+```
+
+@@ lines 83-83 @@
+
+```
+}
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+function renderQuests() {
+```
+
+@@ lines 86-86 @@
+
+```
+  const questContent = document.querySelector("[data-classic-quests]");
+```
+
+@@ lines 87-87 @@
+
+```
+  questContent.replaceChildren();
+```
+
+@@ lines 88-88 @@ (deleted)
+
+@@ lines 89-89 @@
+
+```
+  for (const quest of quests) {
+```
+
+@@ lines 90-90 @@
+
+```
+    appendElement(questContent, "h3", quest.title);
+```
+
+@@ lines 91-91 @@
+
+```
+    appendElement(questContent, "p", quest.period, "quest-period");
+```
+
+@@ lines 92-92 @@
+
+```
+    appendElement(questContent, "p", quest.description);
+```
+
+@@ lines 93-93 @@
+
+```
+    appendElement(questContent, "p", quest.learned);
+```
+
+@@ lines 94-94 @@
+
+```
+  }
+```
+
+@@ lines 95-95 @@
+
+```
+}
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+function renderClassicResume() {
+```
+
+@@ lines 98-98 @@
+
+```
+  renderCharacter();
+```
+
+@@ lines 99-99 @@
+
+```
+  renderSkills();
+```
+
+@@ lines 100-100 @@
+
+```
+  renderQuests();
+```
+
+@@ lines 101-101 @@
+
+```
+}
+```
+
+@@ lines 102-102 @@ (deleted)
+
+@@ lines 103-103 @@
+
+```
+function getInitials(name) {
+```
+
+@@ lines 104-104 @@
+
+```
+  return name
+```
+
+@@ lines 105-105 @@
+
+```
+    .split(/\s+/)
+```
+
+@@ lines 106-106 @@
+
+```
+    .map((part) => part.charAt(0))
+```
+
+@@ lines 107-107 @@
+
+```
+    .join("")
+```
+
+@@ lines 108-108 @@
+
+```
+    .slice(0, 2)
+```
+
+@@ lines 109-109 @@
+
+```
+    .toUpperCase();
+```
+
+@@ lines 110-110 @@
+
+```
+}
+```
+
+@@ lines 111-111 @@ (deleted)
+
+@@ lines 112-112 @@
+
+```
+function renderCharacterCard() {
+```
+
+@@ lines 113-113 @@
+
+```
+  document.querySelector("[data-class-title]").textContent = profile.classTitle;
+```
+
+@@ lines 114-114 @@
+
+```
+  document.querySelector("[data-character-name]").textContent = profile.name;
+```
+
+@@ lines 115-115 @@
+
+```
+  document.querySelector("[data-character-bio]").textContent =
+```
+
+@@ lines 116-116 @@
+
+```
+    profile.about.find((sentence) => !sentence.startsWith("[TODO:")) ??
+```
+
+@@ lines 117-117 @@
+
+```
+    "[TODO: Add a short bio.]";
+```
+
+@@ lines 118-118 @@ (deleted)
+
+@@ lines 119-119 @@
+
+```
+  const photo = document.querySelector("[data-character-photo]");
+```
+
+@@ lines 120-120 @@
+
+```
+  const avatar = document.querySelector("[data-character-avatar]");
+```
+
+@@ lines 121-121 @@
+
+```
+  photo.alt = `${profile.name} profile photo`;
+```
+
+@@ lines 122-122 @@
+
+```
+  document.querySelector("[data-character-initials]").textContent = getInitials(profile.name);
+```
+
+@@ lines 123-123 @@ (deleted)
+
+@@ lines 124-124 @@
+
+```
+  function showPhotoFallback() {
+```
+
+@@ lines 125-125 @@
+
+```
+    photo.hidden = true;
+```
+
+@@ lines 126-126 @@
+
+```
+    avatar.hidden = false;
+```
+
+@@ lines 127-127 @@
+
+```
+  }
+```
+
+@@ lines 128-128 @@ (deleted)
+
+@@ lines 129-129 @@
+
+```
+  photo.addEventListener("error", showPhotoFallback, { once: true });
+```
+
+@@ lines 130-130 @@
+
+```
+  if (photo.complete && photo.naturalWidth === 0) showPhotoFallback();
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  const rootSkills = skills.tree.filter((skill) => skill.requires.length === 0).slice(0, 5);
+```
+
+@@ lines 133-133 @@
+
+```
+  const statList = document.querySelector("[data-character-stats]");
+```
+
+@@ lines 134-134 @@
+
+```
+  for (const skill of rootSkills) {
+```
+
+@@ lines 135-135 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 136-136 @@
+
+```
+    item.className = "stat-item";
+```
+
+@@ lines 137-137 @@ (deleted)
+
+@@ lines 138-138 @@
+
+```
+    const labels = document.createElement("div");
+```
+
+@@ lines 139-139 @@
+
+```
+    labels.className = "stat-labels";
+```
+
+@@ lines 140-140 @@
+
+```
+    appendElement(labels, "span", skill.label);
+```
+
+@@ lines 141-141 @@
+
+```
+    appendElement(labels, "span", `LV ${skill.level}/5`);
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+    const track = document.createElement("div");
+```
+
+@@ lines 144-144 @@
+
+```
+    track.className = "stat-track";
+```
+
+@@ lines 145-145 @@
+
+```
+    track.setAttribute("role", "progressbar");
+```
+
+@@ lines 146-146 @@
+
+```
+    track.setAttribute("aria-label", `${skill.label} game rank`);
+```
+
+@@ lines 147-147 @@
+
+```
+    track.setAttribute("aria-valuemin", "0");
+```
+
+@@ lines 148-148 @@
+
+```
+    track.setAttribute("aria-valuemax", "5");
+```
+
+@@ lines 149-149 @@
+
+```
+    track.setAttribute("aria-valuenow", String(skill.level));
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+    const fill = document.createElement("span");
+```
+
+@@ lines 152-152 @@
+
+```
+    fill.className = "stat-fill";
+```
+
+@@ lines 153-153 @@
+
+```
+    fill.style.setProperty("--stat-width", `${(skill.level / 5) * 100}%`);
+```
+
+@@ lines 154-154 @@
+
+```
+    track.append(fill);
+```
+
+@@ lines 155-155 @@
+
+```
+    item.append(labels, track);
+```
+
+@@ lines 156-156 @@
+
+```
+    statList.append(item);
+```
+
+@@ lines 157-157 @@
+
+```
+  }
+```
+
+@@ lines 158-158 @@ (deleted)
+
+@@ lines 159-159 @@
+
+```
+  const languageList = document.querySelector("[data-character-languages]");
+```
+
+@@ lines 160-160 @@
+
+```
+  for (const language of skills.languages) {
+```
+
+@@ lines 161-161 @@
+
+```
+    const pill = document.createElement("li");
+```
+
+@@ lines 162-162 @@
+
+```
+    pill.className = "chip";
+```
+
+@@ lines 163-163 @@
+
+```
+    pill.textContent = `${language.name} ${language.level}`;
+```
+
+@@ lines 164-164 @@
+
+```
+    languageList.append(pill);
+```
+
+@@ lines 165-165 @@
+
+```
+  }
+```
+
+@@ lines 166-166 @@ (deleted)
+
+@@ lines 167-167 @@
+
+```
+  const toolList = document.querySelector("[data-character-tools]");
+```
+
+@@ lines 168-168 @@
+
+```
+  for (const tool of skills.tools) {
+```
+
+@@ lines 169-169 @@
+
+```
+    const chip = document.createElement("li");
+```
+
+@@ lines 170-170 @@
+
+```
+    chip.className = "chip";
+```
+
+@@ lines 171-171 @@
+
+```
+    chip.textContent = tool;
+```
+
+@@ lines 172-172 @@
+
+```
+    toolList.append(chip);
+```
+
+@@ lines 173-173 @@
+
+```
+  }
+```
+
+@@ lines 174-174 @@ (deleted)
+
+@@ lines 175-175 @@
+
+```
+  const statsContainer = document.querySelector(".character-stats");
+```
+
+@@ lines 176-176 @@
+
+```
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 177-177 @@
+
+```
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+```
+
+@@ lines 178-178 @@
+
+```
+    statsContainer.classList.add("is-visible");
+```
+
+@@ lines 179-179 @@
+
+```
+  } else {
+```
+
+@@ lines 180-180 @@
+
+```
+    const statsObserver = new IntersectionObserver(
+```
+
+@@ lines 181-181 @@
+
+```
+      (entries, observer) => {
+```
+
+@@ lines 182-182 @@
+
+```
+        if (entries.some((entry) => entry.isIntersecting)) {
+```
+
+@@ lines 183-183 @@
+
+```
+          statsContainer.classList.add("is-visible");
+```
+
+@@ lines 184-184 @@
+
+```
+          observer.disconnect();
+```
+
+@@ lines 185-185 @@
+
+```
+        }
+```
+
+@@ lines 186-186 @@
+
+```
+      },
+```
+
+@@ lines 187-187 @@
+
+```
+      { threshold: 0.2 },
+```
+
+@@ lines 188-188 @@
+
+```
+    );
+```
+
+@@ lines 189-189 @@
+
+```
+    statsObserver.observe(statsContainer);
+```
+
+@@ lines 190-190 @@
+
+```
+  }
+```
+
+@@ lines 191-191 @@
+
+```
+}
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+function applyViewMode(classicView) {
+```
+
+@@ lines 194-194 @@
+
+```
+  document.body.classList.toggle("classic-view", classicView);
+```
+
+@@ lines 195-195 @@
+
+```
+  gameHUD.hidden = classicView;
+```
+
+@@ lines 196-196 @@
+
+```
+  gameContent.hidden = classicView;
+```
+
+@@ lines 197-197 @@
+
+```
+  classicResume.hidden = !classicView;
+```
+
+@@ lines 198-198 @@
+
+```
+  classicControls.hidden = !classicView;
+```
+
+@@ lines 199-199 @@
+
+```
+  if (classicView) renderClassicResume();
+```
+
+@@ lines 200-200 @@
+
+```
+}
+```
+
+@@ lines 201-201 @@ (deleted)
+
+@@ lines 202-202 @@
+
+```
+renderCharacterCard();
+```
+
+@@ lines 203-203 @@
+
+```
+initSkillTree();
+```
+
+@@ lines 204-204 @@
+
+```
+initHUD();
+```
+
+@@ lines 205-205 @@
+
+```
+initQuestLog();
+```
+
+@@ lines 206-206 @@
+
+```
+initAchievements();
+```
+
+@@ lines 207-207 @@ (deleted)
+
+@@ lines 208-208 @@
+
+```
+const savedProgressExists = hasSavedProgressOnLoad();
+```
+
+@@ lines 209-209 @@
+
+```
+const initialState = getGameState();
+```
+
+@@ lines 210-210 @@
+
+```
+if (initialState.classicView) {
+```
+
+@@ lines 211-211 @@
+
+```
+  applyViewMode(true);
+```
+
+@@ lines 212-212 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 213-213 @@
+
+```
+} else {
+```
+
+@@ lines 214-214 @@
+
+```
+  continueButton.hidden = !savedProgressExists;
+```
+
+@@ lines 215-215 @@
+
+```
+  startScreen.showModal();
+```
+
+@@ lines 216-216 @@
+
+```
+}
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+window.addEventListener("game:viewchange", (event) => {
+```
+
+@@ lines 219-219 @@
+
+```
+  applyViewMode(event.detail.classicView);
+```
+
+@@ lines 220-220 @@
+
+```
+});
+```
+
+@@ lines 221-221 @@ (deleted)
+
+@@ lines 222-222 @@
+
+```
+document.querySelector("[data-new-game]").addEventListener("click", () => {
+```
+
+@@ lines 223-223 @@
+
+```
+  startNewGame();
+```
+
+@@ lines 224-224 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 225-225 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 226-226 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 227-227 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 228-228 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 229-229 @@
+
+```
+});
+```
+
+@@ lines 230-230 @@ (deleted)
+
+@@ lines 231-231 @@
+
+```
+continueButton.addEventListener("click", () => {
+```
+
+@@ lines 232-232 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 233-233 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 234-234 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 235-235 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 236-236 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 237-237 @@
+
+```
+});
+```
+
+@@ lines 238-238 @@ (deleted)
+
+@@ lines 239-239 @@
+
+```
+document.querySelector("[data-start-classic]").addEventListener("click", () => {
+```
+
+@@ lines 240-240 @@
+
+```
+  setClassicView(true);
+```
+
+@@ lines 241-241 @@
+
+```
+  applyViewMode(true);
+```
+
+@@ lines 242-242 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 243-243 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 244-244 @@
+
+```
+});
+```
+
+@@ lines 245-245 @@ (deleted)
+
+@@ lines 246-246 @@
+
+```
+document.querySelector("[data-return-to-game]").addEventListener("click", () => {
+```
+
+@@ lines 247-247 @@
+
+```
+
+  markGameStarted();
+```
+
+@@ lines 248-248 @@
+
+```
+
+  setClassicView(false);
+```
+
+@@ lines 249-249 @@
+
+```
+
+  applyViewMode(false);
+```
+
+@@ lines 250-250 @@
+
+```
+
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import { initHUD } from "../game/hud.js";
+```
+
+@@ lines 5-5 @@
+
+```
+import { initSkillTree } from "../game/skilltree.js";
+```
+
+@@ lines 6-6 @@
+
+```
+import { initQuestLog } from "../game/quests.js";
+```
+
+@@ lines 7-7 @@
+
+```
+import { initAchievements } from "../game/achievements.js";
+```
+
+@@ lines 8-8 @@
+
+```
+import {
+```
+
+@@ lines 9-9 @@
+
+```
+  awardFirstVisitXP,
+```
+
+@@ lines 10-10 @@
+
+```
+  getGameState,
+```
+
+@@ lines 11-11 @@
+
+```
+  hasSavedProgressOnLoad,
+```
+
+@@ lines 12-12 @@
+
+```
+  markGameStarted,
+```
+
+@@ lines 13-13 @@
+
+```
+  setClassicView,
+```
+
+@@ lines 14-14 @@
+
+```
+  startNewGame,
+```
+
+@@ lines 15-15 @@
+
+```
+} from "../game/xp.js";
+```
+
+@@ lines 16-16 @@ (deleted)
+
+@@ lines 17-17 @@
+
+```
+const startScreen = document.querySelector("[data-start-screen]");
+```
+
+@@ lines 18-18 @@
+
+```
+const continueButton = document.querySelector("[data-continue-game]");
+```
+
+@@ lines 19-19 @@
+
+```
+const gameHUD = document.querySelector("[data-game-hud]");
+```
+
+@@ lines 20-20 @@
+
+```
+const gameContent = document.querySelector("[data-game-content]");
+```
+
+@@ lines 21-21 @@
+
+```
+const classicResume = document.querySelector("[data-classic-resume]");
+```
+
+@@ lines 22-22 @@
+
+```
+const classicControls = document.querySelector("[data-classic-controls]");
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+function appendElement(parent, tagName, text, className = "") {
+```
+
+@@ lines 25-25 @@
+
+```
+  const element = document.createElement(tagName);
+```
+
+@@ lines 26-26 @@
+
+```
+  element.textContent = text;
+```
+
+@@ lines 27-27 @@
+
+```
+  if (className) element.className = className;
+```
+
+@@ lines 28-28 @@
+
+```
+  parent.append(element);
+```
+
+@@ lines 29-29 @@
+
+```
+  return element;
+```
+
+@@ lines 30-30 @@
+
+```
+}
+```
+
+@@ lines 31-31 @@ (deleted)
+
+@@ lines 32-32 @@
+
+```
+function appendList(parent, items) {
+```
+
+@@ lines 33-33 @@
+
+```
+  const list = document.createElement("ul");
+```
+
+@@ lines 34-34 @@
+
+```
+  for (const item of items) appendElement(list, "li", item);
+```
+
+@@ lines 35-35 @@
+
+```
+  parent.append(list);
+```
+
+@@ lines 36-36 @@
+
+```
+}
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+function renderCharacter() {
+```
+
+@@ lines 39-39 @@
+
+```
+  const character = document.querySelector("[data-classic-character]");
+```
+
+@@ lines 40-40 @@
+
+```
+  character.replaceChildren();
+```
+
+@@ lines 41-41 @@
+
+```
+  appendElement(character, "h3", profile.name);
+```
+
+@@ lines 42-42 @@
+
+```
+  appendElement(character, "p", profile.tagline, "resume-tagline");
+```
+
+@@ lines 43-43 @@
+
+```
+  for (const sentence of profile.about) appendElement(character, "p", sentence);
+```
+
+@@ lines 44-44 @@ (deleted)
+
+@@ lines 45-45 @@
+
+```
+  appendElement(character, "h3", "Currently");
+```
+
+@@ lines 46-46 @@
+
+```
+  appendElement(character, "p", profile.currently);
+```
+
+@@ lines 47-47 @@ (deleted)
+
+@@ lines 48-48 @@
+
+```
+  appendElement(character, "h3", "Education");
+```
+
+@@ lines 49-49 @@
+
+```
+  appendElement(
+```
+
+@@ lines 50-50 @@
+
+```
+    character,
+```
+
+@@ lines 51-51 @@
+
+```
+    "p",
+```
+
+@@ lines 52-52 @@
+
+```
+    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
+```
+
+@@ lines 53-53 @@
+
+```
+  );
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+  appendElement(character, "h3", "Interests");
+```
+
+@@ lines 56-56 @@
+
+```
+  appendElement(character, "p", profile.interests);
+```
+
+@@ lines 57-57 @@
+
+```
+  appendElement(character, "h3", "Fun facts");
+```
+
+@@ lines 58-58 @@
+
+```
+  appendList(character, profile.funFacts);
+```
+
+@@ lines 59-59 @@ (deleted)
+
+@@ lines 60-60 @@
+
+```
+  const links = document.createElement("ul");
+```
+
+@@ lines 61-61 @@
+
+```
+  links.className = "resume-links";
+```
+
+@@ lines 62-62 @@
+
+```
+  for (const [label, url] of Object.entries(profile.links)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 64-64 @@
+
+```
+    const link = document.createElement("a");
+```
+
+@@ lines 65-65 @@
+
+```
+    link.href = url;
+```
+
+@@ lines 66-66 @@
+
+```
+    link.textContent = label === "github" ? "GitHub" : "LinkedIn";
+```
+
+@@ lines 67-67 @@
+
+```
+    item.append(link);
+```
+
+@@ lines 68-68 @@
+
+```
+    links.append(item);
+```
+
+@@ lines 69-69 @@
+
+```
+  }
+```
+
+@@ lines 70-70 @@
+
+```
+  character.append(links);
+```
+
+@@ lines 71-71 @@
+
+```
+}
+```
+
+@@ lines 72-72 @@ (deleted)
+
+@@ lines 73-73 @@
+
+```
+function renderSkills() {
+```
+
+@@ lines 74-74 @@
+
+```
+  const skillContent = document.querySelector("[data-classic-skills]");
+```
+
+@@ lines 75-75 @@
+
+```
+  skillContent.replaceChildren();
+```
+
+@@ lines 76-76 @@ (deleted)
+
+@@ lines 77-77 @@
+
+```
+  appendElement(skillContent, "h3", "Languages");
+```
+
+@@ lines 78-78 @@
+
+```
+  appendList(skillContent, skills.languages.map(({ name, level }) => `${name} ${level}`));
+```
+
+@@ lines 79-79 @@
+
+```
+  appendElement(skillContent, "h3", "Areas");
+```
+
+@@ lines 80-80 @@
+
+```
+  appendList(skillContent, skills.areas);
+```
+
+@@ lines 81-81 @@
+
+```
+  appendElement(skillContent, "h3", "Tools");
+```
+
+@@ lines 82-82 @@
+
+```
+  appendList(skillContent, skills.tools);
+```
+
+@@ lines 83-83 @@
+
+```
+}
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+function renderQuests() {
+```
+
+@@ lines 86-86 @@
+
+```
+  const questContent = document.querySelector("[data-classic-quests]");
+```
+
+@@ lines 87-87 @@
+
+```
+  questContent.replaceChildren();
+```
+
+@@ lines 88-88 @@ (deleted)
+
+@@ lines 89-89 @@
+
+```
+  for (const quest of quests) {
+```
+
+@@ lines 90-90 @@
+
+```
+    appendElement(questContent, "h3", quest.title);
+```
+
+@@ lines 91-91 @@
+
+```
+    appendElement(questContent, "p", quest.period, "quest-period");
+```
+
+@@ lines 92-92 @@
+
+```
+    appendElement(questContent, "p", quest.description);
+```
+
+@@ lines 93-93 @@
+
+```
+    appendElement(questContent, "h4", "Loot: what I learned");
+```
+
+@@ lines 94-94 @@
+
+```
+    appendElement(questContent, "p", quest.loot);
+```
+
+@@ lines 95-95 @@
+
+```
+  }
+```
+
+@@ lines 96-96 @@
+
+```
+}
+```
+
+@@ lines 97-97 @@ (deleted)
+
+@@ lines 98-98 @@
+
+```
+function renderClassicResume() {
+```
+
+@@ lines 99-99 @@
+
+```
+  renderCharacter();
+```
+
+@@ lines 100-100 @@
+
+```
+  renderSkills();
+```
+
+@@ lines 101-101 @@
+
+```
+  renderQuests();
+```
+
+@@ lines 102-102 @@
+
+```
+}
+```
+
+@@ lines 103-103 @@ (deleted)
+
+@@ lines 104-104 @@
+
+```
+function getInitials(name) {
+```
+
+@@ lines 105-105 @@
+
+```
+  return name
+```
+
+@@ lines 106-106 @@
+
+```
+    .split(/\s+/)
+```
+
+@@ lines 107-107 @@
+
+```
+    .map((part) => part.charAt(0))
+```
+
+@@ lines 108-108 @@
+
+```
+    .join("")
+```
+
+@@ lines 109-109 @@
+
+```
+    .slice(0, 2)
+```
+
+@@ lines 110-110 @@
+
+```
+    .toUpperCase();
+```
+
+@@ lines 111-111 @@
+
+```
+}
+```
+
+@@ lines 112-112 @@ (deleted)
+
+@@ lines 113-113 @@
+
+```
+function renderCharacterCard() {
+```
+
+@@ lines 114-114 @@
+
+```
+  document.querySelector("[data-class-title]").textContent = profile.classTitle;
+```
+
+@@ lines 115-115 @@
+
+```
+  document.querySelector("[data-character-name]").textContent = profile.name;
+```
+
+@@ lines 116-116 @@
+
+```
+  document.querySelector("[data-character-bio]").textContent =
+```
+
+@@ lines 117-117 @@
+
+```
+    profile.about.find((sentence) => !sentence.startsWith("[TODO:")) ??
+```
+
+@@ lines 118-118 @@
+
+```
+    "[TODO: Add a short bio.]";
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  const photo = document.querySelector("[data-character-photo]");
+```
+
+@@ lines 121-121 @@
+
+```
+  const avatar = document.querySelector("[data-character-avatar]");
+```
+
+@@ lines 122-122 @@
+
+```
+  photo.alt = `${profile.name} profile photo`;
+```
+
+@@ lines 123-123 @@
+
+```
+  document.querySelector("[data-character-initials]").textContent = getInitials(profile.name);
+```
+
+@@ lines 124-124 @@ (deleted)
+
+@@ lines 125-125 @@
+
+```
+  function showPhotoFallback() {
+```
+
+@@ lines 126-126 @@
+
+```
+    photo.hidden = true;
+```
+
+@@ lines 127-127 @@
+
+```
+    avatar.hidden = false;
+```
+
+@@ lines 128-128 @@
+
+```
+  }
+```
+
+@@ lines 129-129 @@ (deleted)
+
+@@ lines 130-130 @@
+
+```
+  photo.addEventListener("error", showPhotoFallback, { once: true });
+```
+
+@@ lines 131-131 @@
+
+```
+  if (photo.complete && photo.naturalWidth === 0) showPhotoFallback();
+```
+
+@@ lines 132-132 @@ (deleted)
+
+@@ lines 133-133 @@
+
+```
+  const rootSkills = skills.tree.filter((skill) => skill.requires.length === 0).slice(0, 5);
+```
+
+@@ lines 134-134 @@
+
+```
+  const statList = document.querySelector("[data-character-stats]");
+```
+
+@@ lines 135-135 @@
+
+```
+  for (const skill of rootSkills) {
+```
+
+@@ lines 136-136 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 137-137 @@
+
+```
+    item.className = "stat-item";
+```
+
+@@ lines 138-138 @@ (deleted)
+
+@@ lines 139-139 @@
+
+```
+    const labels = document.createElement("div");
+```
+
+@@ lines 140-140 @@
+
+```
+    labels.className = "stat-labels";
+```
+
+@@ lines 141-141 @@
+
+```
+    appendElement(labels, "span", skill.label);
+```
+
+@@ lines 142-142 @@
+
+```
+    appendElement(labels, "span", `LV ${skill.level}/5`);
+```
+
+@@ lines 143-143 @@ (deleted)
+
+@@ lines 144-144 @@
+
+```
+    const track = document.createElement("div");
+```
+
+@@ lines 145-145 @@
+
+```
+    track.className = "stat-track";
+```
+
+@@ lines 146-146 @@
+
+```
+    track.setAttribute("role", "progressbar");
+```
+
+@@ lines 147-147 @@
+
+```
+    track.setAttribute("aria-label", `${skill.label} game rank`);
+```
+
+@@ lines 148-148 @@
+
+```
+    track.setAttribute("aria-valuemin", "0");
+```
+
+@@ lines 149-149 @@
+
+```
+    track.setAttribute("aria-valuemax", "5");
+```
+
+@@ lines 150-150 @@
+
+```
+    track.setAttribute("aria-valuenow", String(skill.level));
+```
+
+@@ lines 151-151 @@ (deleted)
+
+@@ lines 152-152 @@
+
+```
+    const fill = document.createElement("span");
+```
+
+@@ lines 153-153 @@
+
+```
+    fill.className = "stat-fill";
+```
+
+@@ lines 154-154 @@
+
+```
+    fill.style.setProperty("--stat-width", `${(skill.level / 5) * 100}%`);
+```
+
+@@ lines 155-155 @@
+
+```
+    track.append(fill);
+```
+
+@@ lines 156-156 @@
+
+```
+    item.append(labels, track);
+```
+
+@@ lines 157-157 @@
+
+```
+    statList.append(item);
+```
+
+@@ lines 158-158 @@
+
+```
+  }
+```
+
+@@ lines 159-159 @@ (deleted)
+
+@@ lines 160-160 @@
+
+```
+  const languageList = document.querySelector("[data-character-languages]");
+```
+
+@@ lines 161-161 @@
+
+```
+  for (const language of skills.languages) {
+```
+
+@@ lines 162-162 @@
+
+```
+    const pill = document.createElement("li");
+```
+
+@@ lines 163-163 @@
+
+```
+    pill.className = "chip";
+```
+
+@@ lines 164-164 @@
+
+```
+    pill.textContent = `${language.name} ${language.level}`;
+```
+
+@@ lines 165-165 @@
+
+```
+    languageList.append(pill);
+```
+
+@@ lines 166-166 @@
+
+```
+  }
+```
+
+@@ lines 167-167 @@ (deleted)
+
+@@ lines 168-168 @@
+
+```
+  const toolList = document.querySelector("[data-character-tools]");
+```
+
+@@ lines 169-169 @@
+
+```
+  for (const tool of skills.tools) {
+```
+
+@@ lines 170-170 @@
+
+```
+    const chip = document.createElement("li");
+```
+
+@@ lines 171-171 @@
+
+```
+    chip.className = "chip";
+```
+
+@@ lines 172-172 @@
+
+```
+    chip.textContent = tool;
+```
+
+@@ lines 173-173 @@
+
+```
+    toolList.append(chip);
+```
+
+@@ lines 174-174 @@
+
+```
+  }
+```
+
+@@ lines 175-175 @@ (deleted)
+
+@@ lines 176-176 @@
+
+```
+  const statsContainer = document.querySelector(".character-stats");
+```
+
+@@ lines 177-177 @@
+
+```
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 178-178 @@
+
+```
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+```
+
+@@ lines 179-179 @@
+
+```
+    statsContainer.classList.add("is-visible");
+```
+
+@@ lines 180-180 @@
+
+```
+  } else {
+```
+
+@@ lines 181-181 @@
+
+```
+    const statsObserver = new IntersectionObserver(
+```
+
+@@ lines 182-182 @@
+
+```
+      (entries, observer) => {
+```
+
+@@ lines 183-183 @@
+
+```
+        if (entries.some((entry) => entry.isIntersecting)) {
+```
+
+@@ lines 184-184 @@
+
+```
+          statsContainer.classList.add("is-visible");
+```
+
+@@ lines 185-185 @@
+
+```
+          observer.disconnect();
+```
+
+@@ lines 186-186 @@
+
+```
+        }
+```
+
+@@ lines 187-187 @@
+
+```
+      },
+```
+
+@@ lines 188-188 @@
+
+```
+      { threshold: 0.2 },
+```
+
+@@ lines 189-189 @@
+
+```
+    );
+```
+
+@@ lines 190-190 @@
+
+```
+    statsObserver.observe(statsContainer);
+```
+
+@@ lines 191-191 @@
+
+```
+  }
+```
+
+@@ lines 192-192 @@
+
+```
+}
+```
+
+@@ lines 193-193 @@ (deleted)
+
+@@ lines 194-194 @@
+
+```
+function applyViewMode(classicView) {
+```
+
+@@ lines 195-195 @@
+
+```
+  document.body.classList.toggle("classic-view", classicView);
+```
+
+@@ lines 196-196 @@
+
+```
+  gameHUD.hidden = classicView;
+```
+
+@@ lines 197-197 @@
+
+```
+  gameContent.hidden = classicView;
+```
+
+@@ lines 198-198 @@
+
+```
+  classicResume.hidden = !classicView;
+```
+
+@@ lines 199-199 @@
+
+```
+  classicControls.hidden = !classicView;
+```
+
+@@ lines 200-200 @@
+
+```
+  if (classicView) renderClassicResume();
+```
+
+@@ lines 201-201 @@
+
+```
+}
+```
+
+@@ lines 202-202 @@ (deleted)
+
+@@ lines 203-203 @@
+
+```
+renderCharacterCard();
+```
+
+@@ lines 204-204 @@
+
+```
+initSkillTree();
+```
+
+@@ lines 205-205 @@
+
+```
+initHUD();
+```
+
+@@ lines 206-206 @@
+
+```
+initQuestLog();
+```
+
+@@ lines 207-207 @@
+
+```
+initAchievements();
+```
+
+@@ lines 208-208 @@ (deleted)
+
+@@ lines 209-209 @@
+
+```
+const savedProgressExists = hasSavedProgressOnLoad();
+```
+
+@@ lines 210-210 @@
+
+```
+const initialState = getGameState();
+```
+
+@@ lines 211-211 @@
+
+```
+if (initialState.classicView) {
+```
+
+@@ lines 212-212 @@
+
+```
+  applyViewMode(true);
+```
+
+@@ lines 213-213 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 214-214 @@
+
+```
+} else {
+```
+
+@@ lines 215-215 @@
+
+```
+  continueButton.hidden = !savedProgressExists;
+```
+
+@@ lines 216-216 @@
+
+```
+  startScreen.showModal();
+```
+
+@@ lines 217-217 @@
+
+```
+}
+```
+
+@@ lines 218-218 @@ (deleted)
+
+@@ lines 219-219 @@
+
+```
+window.addEventListener("game:viewchange", (event) => {
+```
+
+@@ lines 220-220 @@
+
+```
+  applyViewMode(event.detail.classicView);
+```
+
+@@ lines 221-221 @@
+
+```
+});
+```
+
+@@ lines 222-222 @@ (deleted)
+
+@@ lines 223-223 @@
+
+```
+document.querySelector("[data-new-game]").addEventListener("click", () => {
+```
+
+@@ lines 224-224 @@
+
+```
+  startNewGame();
+```
+
+@@ lines 225-225 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 226-226 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 227-227 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 228-228 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 229-229 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 230-230 @@
+
+```
+});
+```
+
+@@ lines 231-231 @@ (deleted)
+
+@@ lines 232-232 @@
+
+```
+continueButton.addEventListener("click", () => {
+```
+
+@@ lines 233-233 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 234-234 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 235-235 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 236-236 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 237-237 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 238-238 @@
+
+```
+});
+```
+
+@@ lines 239-239 @@ (deleted)
+
+@@ lines 240-240 @@
+
+```
+document.querySelector("[data-start-classic]").addEventListener("click", () => {
+```
+
+@@ lines 241-241 @@
+
+```
+  setClassicView(true);
+```
+
+@@ lines 242-242 @@
+
+```
+  applyViewMode(true);
+```
+
+@@ lines 243-243 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 244-244 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 245-245 @@
+
+```
+});
+```
+
+@@ lines 246-246 @@ (deleted)
+
+@@ lines 247-247 @@
+
+```
+document.querySelector("[data-return-to-game]").addEventListener("click", () => {
+```
+
+@@ lines 248-248 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 249-249 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 250-250 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 251-251 @@
+
+```
+
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for regex `renderCharacterCard\(\)|initSkillTree\(\)|initHUD\(\)` (`**/js/pages/about.js`), 8 results
+
+**Input:**
+
+- includePattern: `js/pages/about.js`
+- isRegexp: `true`
+- maxResults: `20`
+- query: `renderCharacterCard\(\)|initSkillTree\(\)|initHUD\(\)`
+
+**Result:**
+
+```
+Found 8 matches in 1 file for "renderCharacterCard\(\)|initSkillTree\(\)|initHUD\(\)"
+
+js/pages/about.js
+113:function renderCharacterCard() {
+113:function renderCharacterCard() {
+203:renderCharacterCard();
+203:renderCharacterCard();
+204:initSkillTree();
+204:initSkillTree();
+205:initHUD();
+205:initHUD();
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import { initHUD } from "../game/hud.js";
+```
+
+@@ lines 5-5 @@
+
+```
+import { initSkillTree } from "../game/skilltree.js";
+```
+
+@@ lines 6-6 @@
+
+```
+import { initQuestLog } from "../game/quests.js";
+```
+
+@@ lines 7-7 @@
+
+```
+import { initAchievements } from "../game/achievements.js";
+```
+
+@@ lines 8-8 @@
+
+```
+import {
+```
+
+@@ lines 9-9 @@
+
+```
+  awardFirstVisitXP,
+```
+
+@@ lines 10-10 @@
+
+```
+  getGameState,
+```
+
+@@ lines 11-11 @@
+
+```
+  hasSavedProgressOnLoad,
+```
+
+@@ lines 12-12 @@
+
+```
+  markGameStarted,
+```
+
+@@ lines 13-13 @@
+
+```
+  setClassicView,
+```
+
+@@ lines 14-14 @@
+
+```
+  startNewGame,
+```
+
+@@ lines 15-15 @@
+
+```
+} from "../game/xp.js";
+```
+
+@@ lines 16-16 @@ (deleted)
+
+@@ lines 17-17 @@
+
+```
+const startScreen = document.querySelector("[data-start-screen]");
+```
+
+@@ lines 18-18 @@
+
+```
+const continueButton = document.querySelector("[data-continue-game]");
+```
+
+@@ lines 19-19 @@
+
+```
+const gameHUD = document.querySelector("[data-game-hud]");
+```
+
+@@ lines 20-20 @@
+
+```
+const gameContent = document.querySelector("[data-game-content]");
+```
+
+@@ lines 21-21 @@
+
+```
+const classicResume = document.querySelector("[data-classic-resume]");
+```
+
+@@ lines 22-22 @@
+
+```
+const classicControls = document.querySelector("[data-classic-controls]");
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+function appendElement(parent, tagName, text, className = "") {
+```
+
+@@ lines 25-25 @@
+
+```
+  const element = document.createElement(tagName);
+```
+
+@@ lines 26-26 @@
+
+```
+  element.textContent = text;
+```
+
+@@ lines 27-27 @@
+
+```
+  if (className) element.className = className;
+```
+
+@@ lines 28-28 @@
+
+```
+  parent.append(element);
+```
+
+@@ lines 29-29 @@
+
+```
+  return element;
+```
+
+@@ lines 30-30 @@
+
+```
+}
+```
+
+@@ lines 31-31 @@ (deleted)
+
+@@ lines 32-32 @@
+
+```
+function appendList(parent, items) {
+```
+
+@@ lines 33-33 @@
+
+```
+  const list = document.createElement("ul");
+```
+
+@@ lines 34-34 @@
+
+```
+  for (const item of items) appendElement(list, "li", item);
+```
+
+@@ lines 35-35 @@
+
+```
+  parent.append(list);
+```
+
+@@ lines 36-36 @@
+
+```
+}
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+function renderCharacter() {
+```
+
+@@ lines 39-39 @@
+
+```
+  const character = document.querySelector("[data-classic-character]");
+```
+
+@@ lines 40-40 @@
+
+```
+  character.replaceChildren();
+```
+
+@@ lines 41-41 @@
+
+```
+  appendElement(character, "h3", profile.name);
+```
+
+@@ lines 42-42 @@
+
+```
+  appendElement(character, "p", profile.tagline, "resume-tagline");
+```
+
+@@ lines 43-43 @@
+
+```
+  for (const sentence of profile.about) appendElement(character, "p", sentence);
+```
+
+@@ lines 44-44 @@ (deleted)
+
+@@ lines 45-45 @@
+
+```
+  appendElement(character, "h3", "Currently");
+```
+
+@@ lines 46-46 @@
+
+```
+  appendElement(character, "p", profile.currently);
+```
+
+@@ lines 47-47 @@ (deleted)
+
+@@ lines 48-48 @@
+
+```
+  appendElement(character, "h3", "Education");
+```
+
+@@ lines 49-49 @@
+
+```
+  appendElement(
+```
+
+@@ lines 50-50 @@
+
+```
+    character,
+```
+
+@@ lines 51-51 @@
+
+```
+    "p",
+```
+
+@@ lines 52-52 @@
+
+```
+    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
+```
+
+@@ lines 53-53 @@
+
+```
+  );
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+  appendElement(character, "h3", "Interests");
+```
+
+@@ lines 56-56 @@
+
+```
+  appendElement(character, "p", profile.interests);
+```
+
+@@ lines 57-57 @@
+
+```
+  appendElement(character, "h3", "Fun facts");
+```
+
+@@ lines 58-58 @@
+
+```
+  appendList(character, profile.funFacts);
+```
+
+@@ lines 59-59 @@ (deleted)
+
+@@ lines 60-60 @@
+
+```
+  const links = document.createElement("ul");
+```
+
+@@ lines 61-61 @@
+
+```
+  links.className = "resume-links";
+```
+
+@@ lines 62-62 @@
+
+```
+  for (const [label, url] of Object.entries(profile.links)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 64-64 @@
+
+```
+    const link = document.createElement("a");
+```
+
+@@ lines 65-65 @@
+
+```
+    link.href = url;
+```
+
+@@ lines 66-66 @@
+
+```
+    link.textContent = label === "github" ? "GitHub" : "LinkedIn";
+```
+
+@@ lines 67-67 @@
+
+```
+    item.append(link);
+```
+
+@@ lines 68-68 @@
+
+```
+    links.append(item);
+```
+
+@@ lines 69-69 @@
+
+```
+  }
+```
+
+@@ lines 70-70 @@
+
+```
+  character.append(links);
+```
+
+@@ lines 71-71 @@
+
+```
+}
+```
+
+@@ lines 72-72 @@ (deleted)
+
+@@ lines 73-73 @@
+
+```
+function renderSkills() {
+```
+
+@@ lines 74-74 @@
+
+```
+  const skillContent = document.querySelector("[data-classic-skills]");
+```
+
+@@ lines 75-75 @@
+
+```
+  skillContent.replaceChildren();
+```
+
+@@ lines 76-76 @@ (deleted)
+
+@@ lines 77-77 @@
+
+```
+  appendElement(skillContent, "h3", "Languages");
+```
+
+@@ lines 78-78 @@
+
+```
+  appendList(skillContent, skills.languages.map(({ name, level }) => `${name} ${level}`));
+```
+
+@@ lines 79-79 @@
+
+```
+  appendElement(skillContent, "h3", "Areas");
+```
+
+@@ lines 80-80 @@
+
+```
+  appendList(skillContent, skills.areas);
+```
+
+@@ lines 81-81 @@
+
+```
+  appendElement(skillContent, "h3", "Tools");
+```
+
+@@ lines 82-82 @@
+
+```
+  appendList(skillContent, skills.tools);
+```
+
+@@ lines 83-83 @@
+
+```
+}
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+function renderQuests() {
+```
+
+@@ lines 86-86 @@
+
+```
+  const questContent = document.querySelector("[data-classic-quests]");
+```
+
+@@ lines 87-87 @@
+
+```
+  questContent.replaceChildren();
+```
+
+@@ lines 88-88 @@ (deleted)
+
+@@ lines 89-89 @@
+
+```
+  for (const quest of quests) {
+```
+
+@@ lines 90-90 @@
+
+```
+    appendElement(questContent, "h3", quest.title);
+```
+
+@@ lines 91-91 @@
+
+```
+    appendElement(questContent, "p", quest.period, "quest-period");
+```
+
+@@ lines 92-92 @@
+
+```
+    appendElement(questContent, "p", quest.description);
+```
+
+@@ lines 93-93 @@
+
+```
+    appendElement(questContent, "h4", "Loot: what I learned");
+```
+
+@@ lines 94-94 @@
+
+```
+    appendElement(questContent, "p", quest.loot);
+```
+
+@@ lines 95-95 @@
+
+```
+  }
+```
+
+@@ lines 96-96 @@
+
+```
+}
+```
+
+@@ lines 97-97 @@ (deleted)
+
+@@ lines 98-98 @@
+
+```
+function renderClassicResume() {
+```
+
+@@ lines 99-99 @@
+
+```
+  renderCharacter();
+```
+
+@@ lines 100-100 @@
+
+```
+  renderSkills();
+```
+
+@@ lines 101-101 @@
+
+```
+  renderQuests();
+```
+
+@@ lines 102-102 @@
+
+```
+}
+```
+
+@@ lines 103-103 @@ (deleted)
+
+@@ lines 104-104 @@
+
+```
+function getInitials(name) {
+```
+
+@@ lines 105-105 @@
+
+```
+  return name
+```
+
+@@ lines 106-106 @@
+
+```
+    .split(/\s+/)
+```
+
+@@ lines 107-107 @@
+
+```
+    .map((part) => part.charAt(0))
+```
+
+@@ lines 108-108 @@
+
+```
+    .join("")
+```
+
+@@ lines 109-109 @@
+
+```
+    .slice(0, 2)
+```
+
+@@ lines 110-110 @@
+
+```
+    .toUpperCase();
+```
+
+@@ lines 111-111 @@
+
+```
+}
+```
+
+@@ lines 112-112 @@ (deleted)
+
+@@ lines 113-113 @@
+
+```
+function renderCharacterCard() {
+```
+
+@@ lines 114-114 @@
+
+```
+  document.querySelector("[data-class-title]").textContent = profile.classTitle;
+```
+
+@@ lines 115-115 @@
+
+```
+  document.querySelector("[data-character-name]").textContent = profile.name;
+```
+
+@@ lines 116-116 @@
+
+```
+  document.querySelector("[data-character-bio]").textContent =
+```
+
+@@ lines 117-117 @@
+
+```
+    profile.about.find((sentence) => !sentence.startsWith("[TODO:")) ??
+```
+
+@@ lines 118-118 @@
+
+```
+    "[TODO: Add a short bio.]";
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  const photo = document.querySelector("[data-character-photo]");
+```
+
+@@ lines 121-121 @@
+
+```
+  const avatar = document.querySelector("[data-character-avatar]");
+```
+
+@@ lines 122-122 @@
+
+```
+  photo.alt = `${profile.name} profile photo`;
+```
+
+@@ lines 123-123 @@
+
+```
+  document.querySelector("[data-character-initials]").textContent = getInitials(profile.name);
+```
+
+@@ lines 124-124 @@ (deleted)
+
+@@ lines 125-125 @@
+
+```
+  function showPhotoFallback() {
+```
+
+@@ lines 126-126 @@
+
+```
+    photo.hidden = true;
+```
+
+@@ lines 127-127 @@
+
+```
+    avatar.hidden = false;
+```
+
+@@ lines 128-128 @@
+
+```
+  }
+```
+
+@@ lines 129-129 @@ (deleted)
+
+@@ lines 130-130 @@
+
+```
+  photo.addEventListener("error", showPhotoFallback, { once: true });
+```
+
+@@ lines 131-131 @@
+
+```
+  if (photo.complete && photo.naturalWidth === 0) showPhotoFallback();
+```
+
+@@ lines 132-132 @@ (deleted)
+
+@@ lines 133-133 @@
+
+```
+  const rootSkills = skills.tree.filter((skill) => skill.requires.length === 0).slice(0, 5);
+```
+
+@@ lines 134-134 @@
+
+```
+  const statList = document.querySelector("[data-character-stats]");
+```
+
+@@ lines 135-135 @@
+
+```
+  for (const skill of rootSkills) {
+```
+
+@@ lines 136-136 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 137-137 @@
+
+```
+    item.className = "stat-item";
+```
+
+@@ lines 138-138 @@ (deleted)
+
+@@ lines 139-139 @@
+
+```
+    const labels = document.createElement("div");
+```
+
+@@ lines 140-140 @@
+
+```
+    labels.className = "stat-labels";
+```
+
+@@ lines 141-141 @@
+
+```
+    appendElement(labels, "span", skill.label);
+```
+
+@@ lines 142-142 @@
+
+```
+    appendElement(labels, "span", `LV ${skill.level}/5`);
+```
+
+@@ lines 143-143 @@ (deleted)
+
+@@ lines 144-144 @@
+
+```
+    const track = document.createElement("div");
+```
+
+@@ lines 145-145 @@
+
+```
+    track.className = "stat-track";
+```
+
+@@ lines 146-146 @@
+
+```
+    track.setAttribute("role", "progressbar");
+```
+
+@@ lines 147-147 @@
+
+```
+    track.setAttribute("aria-label", `${skill.label} game rank`);
+```
+
+@@ lines 148-148 @@
+
+```
+    track.setAttribute("aria-valuemin", "0");
+```
+
+@@ lines 149-149 @@
+
+```
+    track.setAttribute("aria-valuemax", "5");
+```
+
+@@ lines 150-150 @@
+
+```
+    track.setAttribute("aria-valuenow", String(skill.level));
+```
+
+@@ lines 151-151 @@ (deleted)
+
+@@ lines 152-152 @@
+
+```
+    const fill = document.createElement("span");
+```
+
+@@ lines 153-153 @@
+
+```
+    fill.className = "stat-fill";
+```
+
+@@ lines 154-154 @@
+
+```
+    fill.style.setProperty("--stat-width", `${(skill.level / 5) * 100}%`);
+```
+
+@@ lines 155-155 @@
+
+```
+    track.append(fill);
+```
+
+@@ lines 156-156 @@
+
+```
+    item.append(labels, track);
+```
+
+@@ lines 157-157 @@
+
+```
+    statList.append(item);
+```
+
+@@ lines 158-158 @@
+
+```
+  }
+```
+
+@@ lines 159-159 @@ (deleted)
+
+@@ lines 160-160 @@
+
+```
+  const languageList = document.querySelector("[data-character-languages]");
+```
+
+@@ lines 161-161 @@
+
+```
+  for (const language of skills.languages) {
+```
+
+@@ lines 162-162 @@
+
+```
+    const pill = document.createElement("li");
+```
+
+@@ lines 163-163 @@
+
+```
+    pill.className = "chip";
+```
+
+@@ lines 164-164 @@
+
+```
+    pill.textContent = `${language.name} ${language.level}`;
+```
+
+@@ lines 165-165 @@
+
+```
+    languageList.append(pill);
+```
+
+@@ lines 166-166 @@
+
+```
+  }
+```
+
+@@ lines 167-167 @@ (deleted)
+
+@@ lines 168-168 @@
+
+```
+  const toolList = document.querySelector("[data-character-tools]");
+```
+
+@@ lines 169-169 @@
+
+```
+  for (const tool of skills.tools) {
+```
+
+@@ lines 170-170 @@
+
+```
+    const chip = document.createElement("li");
+```
+
+@@ lines 171-171 @@
+
+```
+    chip.className = "chip";
+```
+
+@@ lines 172-172 @@
+
+```
+    chip.textContent = tool;
+```
+
+@@ lines 173-173 @@
+
+```
+    toolList.append(chip);
+```
+
+@@ lines 174-174 @@
+
+```
+  }
+```
+
+@@ lines 175-175 @@ (deleted)
+
+@@ lines 176-176 @@
+
+```
+  const statsContainer = document.querySelector(".character-stats");
+```
+
+@@ lines 177-177 @@
+
+```
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 178-178 @@
+
+```
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+```
+
+@@ lines 179-179 @@
+
+```
+    statsContainer.classList.add("is-visible");
+```
+
+@@ lines 180-180 @@
+
+```
+  } else {
+```
+
+@@ lines 181-181 @@
+
+```
+    const statsObserver = new IntersectionObserver(
+```
+
+@@ lines 182-182 @@
+
+```
+      (entries, observer) => {
+```
+
+@@ lines 183-183 @@
+
+```
+        if (entries.some((entry) => entry.isIntersecting)) {
+```
+
+@@ lines 184-184 @@
+
+```
+          statsContainer.classList.add("is-visible");
+```
+
+@@ lines 185-185 @@
+
+```
+          observer.disconnect();
+```
+
+@@ lines 186-186 @@
+
+```
+        }
+```
+
+@@ lines 187-187 @@
+
+```
+      },
+```
+
+@@ lines 188-188 @@
+
+```
+      { threshold: 0.2 },
+```
+
+@@ lines 189-189 @@
+
+```
+    );
+```
+
+@@ lines 190-190 @@
+
+```
+    statsObserver.observe(statsContainer);
+```
+
+@@ lines 191-191 @@
+
+```
+  }
+```
+
+@@ lines 192-192 @@
+
+```
+}
+```
+
+@@ lines 193-193 @@ (deleted)
+
+@@ lines 194-194 @@
+
+```
+function applyViewMode(classicView) {
+```
+
+@@ lines 195-195 @@
+
+```
+  document.body.classList.toggle("classic-view", classicView);
+```
+
+@@ lines 196-196 @@
+
+```
+  gameHUD.hidden = classicView;
+```
+
+@@ lines 197-197 @@
+
+```
+  gameContent.hidden = classicView;
+```
+
+@@ lines 198-198 @@
+
+```
+  classicResume.hidden = !classicView;
+```
+
+@@ lines 199-199 @@
+
+```
+  classicControls.hidden = !classicView;
+```
+
+@@ lines 200-200 @@
+
+```
+  if (classicView) renderClassicResume();
+```
+
+@@ lines 201-201 @@
+
+```
+}
+```
+
+@@ lines 202-202 @@ (deleted)
+
+@@ lines 203-203 @@
+
+```
+renderCharacterCard();
+```
+
+@@ lines 204-204 @@
+
+```
+initSkillTree();
+```
+
+@@ lines 205-205 @@
+
+```
+initQuestLog();
+```
+
+@@ lines 206-206 @@
+
+```
+initAchievements();
+```
+
+@@ lines 207-207 @@
+
+```
+initHUD();
+```
+
+@@ lines 208-208 @@ (deleted)
+
+@@ lines 209-209 @@
+
+```
+const savedProgressExists = hasSavedProgressOnLoad();
+```
+
+@@ lines 210-210 @@
+
+```
+const initialState = getGameState();
+```
+
+@@ lines 211-211 @@
+
+```
+if (initialState.classicView) {
+```
+
+@@ lines 212-212 @@
+
+```
+  applyViewMode(true);
+```
+
+@@ lines 213-213 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 214-214 @@
+
+```
+} else {
+```
+
+@@ lines 215-215 @@
+
+```
+  continueButton.hidden = !savedProgressExists;
+```
+
+@@ lines 216-216 @@
+
+```
+  startScreen.showModal();
+```
+
+@@ lines 217-217 @@
+
+```
+}
+```
+
+@@ lines 218-218 @@ (deleted)
+
+@@ lines 219-219 @@
+
+```
+window.addEventListener("game:viewchange", (event) => {
+```
+
+@@ lines 220-220 @@
+
+```
+  applyViewMode(event.detail.classicView);
+```
+
+@@ lines 221-221 @@
+
+```
+});
+```
+
+@@ lines 222-222 @@ (deleted)
+
+@@ lines 223-223 @@
+
+```
+document.querySelector("[data-new-game]").addEventListener("click", () => {
+```
+
+@@ lines 224-224 @@
+
+```
+  startNewGame();
+```
+
+@@ lines 225-225 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 226-226 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 227-227 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 228-228 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 229-229 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 230-230 @@
+
+```
+});
+```
+
+@@ lines 231-231 @@ (deleted)
+
+@@ lines 232-232 @@
+
+```
+continueButton.addEventListener("click", () => {
+```
+
+@@ lines 233-233 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 234-234 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 235-235 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 236-236 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 237-237 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 238-238 @@
+
+```
+});
+```
+
+@@ lines 239-239 @@ (deleted)
+
+@@ lines 240-240 @@
+
+```
+document.querySelector("[data-start-classic]").addEventListener("click", () => {
+```
+
+@@ lines 241-241 @@
+
+```
+  setClassicView(true);
+```
+
+@@ lines 242-242 @@
+
+```
+  applyViewMode(true);
+```
+
+@@ lines 243-243 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 244-244 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 245-245 @@
+
+```
+});
+```
+
+@@ lines 246-246 @@ (deleted)
+
+@@ lines 247-247 @@
+
+```
+document.querySelector("[data-return-to-game]").addEventListener("click", () => {
+```
+
+@@ lines 248-248 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 249-249 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 250-250 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 251-251 @@
+
+```
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’m making the markup and styles now, keeping quest cards collapsed and achievements locked/silhouetted until their real recorded conditions are met.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.html**</summary>
+
+@@ lines 1-1 @@
+
+```
+<!doctype html>
+```
+
+@@ lines 2-2 @@
+
+```
+<html lang="en">
+```
+
+@@ lines 3-3 @@
+
+```
+  <head>
+```
+
+@@ lines 4-4 @@
+
+```
+    <meta charset="utf-8">
+```
+
+@@ lines 5-5 @@
+
+```
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+@@ lines 6-6 @@
+
+```
+    <meta name="theme-color" content="#07080d">
+```
+
+@@ lines 7-7 @@
+
+```
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+```
+
+@@ lines 8-8 @@
+
+```
+    <meta property="og:title" content="Maharram Verdiyev | About">
+```
+
+@@ lines 9-9 @@
+
+```
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+```
+
+@@ lines 10-10 @@
+
+```
+    <meta property="og:type" content="website">
+```
+
+@@ lines 11-11 @@
+
+```
+    <title>Maharram Verdiyev | About</title>
+```
+
+@@ lines 12-12 @@
+
+```
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+```
+
+@@ lines 13-13 @@
+
+```
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+```
+
+@@ lines 14-14 @@
+
+```
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+```
+
+@@ lines 15-15 @@
+
+```
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+```
+
+@@ lines 16-16 @@
+
+```
+    <link rel="stylesheet" href="css/base.css">
+```
+
+@@ lines 17-17 @@
+
+```
+    <link rel="stylesheet" href="css/layout.css">
+```
+
+@@ lines 18-18 @@
+
+```
+    <link rel="stylesheet" href="css/components.css">
+```
+
+@@ lines 19-19 @@
+
+```
+    <link rel="stylesheet" href="css/game.css">
+```
+
+@@ lines 20-20 @@
+
+```
+    <link rel="stylesheet" href="css/pages/about.css">
+```
+
+@@ lines 21-21 @@
+
+```
+    <script type="module" src="js/main.js"></script>
+```
+
+@@ lines 22-22 @@
+
+```
+    <script type="module" src="js/pages/about.js"></script>
+```
+
+@@ lines 23-23 @@
+
+```
+  </head>
+```
+
+@@ lines 24-24 @@
+
+```
+  <body>
+```
+
+@@ lines 25-25 @@
+
+```
+    <a class="skip-link" href="#main-content">Skip to content</a>
+```
+
+@@ lines 26-26 @@
+
+```
+    <header class="site-header" data-open="false">
+```
+
+@@ lines 27-27 @@
+
+```
+      <div class="container nav-inner">
+```
+
+@@ lines 28-28 @@
+
+```
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+```
+
+@@ lines 29-29 @@
+
+```
+          <span class="brand-mark" aria-hidden="true">MV</span>
+```
+
+@@ lines 30-30 @@
+
+```
+          <span class="brand-name">Maharram Verdiyev</span>
+```
+
+@@ lines 31-31 @@
+
+```
+        </a>
+```
+
+@@ lines 32-32 @@
+
+```
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+```
+
+@@ lines 33-33 @@
+
+```
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+```
+
+@@ lines 34-34 @@
+
+```
+        </button>
+```
+
+@@ lines 35-35 @@
+
+```
+        <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+```
+
+@@ lines 36-36 @@
+
+```
+          <ul>
+```
+
+@@ lines 37-37 @@
+
+```
+            <li><a href="index.html" data-page="index.html">Home</a></li>
+```
+
+@@ lines 38-38 @@
+
+```
+            <li><a href="about.html" data-page="about.html">About</a></li>
+```
+
+@@ lines 39-39 @@
+
+```
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+```
+
+@@ lines 40-40 @@
+
+```
+          </ul>
+```
+
+@@ lines 41-41 @@
+
+```
+        </nav>
+```
+
+@@ lines 42-42 @@
+
+```
+      </div>
+```
+
+@@ lines 43-43 @@
+
+```
+    </header>
+```
+
+@@ lines 44-44 @@
+
+```
+    <aside class="game-hud" aria-label="Player status" data-game-hud>
+```
+
+@@ lines 45-45 @@
+
+```
+      <div class="hud-player">
+```
+
+@@ lines 46-46 @@
+
+```
+        <span class="hud-avatar" aria-hidden="true" data-player-initials></span>
+```
+
+@@ lines 47-47 @@
+
+```
+        <span class="hud-name" data-player-name></span>
+```
+
+@@ lines 48-48 @@
+
+```
+        <span class="hud-level" data-level-label>LV 1</span>
+```
+
+@@ lines 49-49 @@
+
+```
+      </div>
+```
+
+@@ lines 50-50 @@
+
+```
+      <div class="hud-xp">
+```
+
+@@ lines 51-51 @@
+
+```
+        <div class="xp-track" role="progressbar" aria-label="Experience points" aria-valuemin="0" aria-valuemax="550" aria-valuenow="0" data-xp-bar>
+```
+
+@@ lines 52-52 @@
+
+```
+          <span class="xp-fill" data-xp-fill></span>
+```
+
+@@ lines 53-53 @@
+
+```
+        </div>
+```
+
+@@ lines 54-54 @@
+
+```
+        <span class="xp-readout" data-xp-readout>0 / 40 XP</span>
+```
+
+@@ lines 55-55 @@
+
+```
+      </div>
+```
+
+@@ lines 56-56 @@
+
+```
+      <p class="hud-achievements">Achievements <span data-achievement-count>0 / 0</span></p>
+```
+
+@@ lines 57-57 @@
+
+```
+      <div class="hud-actions">
+```
+
+@@ lines 58-58 @@
+
+```
+        <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
+```
+
+@@ lines 59-59 @@
+
+```
+        <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+```
+
+@@ lines 60-60 @@
+
+```
+        <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+```
+
+@@ lines 61-61 @@
+
+```
+      </div>
+```
+
+@@ lines 62-62 @@
+
+```
+    </aside>
+```
+
+@@ lines 63-63 @@
+
+```
+    <main class="container page-content about-page" id="main-content">
+```
+
+@@ lines 64-64 @@
+
+```
+      <header class="about-heading">
+```
+
+@@ lines 65-65 @@
+
+```
+        <p class="eyebrow">PLAYER ONE</p>
+```
+
+@@ lines 66-66 @@
+
+```
+        <h1>PLAYER ONE</h1>
+```
+
+@@ lines 67-67 @@
+
+```
+      </header>
+```
+
+@@ lines 68-68 @@
+
+```
+      <div class="classic-controls" data-classic-controls hidden>
+```
+
+@@ lines 69-69 @@
+
+```
+        <button class="button button-secondary" type="button" data-return-to-game>Return to game view</button>
+```
+
+@@ lines 70-70 @@
+
+```
+      </div>
+```
+
+@@ lines 71-71 @@
+
+```
+      <div class="game-sections" data-game-content>
+```
+
+@@ lines 72-72 @@
+
+```
+        <section class="game-section" aria-labelledby="character-heading">
+```
+
+@@ lines 73-73 @@
+
+```
+          <h2 id="character-heading">Character</h2>
+```
+
+@@ lines 74-74 @@
+
+```
+          <article class="character-card game-panel" data-character-card>
+```
+
+@@ lines 75-75 @@
+
+```
+            <div class="character-intro">
+```
+
+@@ lines 76-76 @@
+
+```
+              <figure class="character-portrait">
+```
+
+@@ lines 77-77 @@
+
+```
+                <img class="character-photo" src="assets/images/profile/me.jpg" alt="" data-character-photo>
+```
+
+@@ lines 78-78 @@
+
+```
+                <div class="character-avatar" data-character-avatar hidden>
+```
+
+@@ lines 79-79 @@
+
+```
+                  <span data-character-initials aria-hidden="true"></span>
+```
+
+@@ lines 80-80 @@
+
+```
+                  <small>[TODO: Add assets/images/profile/me.jpg.]</small>
+```
+
+@@ lines 81-81 @@
+
+```
+                </div>
+```
+
+@@ lines 82-82 @@
+
+```
+              </figure>
+```
+
+@@ lines 83-83 @@
+
+```
+              <div class="character-identity">
+```
+
+@@ lines 84-84 @@
+
+```
+                <p class="eyebrow">CLASS</p>
+```
+
+@@ lines 85-85 @@
+
+```
+                <p class="character-class" data-class-title></p>
+```
+
+@@ lines 86-86 @@
+
+```
+                <h3 data-character-name></h3>
+```
+
+@@ lines 87-87 @@
+
+```
+                <p class="character-bio" data-character-bio></p>
+```
+
+@@ lines 88-88 @@
+
+```
+              </div>
+```
+
+@@ lines 89-89 @@
+
+```
+            </div>
+```
+
+@@ lines 90-90 @@
+
+```
+            <div class="character-stats">
+```
+
+@@ lines 91-91 @@
+
+```
+              <h3>Stats</h3>
+```
+
+@@ lines 92-92 @@
+
+```
+              <ul class="stat-list" data-character-stats></ul>
+```
+
+@@ lines 93-93 @@
+
+```
+            </div>
+```
+
+@@ lines 94-94 @@
+
+```
+            <div class="character-loadout">
+```
+
+@@ lines 95-95 @@
+
+```
+              <div>
+```
+
+@@ lines 96-96 @@
+
+```
+                <h3>Languages</h3>
+```
+
+@@ lines 97-97 @@
+
+```
+                <ul class="character-pills" data-character-languages></ul>
+```
+
+@@ lines 98-98 @@
+
+```
+              </div>
+```
+
+@@ lines 99-99 @@
+
+```
+              <div>
+```
+
+@@ lines 100-100 @@
+
+```
+                <h3>Equipped tools</h3>
+```
+
+@@ lines 101-101 @@
+
+```
+                <ul class="character-pills" data-character-tools></ul>
+```
+
+@@ lines 102-102 @@
+
+```
+              </div>
+```
+
+@@ lines 103-103 @@
+
+```
+            </div>
+```
+
+@@ lines 104-104 @@
+
+```
+          </article>
+```
+
+@@ lines 105-105 @@
+
+```
+        </section>
+```
+
+@@ lines 106-106 @@
+
+```
+        <section class="game-section skill-tree-section" aria-labelledby="skill-tree-heading">
+```
+
+@@ lines 107-107 @@
+
+```
+          <h2 id="skill-tree-heading">Skill Tree</h2>
+```
+
+@@ lines 108-108 @@
+
+```
+          <div class="skill-tree-layout" data-skill-tree-layout>
+```
+
+@@ lines 109-109 @@
+
+```
+            <div class="skill-graph" role="group" aria-label="Skill tree nodes" data-skill-graph></div>
+```
+
+@@ lines 110-110 @@
+
+```
+            <aside class="skill-detail-panel" aria-labelledby="skill-detail-title" data-skill-panel hidden tabindex="-1">
+```
+
+@@ lines 111-111 @@
+
+```
+              <div class="skill-panel-heading">
+```
+
+@@ lines 112-112 @@
+
+```
+                <div>
+```
+
+@@ lines 113-113 @@
+
+```
+                  <p class="eyebrow">SKILL NODE</p>
+```
+
+@@ lines 114-114 @@
+
+```
+                  <h3 id="skill-detail-title" data-skill-panel-title></h3>
+```
+
+@@ lines 115-115 @@
+
+```
+                </div>
+```
+
+@@ lines 116-116 @@
+
+```
+                <button class="skill-panel-close" type="button" aria-label="Close skill details" data-skill-panel-close>&times;</button>
+```
+
+@@ lines 117-117 @@
+
+```
+              </div>
+```
+
+@@ lines 118-118 @@
+
+```
+              <p class="skill-panel-level" data-skill-panel-level></p>
+```
+
+@@ lines 119-119 @@
+
+```
+              <h4>Evidence</h4>
+```
+
+@@ lines 120-120 @@
+
+```
+              <ul class="skill-evidence" data-skill-panel-evidence></ul>
+```
+
+@@ lines 121-121 @@
+
+```
+            </aside>
+```
+
+@@ lines 122-122 @@
+
+```
+          </div>
+```
+
+@@ lines 123-123 @@
+
+```
+        </section>
+```
+
+@@ lines 124-124 @@
+
+```
+        <section class="game-section quest-log-section" aria-labelledby="quest-log-heading">
+```
+
+@@ lines 125-125 @@
+
+```
+          <h2 id="quest-log-heading">Quest Log</h2>
+```
+
+@@ lines 126-126 @@
+
+```
+          <div data-quest-log></div>
+```
+
+@@ lines 127-127 @@
+
+```
+        </section>
+```
+
+@@ lines 128-128 @@
+
+```
+        <section class="game-section achievements-section" aria-labelledby="achievements-heading">
+```
+
+@@ lines 129-129 @@
+
+```
+          <h2 id="achievements-heading">Achievements</h2>
+```
+
+@@ lines 130-130 @@
+
+```
+          <div class="achievement-grid" data-achievement-grid></div>
+```
+
+@@ lines 131-131 @@
+
+```
+        </section>
+```
+
+@@ lines 132-132 @@
+
+```
+        <section class="game-section" aria-labelledby="boss-fight-heading">
+```
+
+@@ lines 133-133 @@
+
+```
+          <h2 id="boss-fight-heading">Boss Fight</h2>
+```
+
+@@ lines 134-134 @@
+
+```
+        </section>
+```
+
+@@ lines 135-135 @@
+
+```
+      </div>
+```
+
+@@ lines 136-136 @@
+
+```
+      <div class="classic-resume" data-classic-resume hidden>
+```
+
+@@ lines 137-137 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-character-heading">
+```
+
+@@ lines 138-138 @@
+
+```
+          <h2 id="classic-character-heading">Character</h2>
+```
+
+@@ lines 139-139 @@
+
+```
+          <div class="resume-content" data-classic-character></div>
+```
+
+@@ lines 140-140 @@
+
+```
+        </section>
+```
+
+@@ lines 141-141 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-skills-heading">
+```
+
+@@ lines 142-142 @@
+
+```
+          <h2 id="classic-skills-heading">Skill Tree</h2>
+```
+
+@@ lines 143-143 @@
+
+```
+          <div class="resume-content" data-classic-skills></div>
+```
+
+@@ lines 144-144 @@
+
+```
+        </section>
+```
+
+@@ lines 145-145 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-quests-heading">
+```
+
+@@ lines 146-146 @@
+
+```
+          <h2 id="classic-quests-heading">Quest Log</h2>
+```
+
+@@ lines 147-147 @@
+
+```
+          <div class="resume-content" data-classic-quests></div>
+```
+
+@@ lines 148-148 @@
+
+```
+        </section>
+```
+
+@@ lines 149-149 @@
+
+```
+      </div>
+```
+
+@@ lines 150-150 @@
+
+```
+    </main>
+```
+
+@@ lines 151-151 @@
+
+```
+    <dialog class="start-screen" aria-labelledby="start-screen-title" data-start-screen>
+```
+
+@@ lines 152-152 @@
+
+```
+      <div class="start-screen-content">
+```
+
+@@ lines 153-153 @@
+
+```
+        <p class="eyebrow">PORTFOLIO RPG</p>
+```
+
+@@ lines 154-154 @@
+
+```
+        <h2 id="start-screen-title">PLAYER ONE</h2>
+```
+
+@@ lines 155-155 @@
+
+```
+        <div class="start-screen-actions">
+```
+
+@@ lines 156-156 @@
+
+```
+          <button class="button" type="button" data-new-game>New game</button>
+```
+
+@@ lines 157-157 @@
+
+```
+          <button class="button button-secondary" type="button" data-continue-game hidden>Continue</button>
+```
+
+@@ lines 158-158 @@
+
+```
+          <button class="start-classic" type="button" data-start-classic>Classic view</button>
+```
+
+@@ lines 159-159 @@
+
+```
+        </div>
+```
+
+@@ lines 160-160 @@
+
+```
+      </div>
+```
+
+@@ lines 161-161 @@
+
+```
+    </dialog>
+```
+
+@@ lines 162-162 @@
+
+```
+    <footer class="site-footer">
+```
+
+@@ lines 163-163 @@
+
+```
+      <div class="container footer-inner">
+```
+
+@@ lines 164-164 @@
+
+```
+        <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>
+```
+
+@@ lines 165-165 @@
+
+```
+        <p class="footer-note">Built with HTML, CSS, JS and AI assistance</p>
+```
+
+@@ lines 166-166 @@
+
+```
+        <ul class="social-links" aria-label="Social links">
+```
+
+@@ lines 167-167 @@
+
+```
+          <li>
+```
+
+@@ lines 168-168 @@
+
+```
+            <a href="https://github.com/meqione/amahala" aria-label="GitHub repository">
+```
+
+@@ lines 169-169 @@
+
+```
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+```
+
+@@ lines 170-170 @@
+
+```
+            </a>
+```
+
+@@ lines 171-171 @@
+
+```
+          </li>
+```
+
+@@ lines 172-172 @@
+
+```
+          <li>
+```
+
+@@ lines 173-173 @@
+
+```
+            <a href="https://az.linkedin.com/in/maharram-verdiyev-018414382" aria-label="LinkedIn profile">
+```
+
+@@ lines 174-174 @@
+
+```
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z"/></svg>
+```
+
+@@ lines 175-175 @@
+
+```
+            </a>
+```
+
+@@ lines 176-176 @@
+
+```
+          </li>
+```
+
+@@ lines 177-177 @@
+
+```
+        </ul>
+```
+
+@@ lines 178-178 @@
+
+```
+      </div>
+```
+
+@@ lines 179-179 @@
+
+```
+    </footer>
+```
+
+@@ lines 180-180 @@
+
+```
+
+  </body>
+```
+
+@@ lines 181-181 @@
+
+```
+
+</html>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **projects.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { projects } from "../data/projects.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { recordOpenedProject } from "../game/xp.js";
+```
+
+@@ lines 3-3 @@ (deleted)
+
+@@ lines 4-4 @@
+
+```
+const projectGrid = document.querySelector("[data-project-grid]");
+```
+
+@@ lines 5-5 @@
+
+```
+const filterContainer = document.querySelector("[data-project-filters]");
+```
+
+@@ lines 6-6 @@
+
+```
+const filterStatus = document.querySelector("[data-filter-status]");
+```
+
+@@ lines 7-7 @@
+
+```
+const projectDialog = document.querySelector("[data-project-dialog]");
+```
+
+@@ lines 8-8 @@
+
+```
+const lightboxDialog = document.querySelector("[data-lightbox-dialog]");
+```
+
+@@ lines 9-9 @@
+
+```
+const projectCards = new Map();
+```
+
+@@ lines 10-10 @@
+
+```
+let activeFilter = "all";
+```
+
+@@ lines 11-11 @@
+
+```
+let activeProject = null;
+```
+
+@@ lines 12-12 @@
+
+```
+let returnFocusTarget = null;
+```
+
+@@ lines 13-13 @@
+
+```
+let galleryReturnFocusTarget = null;
+```
+
+@@ lines 14-14 @@
+
+```
+let switchingToLightbox = false;
+```
+
+@@ lines 15-15 @@ (deleted)
+
+@@ lines 16-16 @@
+
+```
+function isTodo(value) {
+```
+
+@@ lines 17-17 @@
+
+```
+  return typeof value === "string" && value.startsWith("[TODO:");
+```
+
+@@ lines 18-18 @@
+
+```
+}
+```
+
+@@ lines 19-19 @@ (deleted)
+
+@@ lines 20-20 @@
+
+```
+function hasImageSource(image) {
+```
+
+@@ lines 21-21 @@
+
+```
+  return (
+```
+
+@@ lines 22-22 @@
+
+```
+    Boolean(image?.src) &&
+```
+
+@@ lines 23-23 @@
+
+```
+    !isTodo(image.src) &&
+```
+
+@@ lines 24-24 @@
+
+```
+    !image.src.startsWith("/") &&
+```
+
+@@ lines 25-25 @@
+
+```
+    !/^[a-z][a-z\d+.-]*:/i.test(image.src)
+```
+
+@@ lines 26-26 @@
+
+```
+  );
+```
+
+@@ lines 27-27 @@
+
+```
+}
+```
+
+@@ lines 28-28 @@ (deleted)
+
+@@ lines 29-29 @@
+
+```
+function createImagePlaceholder(label, className) {
+```
+
+@@ lines 30-30 @@
+
+```
+  const placeholder = document.createElement("div");
+```
+
+@@ lines 31-31 @@
+
+```
+  placeholder.className = className;
+```
+
+@@ lines 32-32 @@
+
+```
+  placeholder.setAttribute("role", "img");
+```
+
+@@ lines 33-33 @@
+
+```
+  placeholder.setAttribute("aria-label", label);
+```
+
+@@ lines 34-34 @@
+
+```
+  placeholder.textContent = label;
+```
+
+@@ lines 35-35 @@
+
+```
+  return placeholder;
+```
+
+@@ lines 36-36 @@
+
+```
+}
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+function addCover(project) {
+```
+
+@@ lines 39-39 @@
+
+```
+  const cover = document.createElement("figure");
+```
+
+@@ lines 40-40 @@
+
+```
+  cover.className = "project-cover";
+```
+
+@@ lines 41-41 @@
+
+```
+  const imageData = project.images?.[0];
+```
+
+@@ lines 42-42 @@ (deleted)
+
+@@ lines 43-43 @@
+
+```
+  if (!hasImageSource(imageData)) {
+```
+
+@@ lines 44-44 @@
+
+```
+    cover.append(
+```
+
+@@ lines 45-45 @@
+
+```
+      createImagePlaceholder(
+```
+
+@@ lines 46-46 @@
+
+```
+        imageData?.alt ?? "[TODO: Add a project image.]",
+```
+
+@@ lines 47-47 @@
+
+```
+        "image-placeholder",
+```
+
+@@ lines 48-48 @@
+
+```
+      ),
+```
+
+@@ lines 49-49 @@
+
+```
+    );
+```
+
+@@ lines 50-50 @@
+
+```
+    return cover;
+```
+
+@@ lines 51-51 @@
+
+```
+  }
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+  const image = document.createElement("img");
+```
+
+@@ lines 54-54 @@
+
+```
+  image.src = imageData.src;
+```
+
+@@ lines 55-55 @@
+
+```
+  image.alt = imageData.alt;
+```
+
+@@ lines 56-56 @@
+
+```
+  image.loading = "lazy";
+```
+
+@@ lines 57-57 @@
+
+```
+  image.addEventListener(
+```
+
+@@ lines 58-58 @@
+
+```
+    "error",
+```
+
+@@ lines 59-59 @@
+
+```
+    () => {
+```
+
+@@ lines 60-60 @@
+
+```
+      cover.replaceChildren(
+```
+
+@@ lines 61-61 @@
+
+```
+        createImagePlaceholder(imageData.alt, "image-placeholder"),
+```
+
+@@ lines 62-62 @@
+
+```
+      );
+```
+
+@@ lines 63-63 @@
+
+```
+    },
+```
+
+@@ lines 64-64 @@
+
+```
+    { once: true },
+```
+
+@@ lines 65-65 @@
+
+```
+  );
+```
+
+@@ lines 66-66 @@
+
+```
+  cover.append(image);
+```
+
+@@ lines 67-67 @@
+
+```
+  return cover;
+```
+
+@@ lines 68-68 @@
+
+```
+}
+```
+
+@@ lines 69-69 @@ (deleted)
+
+@@ lines 70-70 @@
+
+```
+function createProjectCard(project) {
+```
+
+@@ lines 71-71 @@
+
+```
+  const card = document.createElement("article");
+```
+
+@@ lines 72-72 @@
+
+```
+  card.className = "project-card";
+```
+
+@@ lines 73-73 @@
+
+```
+  card.id = project.id;
+```
+
+@@ lines 74-74 @@
+
+```
+  card.dataset.projectId = project.id;
+```
+
+@@ lines 75-75 @@
+
+```
+  card.append(addCover(project));
+```
+
+@@ lines 76-76 @@ (deleted)
+
+@@ lines 77-77 @@
+
+```
+  const body = document.createElement("div");
+```
+
+@@ lines 78-78 @@
+
+```
+  body.className = "project-card-body";
+```
+
+@@ lines 79-79 @@ (deleted)
+
+@@ lines 80-80 @@
+
+```
+  const title = document.createElement("h2");
+```
+
+@@ lines 81-81 @@
+
+```
+  title.textContent = project.title;
+```
+
+@@ lines 82-82 @@ (deleted)
+
+@@ lines 83-83 @@
+
+```
+  const description = document.createElement("p");
+```
+
+@@ lines 84-84 @@
+
+```
+  description.className = "project-card-description";
+```
+
+@@ lines 85-85 @@
+
+```
+  description.textContent = project.description;
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+  const tools = document.createElement("ul");
+```
+
+@@ lines 88-88 @@
+
+```
+  tools.className = "project-tools";
+```
+
+@@ lines 89-89 @@
+
+```
+  for (const tool of project.tools) {
+```
+
+@@ lines 90-90 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 91-91 @@
+
+```
+    item.className = "chip";
+```
+
+@@ lines 92-92 @@
+
+```
+    item.textContent = tool;
+```
+
+@@ lines 93-93 @@
+
+```
+    tools.append(item);
+```
+
+@@ lines 94-94 @@
+
+```
+  }
+```
+
+@@ lines 95-95 @@ (deleted)
+
+@@ lines 96-96 @@
+
+```
+  const detailsButton = document.createElement("button");
+```
+
+@@ lines 97-97 @@
+
+```
+  detailsButton.className = "button details-button";
+```
+
+@@ lines 98-98 @@
+
+```
+  detailsButton.type = "button";
+```
+
+@@ lines 99-99 @@
+
+```
+  detailsButton.textContent = "Details";
+```
+
+@@ lines 100-100 @@
+
+```
+  detailsButton.addEventListener("click", () => openProject(project, detailsButton));
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+  body.append(title, description, tools, detailsButton);
+```
+
+@@ lines 103-103 @@
+
+```
+  card.append(body);
+```
+
+@@ lines 104-104 @@
+
+```
+  projectCards.set(project.id, { card, project });
+```
+
+@@ lines 105-105 @@
+
+```
+  return card;
+```
+
+@@ lines 106-106 @@
+
+```
+}
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+function setProjectFilter(tag) {
+```
+
+@@ lines 109-109 @@
+
+```
+  activeFilter = tag;
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+  for (const button of filterContainer.querySelectorAll("button")) {
+```
+
+@@ lines 112-112 @@
+
+```
+    button.setAttribute("aria-pressed", String(button.dataset.filter === tag));
+```
+
+@@ lines 113-113 @@
+
+```
+  }
+```
+
+@@ lines 114-114 @@ (deleted)
+
+@@ lines 115-115 @@
+
+```
+  let visibleCount = 0;
+```
+
+@@ lines 116-116 @@
+
+```
+  for (const { card, project } of projectCards.values()) {
+```
+
+@@ lines 117-117 @@
+
+```
+    const matches = tag === "all" || project.tools.includes(tag);
+```
+
+@@ lines 118-118 @@
+
+```
+    card.hidden = !matches;
+```
+
+@@ lines 119-119 @@
+
+```
+    if (matches) visibleCount += 1;
+```
+
+@@ lines 120-120 @@
+
+```
+  }
+```
+
+@@ lines 121-121 @@ (deleted)
+
+@@ lines 122-122 @@
+
+```
+  filterStatus.textContent = `${visibleCount} projects shown`;
+```
+
+@@ lines 123-123 @@
+
+```
+}
+```
+
+@@ lines 124-124 @@ (deleted)
+
+@@ lines 125-125 @@
+
+```
+function addFilterButton(label, tag) {
+```
+
+@@ lines 126-126 @@
+
+```
+  const button = document.createElement("button");
+```
+
+@@ lines 127-127 @@
+
+```
+  button.className = "filter-chip";
+```
+
+@@ lines 128-128 @@
+
+```
+  button.type = "button";
+```
+
+@@ lines 129-129 @@
+
+```
+  button.textContent = label;
+```
+
+@@ lines 130-130 @@
+
+```
+  button.dataset.filter = tag;
+```
+
+@@ lines 131-131 @@
+
+```
+  button.setAttribute("aria-pressed", "false");
+```
+
+@@ lines 132-132 @@
+
+```
+  button.addEventListener("click", () => setProjectFilter(tag));
+```
+
+@@ lines 133-133 @@
+
+```
+  filterContainer.append(button);
+```
+
+@@ lines 134-134 @@
+
+```
+}
+```
+
+@@ lines 135-135 @@ (deleted)
+
+@@ lines 136-136 @@
+
+```
+function renderFilters() {
+```
+
+@@ lines 137-137 @@
+
+```
+  addFilterButton("All", "all");
+```
+
+@@ lines 138-138 @@
+
+```
+  const tools = [...new Set(projects.flatMap((project) => project.tools))];
+```
+
+@@ lines 139-139 @@
+
+```
+  for (const tool of tools) {
+```
+
+@@ lines 140-140 @@
+
+```
+    addFilterButton(tool, tool);
+```
+
+@@ lines 141-141 @@
+
+```
+  }
+```
+
+@@ lines 142-142 @@
+
+```
+  setProjectFilter(activeFilter);
+```
+
+@@ lines 143-143 @@
+
+```
+}
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+function setDetailText(selector, value) {
+```
+
+@@ lines 146-146 @@
+
+```
+  document.querySelector(selector).textContent = value;
+```
+
+@@ lines 147-147 @@
+
+```
+}
+```
+
+@@ lines 148-148 @@ (deleted)
+
+@@ lines 149-149 @@
+
+```
+function addGalleryPlaceholder(imageData) {
+```
+
+@@ lines 150-150 @@
+
+```
+  const label = imageData?.alt ?? "[TODO: Add a project image.]";
+```
+
+@@ lines 151-151 @@
+
+```
+  return createImagePlaceholder(label, "gallery-placeholder");
+```
+
+@@ lines 152-152 @@
+
+```
+}
+```
+
+@@ lines 153-153 @@ (deleted)
+
+@@ lines 154-154 @@
+
+```
+function openLightbox(imageData, trigger) {
+```
+
+@@ lines 155-155 @@
+
+```
+  galleryReturnFocusTarget = trigger;
+```
+
+@@ lines 156-156 @@
+
+```
+  const lightboxImage = document.querySelector("[data-lightbox-image]");
+```
+
+@@ lines 157-157 @@
+
+```
+  lightboxImage.src = imageData.src;
+```
+
+@@ lines 158-158 @@
+
+```
+  lightboxImage.alt = imageData.alt;
+```
+
+@@ lines 159-159 @@
+
+```
+  document.querySelector("[data-lightbox-caption]").textContent = imageData.alt;
+```
+
+@@ lines 160-160 @@ (deleted)
+
+@@ lines 161-161 @@
+
+```
+  switchingToLightbox = true;
+```
+
+@@ lines 162-162 @@
+
+```
+  projectDialog.close();
+```
+
+@@ lines 163-163 @@
+
+```
+  lightboxDialog.showModal();
+```
+
+@@ lines 164-164 @@
+
+```
+  document.querySelector("[data-lightbox-close]").focus();
+```
+
+@@ lines 165-165 @@
+
+```
+}
+```
+
+@@ lines 166-166 @@ (deleted)
+
+@@ lines 167-167 @@
+
+```
+function renderGallery(project) {
+```
+
+@@ lines 168-168 @@
+
+```
+  const gallery = document.querySelector("[data-project-gallery]");
+```
+
+@@ lines 169-169 @@
+
+```
+  gallery.replaceChildren();
+```
+
+@@ lines 170-170 @@ (deleted)
+
+@@ lines 171-171 @@
+
+```
+  for (const imageData of project.images ?? []) {
+```
+
+@@ lines 172-172 @@
+
+```
+    if (!hasImageSource(imageData)) {
+```
+
+@@ lines 173-173 @@
+
+```
+      gallery.append(addGalleryPlaceholder(imageData));
+```
+
+@@ lines 174-174 @@
+
+```
+      continue;
+```
+
+@@ lines 175-175 @@
+
+```
+    }
+```
+
+@@ lines 176-176 @@ (deleted)
+
+@@ lines 177-177 @@
+
+```
+    const button = document.createElement("button");
+```
+
+@@ lines 178-178 @@
+
+```
+    button.className = "gallery-item";
+```
+
+@@ lines 179-179 @@
+
+```
+    button.type = "button";
+```
+
+@@ lines 180-180 @@
+
+```
+    button.setAttribute("aria-label", `Open image: ${imageData.alt}`);
+```
+
+@@ lines 181-181 @@ (deleted)
+
+@@ lines 182-182 @@
+
+```
+    const image = document.createElement("img");
+```
+
+@@ lines 183-183 @@
+
+```
+    image.src = imageData.src;
+```
+
+@@ lines 184-184 @@
+
+```
+    image.alt = imageData.alt;
+```
+
+@@ lines 185-185 @@
+
+```
+    image.loading = "lazy";
+```
+
+@@ lines 186-186 @@
+
+```
+    image.addEventListener(
+```
+
+@@ lines 187-187 @@
+
+```
+      "error",
+```
+
+@@ lines 188-188 @@
+
+```
+      () => button.replaceWith(addGalleryPlaceholder(imageData)),
+```
+
+@@ lines 189-189 @@
+
+```
+      { once: true },
+```
+
+@@ lines 190-190 @@
+
+```
+    );
+```
+
+@@ lines 191-191 @@
+
+```
+    button.append(image);
+```
+
+@@ lines 192-192 @@
+
+```
+    button.addEventListener("click", () => openLightbox(imageData, button));
+```
+
+@@ lines 193-193 @@
+
+```
+    gallery.append(button);
+```
+
+@@ lines 194-194 @@
+
+```
+  }
+```
+
+@@ lines 195-195 @@
+
+```
+}
+```
+
+@@ lines 196-196 @@ (deleted)
+
+@@ lines 197-197 @@
+
+```
+function renderLinks(project) {
+```
+
+@@ lines 198-198 @@
+
+```
+  const linksList = document.querySelector("[data-project-links]");
+```
+
+@@ lines 199-199 @@
+
+```
+  linksList.replaceChildren();
+```
+
+@@ lines 200-200 @@ (deleted)
+
+@@ lines 201-201 @@
+
+```
+  for (const [label, url] of Object.entries(project.links ?? {})) {
+```
+
+@@ lines 202-202 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 203-203 @@
+
+```
+    const displayLabel = label === "repository" ? "Repository" : "Demo";
+```
+
+@@ lines 204-204 @@ (deleted)
+
+@@ lines 205-205 @@
+
+```
+    if (url && !isTodo(url)) {
+```
+
+@@ lines 206-206 @@
+
+```
+      const link = document.createElement("a");
+```
+
+@@ lines 207-207 @@
+
+```
+      link.href = url;
+```
+
+@@ lines 208-208 @@
+
+```
+      link.textContent = displayLabel;
+```
+
+@@ lines 209-209 @@
+
+```
+      item.append(link);
+```
+
+@@ lines 210-210 @@
+
+```
+    } else {
+```
+
+@@ lines 211-211 @@
+
+```
+      item.textContent = `${displayLabel}: ${url}`;
+```
+
+@@ lines 212-212 @@
+
+```
+    }
+```
+
+@@ lines 213-213 @@ (deleted)
+
+@@ lines 214-214 @@
+
+```
+    linksList.append(item);
+```
+
+@@ lines 215-215 @@
+
+```
+  }
+```
+
+@@ lines 216-216 @@
+
+```
+}
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+function openProject(project, trigger) {
+```
+
+@@ lines 219-219 @@
+
+```
+  activeProject = project;
+```
+
+@@ lines 220-220 @@
+
+```
+  returnFocusTarget = trigger;
+```
+
+@@ lines 221-221 @@
+
+```
+  setDetailText("[data-dialog-title]", project.title);
+```
+
+@@ lines 222-222 @@
+
+```
+  setDetailText("[data-detail-description]", project.description);
+```
+
+@@ lines 223-223 @@
+
+```
+  setDetailText("[data-detail-role]", project.role);
+```
+
+@@ lines 224-224 @@
+
+```
+  setDetailText("[data-detail-learned]", project.learned);
+```
+
+@@ lines 225-225 @@
+
+```
+  setDetailText("[data-detail-challenges]", project.challenges);
+```
+
+@@ lines 226-226 @@
+
+```
+  setDetailText("[data-detail-result]", project.result);
+```
+
+@@ lines 227-227 @@
+
+```
+  renderGallery(project);
+```
+
+@@ lines 228-228 @@
+
+```
+  renderLinks(project);
+```
+
+@@ lines 229-229 @@
+
+```
+  projectDialog.showModal();
+```
+
+@@ lines 230-230 @@
+
+```
+  document.querySelector("[data-dialog-close]").focus();
+```
+
+@@ lines 231-231 @@ (deleted)
+
+@@ lines 232-232 @@
+
+```
+  recordOpenedProject(project.id);
+```
+
+@@ lines 233-233 @@ (deleted)
+
+@@ lines 234-234 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 235-235 @@
+
+```
+    new CustomEvent("project:opened", {
+```
+
+@@ lines 236-236 @@
+
+```
+      detail: { projectId: project.id },
+```
+
+@@ lines 237-237 @@
+
+```
+    }),
+```
+
+@@ lines 238-238 @@
+
+```
+  );
+```
+
+@@ lines 239-239 @@
+
+```
+}
+```
+
+@@ lines 240-240 @@ (deleted)
+
+@@ lines 241-241 @@
+
+```
+function getFocusableElements(dialog) {
+```
+
+@@ lines 242-242 @@
+
+```
+  return [...dialog.querySelectorAll("a[href], button:not([disabled])")].filter(
+```
+
+@@ lines 243-243 @@
+
+```
+    (element) => element.getClientRects().length > 0,
+```
+
+@@ lines 244-244 @@
+
+```
+  );
+```
+
+@@ lines 245-245 @@
+
+```
+}
+```
+
+@@ lines 246-246 @@ (deleted)
+
+@@ lines 247-247 @@
+
+```
+function trapTabKey(dialog, event) {
+```
+
+@@ lines 248-248 @@
+
+```
+  if (event.key !== "Tab") return;
+```
+
+@@ lines 249-249 @@ (deleted)
+
+@@ lines 250-250 @@
+
+```
+  const focusableElements = getFocusableElements(dialog);
+```
+
+@@ lines 251-251 @@
+
+```
+  if (focusableElements.length === 0) {
+```
+
+@@ lines 252-252 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 253-253 @@
+
+```
+    return;
+```
+
+@@ lines 254-254 @@
+
+```
+  }
+```
+
+@@ lines 255-255 @@ (deleted)
+
+@@ lines 256-256 @@
+
+```
+  const first = focusableElements[0];
+```
+
+@@ lines 257-257 @@
+
+```
+  const last = focusableElements[focusableElements.length - 1];
+```
+
+@@ lines 258-258 @@ (deleted)
+
+@@ lines 259-259 @@
+
+```
+  if (event.shiftKey && document.activeElement === first) {
+```
+
+@@ lines 260-260 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 261-261 @@
+
+```
+    last.focus();
+```
+
+@@ lines 262-262 @@
+
+```
+  } else if (!event.shiftKey && document.activeElement === last) {
+```
+
+@@ lines 263-263 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 264-264 @@
+
+```
+    first.focus();
+```
+
+@@ lines 265-265 @@
+
+```
+  }
+```
+
+@@ lines 266-266 @@
+
+```
+}
+```
+
+@@ lines 267-267 @@ (deleted)
+
+@@ lines 268-268 @@
+
+```
+projectGrid.append(...projects.map(createProjectCard));
+```
+
+@@ lines 269-269 @@
+
+```
+renderFilters();
+```
+
+@@ lines 270-270 @@ (deleted)
+
+@@ lines 271-271 @@
+
+```
+projectDialog.addEventListener("keydown", (event) => {
+```
+
+@@ lines 272-272 @@
+
+```
+  if (event.key === "Escape") {
+```
+
+@@ lines 273-273 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 274-274 @@
+
+```
+    projectDialog.close();
+```
+
+@@ lines 275-275 @@
+
+```
+    return;
+```
+
+@@ lines 276-276 @@
+
+```
+  }
+```
+
+@@ lines 277-277 @@ (deleted)
+
+@@ lines 278-278 @@
+
+```
+  trapTabKey(projectDialog, event);
+```
+
+@@ lines 279-279 @@
+
+```
+});
+```
+
+@@ lines 280-280 @@ (deleted)
+
+@@ lines 281-281 @@
+
+```
+lightboxDialog.addEventListener("keydown", (event) => {
+```
+
+@@ lines 282-282 @@
+
+```
+  if (event.key === "Escape") {
+```
+
+@@ lines 283-283 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 284-284 @@
+
+```
+    lightboxDialog.close();
+```
+
+@@ lines 285-285 @@
+
+```
+    return;
+```
+
+@@ lines 286-286 @@
+
+```
+  }
+```
+
+@@ lines 287-287 @@ (deleted)
+
+@@ lines 288-288 @@
+
+```
+  trapTabKey(lightboxDialog, event);
+```
+
+@@ lines 289-289 @@
+
+```
+});
+```
+
+@@ lines 290-290 @@ (deleted)
+
+@@ lines 291-291 @@
+
+```
+projectDialog.addEventListener("click", (event) => {
+```
+
+@@ lines 292-292 @@
+
+```
+  if (event.target === projectDialog) projectDialog.close();
+```
+
+@@ lines 293-293 @@
+
+```
+});
+```
+
+@@ lines 294-294 @@ (deleted)
+
+@@ lines 295-295 @@
+
+```
+projectDialog.addEventListener("close", () => {
+```
+
+@@ lines 296-296 @@
+
+```
+  if (switchingToLightbox) {
+```
+
+@@ lines 297-297 @@
+
+```
+    switchingToLightbox = false;
+```
+
+@@ lines 298-298 @@
+
+```
+    return;
+```
+
+@@ lines 299-299 @@
+
+```
+  }
+```
+
+@@ lines 300-300 @@ (deleted)
+
+@@ lines 301-301 @@
+
+```
+  activeProject = null;
+```
+
+@@ lines 302-302 @@
+
+```
+  if (returnFocusTarget?.isConnected) returnFocusTarget.focus();
+```
+
+@@ lines 303-303 @@
+
+```
+});
+```
+
+@@ lines 304-304 @@ (deleted)
+
+@@ lines 305-305 @@
+
+```
+lightboxDialog.addEventListener("close", () => {
+```
+
+@@ lines 306-306 @@
+
+```
+  if (!activeProject) return;
+```
+
+@@ lines 307-307 @@ (deleted)
+
+@@ lines 308-308 @@
+
+```
+  projectDialog.showModal();
+```
+
+@@ lines 309-309 @@
+
+```
+  if (galleryReturnFocusTarget?.isConnected) galleryReturnFocusTarget.focus();
+```
+
+@@ lines 310-310 @@
+
+```
+});
+```
+
+@@ lines 311-311 @@ (deleted)
+
+@@ lines 312-312 @@
+
+```
+document.querySelector("[data-dialog-close]").addEventListener("click", () => {
+```
+
+@@ lines 313-313 @@
+
+```
+  projectDialog.close();
+```
+
+@@ lines 314-314 @@
+
+```
+});
+```
+
+@@ lines 315-315 @@ (deleted)
+
+@@ lines 316-316 @@
+
+```
+
+document.querySelector("[data-lightbox-close]").addEventListener("click", () => {
+```
+
+@@ lines 317-317 @@
+
+```
+
+  lightboxDialog.close();
+```
+
+@@ lines 318-318 @@
+
+```
+
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **projects.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { projects } from "../data/projects.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { recordOpenedProject } from "../game/xp.js";
+```
+
+@@ lines 3-3 @@ (deleted)
+
+@@ lines 4-4 @@
+
+```
+const projectGrid = document.querySelector("[data-project-grid]");
+```
+
+@@ lines 5-5 @@
+
+```
+const filterContainer = document.querySelector("[data-project-filters]");
+```
+
+@@ lines 6-6 @@
+
+```
+const filterStatus = document.querySelector("[data-filter-status]");
+```
+
+@@ lines 7-7 @@
+
+```
+const projectDialog = document.querySelector("[data-project-dialog]");
+```
+
+@@ lines 8-8 @@
+
+```
+const lightboxDialog = document.querySelector("[data-lightbox-dialog]");
+```
+
+@@ lines 9-9 @@
+
+```
+const projectCards = new Map();
+```
+
+@@ lines 10-10 @@
+
+```
+let activeFilter = "all";
+```
+
+@@ lines 11-11 @@
+
+```
+let activeProject = null;
+```
+
+@@ lines 12-12 @@
+
+```
+let returnFocusTarget = null;
+```
+
+@@ lines 13-13 @@
+
+```
+let galleryReturnFocusTarget = null;
+```
+
+@@ lines 14-14 @@
+
+```
+let switchingToLightbox = false;
+```
+
+@@ lines 15-15 @@ (deleted)
+
+@@ lines 16-16 @@
+
+```
+function isTodo(value) {
+```
+
+@@ lines 17-17 @@
+
+```
+  return typeof value === "string" && value.startsWith("[TODO:");
+```
+
+@@ lines 18-18 @@
+
+```
+}
+```
+
+@@ lines 19-19 @@ (deleted)
+
+@@ lines 20-20 @@
+
+```
+function hasImageSource(image) {
+```
+
+@@ lines 21-21 @@
+
+```
+  return (
+```
+
+@@ lines 22-22 @@
+
+```
+    Boolean(image?.src) &&
+```
+
+@@ lines 23-23 @@
+
+```
+    !isTodo(image.src) &&
+```
+
+@@ lines 24-24 @@
+
+```
+    !image.src.startsWith("/") &&
+```
+
+@@ lines 25-25 @@
+
+```
+    !/^[a-z][a-z\d+.-]*:/i.test(image.src)
+```
+
+@@ lines 26-26 @@
+
+```
+  );
+```
+
+@@ lines 27-27 @@
+
+```
+}
+```
+
+@@ lines 28-28 @@ (deleted)
+
+@@ lines 29-29 @@
+
+```
+function createImagePlaceholder(label, className) {
+```
+
+@@ lines 30-30 @@
+
+```
+  const placeholder = document.createElement("div");
+```
+
+@@ lines 31-31 @@
+
+```
+  placeholder.className = className;
+```
+
+@@ lines 32-32 @@
+
+```
+  placeholder.setAttribute("role", "img");
+```
+
+@@ lines 33-33 @@
+
+```
+  placeholder.setAttribute("aria-label", label);
+```
+
+@@ lines 34-34 @@
+
+```
+  placeholder.textContent = label;
+```
+
+@@ lines 35-35 @@
+
+```
+  return placeholder;
+```
+
+@@ lines 36-36 @@
+
+```
+}
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+function addCover(project) {
+```
+
+@@ lines 39-39 @@
+
+```
+  const cover = document.createElement("figure");
+```
+
+@@ lines 40-40 @@
+
+```
+  cover.className = "project-cover";
+```
+
+@@ lines 41-41 @@
+
+```
+  const imageData = project.images?.[0];
+```
+
+@@ lines 42-42 @@ (deleted)
+
+@@ lines 43-43 @@
+
+```
+  if (!hasImageSource(imageData)) {
+```
+
+@@ lines 44-44 @@
+
+```
+    cover.append(
+```
+
+@@ lines 45-45 @@
+
+```
+      createImagePlaceholder(
+```
+
+@@ lines 46-46 @@
+
+```
+        imageData?.alt ?? "[TODO: Add a project image.]",
+```
+
+@@ lines 47-47 @@
+
+```
+        "image-placeholder",
+```
+
+@@ lines 48-48 @@
+
+```
+      ),
+```
+
+@@ lines 49-49 @@
+
+```
+    );
+```
+
+@@ lines 50-50 @@
+
+```
+    return cover;
+```
+
+@@ lines 51-51 @@
+
+```
+  }
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+  const image = document.createElement("img");
+```
+
+@@ lines 54-54 @@
+
+```
+  image.src = imageData.src;
+```
+
+@@ lines 55-55 @@
+
+```
+  image.alt = imageData.alt;
+```
+
+@@ lines 56-56 @@
+
+```
+  image.loading = "lazy";
+```
+
+@@ lines 57-57 @@
+
+```
+  image.addEventListener(
+```
+
+@@ lines 58-58 @@
+
+```
+    "error",
+```
+
+@@ lines 59-59 @@
+
+```
+    () => {
+```
+
+@@ lines 60-60 @@
+
+```
+      cover.replaceChildren(
+```
+
+@@ lines 61-61 @@
+
+```
+        createImagePlaceholder(imageData.alt, "image-placeholder"),
+```
+
+@@ lines 62-62 @@
+
+```
+      );
+```
+
+@@ lines 63-63 @@
+
+```
+    },
+```
+
+@@ lines 64-64 @@
+
+```
+    { once: true },
+```
+
+@@ lines 65-65 @@
+
+```
+  );
+```
+
+@@ lines 66-66 @@
+
+```
+  cover.append(image);
+```
+
+@@ lines 67-67 @@
+
+```
+  return cover;
+```
+
+@@ lines 68-68 @@
+
+```
+}
+```
+
+@@ lines 69-69 @@ (deleted)
+
+@@ lines 70-70 @@
+
+```
+function createProjectCard(project) {
+```
+
+@@ lines 71-71 @@
+
+```
+  const card = document.createElement("article");
+```
+
+@@ lines 72-72 @@
+
+```
+  card.className = "project-card";
+```
+
+@@ lines 73-73 @@
+
+```
+  card.id = project.id;
+```
+
+@@ lines 74-74 @@
+
+```
+  card.dataset.projectId = project.id;
+```
+
+@@ lines 75-75 @@
+
+```
+  card.append(addCover(project));
+```
+
+@@ lines 76-76 @@ (deleted)
+
+@@ lines 77-77 @@
+
+```
+  const body = document.createElement("div");
+```
+
+@@ lines 78-78 @@
+
+```
+  body.className = "project-card-body";
+```
+
+@@ lines 79-79 @@ (deleted)
+
+@@ lines 80-80 @@
+
+```
+  const title = document.createElement("h2");
+```
+
+@@ lines 81-81 @@
+
+```
+  title.textContent = project.title;
+```
+
+@@ lines 82-82 @@ (deleted)
+
+@@ lines 83-83 @@
+
+```
+  const description = document.createElement("p");
+```
+
+@@ lines 84-84 @@
+
+```
+  description.className = "project-card-description";
+```
+
+@@ lines 85-85 @@
+
+```
+  description.textContent = project.description;
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+  const tools = document.createElement("ul");
+```
+
+@@ lines 88-88 @@
+
+```
+  tools.className = "project-tools";
+```
+
+@@ lines 89-89 @@
+
+```
+  for (const tool of project.tools) {
+```
+
+@@ lines 90-90 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 91-91 @@
+
+```
+    item.className = "chip";
+```
+
+@@ lines 92-92 @@
+
+```
+    item.textContent = tool;
+```
+
+@@ lines 93-93 @@
+
+```
+    tools.append(item);
+```
+
+@@ lines 94-94 @@
+
+```
+  }
+```
+
+@@ lines 95-95 @@ (deleted)
+
+@@ lines 96-96 @@
+
+```
+  const detailsButton = document.createElement("button");
+```
+
+@@ lines 97-97 @@
+
+```
+  detailsButton.className = "button details-button";
+```
+
+@@ lines 98-98 @@
+
+```
+  detailsButton.type = "button";
+```
+
+@@ lines 99-99 @@
+
+```
+  detailsButton.textContent = "Details";
+```
+
+@@ lines 100-100 @@
+
+```
+  detailsButton.addEventListener("click", () => openProject(project, detailsButton));
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+  body.append(title, description, tools, detailsButton);
+```
+
+@@ lines 103-103 @@
+
+```
+  card.append(body);
+```
+
+@@ lines 104-104 @@
+
+```
+  projectCards.set(project.id, { card, project });
+```
+
+@@ lines 105-105 @@
+
+```
+  return card;
+```
+
+@@ lines 106-106 @@
+
+```
+}
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+function setProjectFilter(tag) {
+```
+
+@@ lines 109-109 @@
+
+```
+  activeFilter = tag;
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+  for (const button of filterContainer.querySelectorAll("button")) {
+```
+
+@@ lines 112-112 @@
+
+```
+    button.setAttribute("aria-pressed", String(button.dataset.filter === tag));
+```
+
+@@ lines 113-113 @@
+
+```
+  }
+```
+
+@@ lines 114-114 @@ (deleted)
+
+@@ lines 115-115 @@
+
+```
+  let visibleCount = 0;
+```
+
+@@ lines 116-116 @@
+
+```
+  for (const { card, project } of projectCards.values()) {
+```
+
+@@ lines 117-117 @@
+
+```
+    const matches = tag === "all" || project.tools.includes(tag);
+```
+
+@@ lines 118-118 @@
+
+```
+    card.hidden = !matches;
+```
+
+@@ lines 119-119 @@
+
+```
+    if (matches) visibleCount += 1;
+```
+
+@@ lines 120-120 @@
+
+```
+  }
+```
+
+@@ lines 121-121 @@ (deleted)
+
+@@ lines 122-122 @@
+
+```
+  filterStatus.textContent = `${visibleCount} projects shown`;
+```
+
+@@ lines 123-123 @@
+
+```
+}
+```
+
+@@ lines 124-124 @@ (deleted)
+
+@@ lines 125-125 @@
+
+```
+function addFilterButton(label, tag) {
+```
+
+@@ lines 126-126 @@
+
+```
+  const button = document.createElement("button");
+```
+
+@@ lines 127-127 @@
+
+```
+  button.className = "filter-chip";
+```
+
+@@ lines 128-128 @@
+
+```
+  button.type = "button";
+```
+
+@@ lines 129-129 @@
+
+```
+  button.textContent = label;
+```
+
+@@ lines 130-130 @@
+
+```
+  button.dataset.filter = tag;
+```
+
+@@ lines 131-131 @@
+
+```
+  button.setAttribute("aria-pressed", "false");
+```
+
+@@ lines 132-132 @@
+
+```
+  button.addEventListener("click", () => setProjectFilter(tag));
+```
+
+@@ lines 133-133 @@
+
+```
+  filterContainer.append(button);
+```
+
+@@ lines 134-134 @@
+
+```
+}
+```
+
+@@ lines 135-135 @@ (deleted)
+
+@@ lines 136-136 @@
+
+```
+function renderFilters() {
+```
+
+@@ lines 137-137 @@
+
+```
+  addFilterButton("All", "all");
+```
+
+@@ lines 138-138 @@
+
+```
+  const tools = [...new Set(projects.flatMap((project) => project.tools))];
+```
+
+@@ lines 139-139 @@
+
+```
+  for (const tool of tools) {
+```
+
+@@ lines 140-140 @@
+
+```
+    addFilterButton(tool, tool);
+```
+
+@@ lines 141-141 @@
+
+```
+  }
+```
+
+@@ lines 142-142 @@
+
+```
+  setProjectFilter(activeFilter);
+```
+
+@@ lines 143-143 @@
+
+```
+}
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+function setDetailText(selector, value) {
+```
+
+@@ lines 146-146 @@
+
+```
+  document.querySelector(selector).textContent = value;
+```
+
+@@ lines 147-147 @@
+
+```
+}
+```
+
+@@ lines 148-148 @@ (deleted)
+
+@@ lines 149-149 @@
+
+```
+function addGalleryPlaceholder(imageData) {
+```
+
+@@ lines 150-150 @@
+
+```
+  const label = imageData?.alt ?? "[TODO: Add a project image.]";
+```
+
+@@ lines 151-151 @@
+
+```
+  return createImagePlaceholder(label, "gallery-placeholder");
+```
+
+@@ lines 152-152 @@
+
+```
+}
+```
+
+@@ lines 153-153 @@ (deleted)
+
+@@ lines 154-154 @@
+
+```
+function openLightbox(imageData, trigger) {
+```
+
+@@ lines 155-155 @@
+
+```
+  galleryReturnFocusTarget = trigger;
+```
+
+@@ lines 156-156 @@
+
+```
+  const lightboxImage = document.querySelector("[data-lightbox-image]");
+```
+
+@@ lines 157-157 @@
+
+```
+  lightboxImage.src = imageData.src;
+```
+
+@@ lines 158-158 @@
+
+```
+  lightboxImage.alt = imageData.alt;
+```
+
+@@ lines 159-159 @@
+
+```
+  document.querySelector("[data-lightbox-caption]").textContent = imageData.alt;
+```
+
+@@ lines 160-160 @@ (deleted)
+
+@@ lines 161-161 @@
+
+```
+  switchingToLightbox = true;
+```
+
+@@ lines 162-162 @@
+
+```
+  projectDialog.close();
+```
+
+@@ lines 163-163 @@
+
+```
+  lightboxDialog.showModal();
+```
+
+@@ lines 164-164 @@
+
+```
+  document.querySelector("[data-lightbox-close]").focus();
+```
+
+@@ lines 165-165 @@
+
+```
+}
+```
+
+@@ lines 166-166 @@ (deleted)
+
+@@ lines 167-167 @@
+
+```
+function renderGallery(project) {
+```
+
+@@ lines 168-168 @@
+
+```
+  const gallery = document.querySelector("[data-project-gallery]");
+```
+
+@@ lines 169-169 @@
+
+```
+  gallery.replaceChildren();
+```
+
+@@ lines 170-170 @@ (deleted)
+
+@@ lines 171-171 @@
+
+```
+  for (const imageData of project.images ?? []) {
+```
+
+@@ lines 172-172 @@
+
+```
+    if (!hasImageSource(imageData)) {
+```
+
+@@ lines 173-173 @@
+
+```
+      gallery.append(addGalleryPlaceholder(imageData));
+```
+
+@@ lines 174-174 @@
+
+```
+      continue;
+```
+
+@@ lines 175-175 @@
+
+```
+    }
+```
+
+@@ lines 176-176 @@ (deleted)
+
+@@ lines 177-177 @@
+
+```
+    const button = document.createElement("button");
+```
+
+@@ lines 178-178 @@
+
+```
+    button.className = "gallery-item";
+```
+
+@@ lines 179-179 @@
+
+```
+    button.type = "button";
+```
+
+@@ lines 180-180 @@
+
+```
+    button.setAttribute("aria-label", `Open image: ${imageData.alt}`);
+```
+
+@@ lines 181-181 @@ (deleted)
+
+@@ lines 182-182 @@
+
+```
+    const image = document.createElement("img");
+```
+
+@@ lines 183-183 @@
+
+```
+    image.src = imageData.src;
+```
+
+@@ lines 184-184 @@
+
+```
+    image.alt = imageData.alt;
+```
+
+@@ lines 185-185 @@
+
+```
+    image.loading = "lazy";
+```
+
+@@ lines 186-186 @@
+
+```
+    image.addEventListener(
+```
+
+@@ lines 187-187 @@
+
+```
+      "error",
+```
+
+@@ lines 188-188 @@
+
+```
+      () => button.replaceWith(addGalleryPlaceholder(imageData)),
+```
+
+@@ lines 189-189 @@
+
+```
+      { once: true },
+```
+
+@@ lines 190-190 @@
+
+```
+    );
+```
+
+@@ lines 191-191 @@
+
+```
+    button.append(image);
+```
+
+@@ lines 192-192 @@
+
+```
+    button.addEventListener("click", () => openLightbox(imageData, button));
+```
+
+@@ lines 193-193 @@
+
+```
+    gallery.append(button);
+```
+
+@@ lines 194-194 @@
+
+```
+  }
+```
+
+@@ lines 195-195 @@
+
+```
+}
+```
+
+@@ lines 196-196 @@ (deleted)
+
+@@ lines 197-197 @@
+
+```
+function renderLinks(project) {
+```
+
+@@ lines 198-198 @@
+
+```
+  const linksList = document.querySelector("[data-project-links]");
+```
+
+@@ lines 199-199 @@
+
+```
+  linksList.replaceChildren();
+```
+
+@@ lines 200-200 @@ (deleted)
+
+@@ lines 201-201 @@
+
+```
+  for (const [label, url] of Object.entries(project.links ?? {})) {
+```
+
+@@ lines 202-202 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 203-203 @@
+
+```
+    const displayLabel = label === "repository" ? "Repository" : "Demo";
+```
+
+@@ lines 204-204 @@ (deleted)
+
+@@ lines 205-205 @@
+
+```
+    if (url && !isTodo(url)) {
+```
+
+@@ lines 206-206 @@
+
+```
+      const link = document.createElement("a");
+```
+
+@@ lines 207-207 @@
+
+```
+      link.href = url;
+```
+
+@@ lines 208-208 @@
+
+```
+      link.textContent = displayLabel;
+```
+
+@@ lines 209-209 @@
+
+```
+      item.append(link);
+```
+
+@@ lines 210-210 @@
+
+```
+    } else {
+```
+
+@@ lines 211-211 @@
+
+```
+      item.textContent = `${displayLabel}: ${url}`;
+```
+
+@@ lines 212-212 @@
+
+```
+    }
+```
+
+@@ lines 213-213 @@ (deleted)
+
+@@ lines 214-214 @@
+
+```
+    linksList.append(item);
+```
+
+@@ lines 215-215 @@
+
+```
+  }
+```
+
+@@ lines 216-216 @@
+
+```
+}
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+function openProject(project, trigger) {
+```
+
+@@ lines 219-219 @@
+
+```
+  activeProject = project;
+```
+
+@@ lines 220-220 @@
+
+```
+  returnFocusTarget = trigger;
+```
+
+@@ lines 221-221 @@
+
+```
+  setDetailText("[data-dialog-title]", project.title);
+```
+
+@@ lines 222-222 @@
+
+```
+  setDetailText("[data-detail-description]", project.description);
+```
+
+@@ lines 223-223 @@
+
+```
+  setDetailText("[data-detail-role]", project.role);
+```
+
+@@ lines 224-224 @@
+
+```
+  setDetailText("[data-detail-learned]", project.learned);
+```
+
+@@ lines 225-225 @@
+
+```
+  setDetailText("[data-detail-challenges]", project.challenges);
+```
+
+@@ lines 226-226 @@
+
+```
+  setDetailText("[data-detail-result]", project.result);
+```
+
+@@ lines 227-227 @@
+
+```
+  renderGallery(project);
+```
+
+@@ lines 228-228 @@
+
+```
+  renderLinks(project);
+```
+
+@@ lines 229-229 @@
+
+```
+  projectDialog.showModal();
+```
+
+@@ lines 230-230 @@
+
+```
+  document.querySelector("[data-dialog-close]").focus();
+```
+
+@@ lines 231-231 @@ (deleted)
+
+@@ lines 232-232 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 233-233 @@
+
+```
+    new CustomEvent("project:opened", {
+```
+
+@@ lines 234-234 @@
+
+```
+      detail: { projectId: project.id },
+```
+
+@@ lines 235-235 @@
+
+```
+    }),
+```
+
+@@ lines 236-236 @@
+
+```
+  );
+```
+
+@@ lines 237-237 @@
+
+```
+  recordOpenedProject(project.id);
+```
+
+@@ lines 238-238 @@
+
+```
+}
+```
+
+@@ lines 239-239 @@ (deleted)
+
+@@ lines 240-240 @@
+
+```
+function getFocusableElements(dialog) {
+```
+
+@@ lines 241-241 @@
+
+```
+  return [...dialog.querySelectorAll("a[href], button:not([disabled])")].filter(
+```
+
+@@ lines 242-242 @@
+
+```
+    (element) => element.getClientRects().length > 0,
+```
+
+@@ lines 243-243 @@
+
+```
+  );
+```
+
+@@ lines 244-244 @@
+
+```
+}
+```
+
+@@ lines 245-245 @@ (deleted)
+
+@@ lines 246-246 @@
+
+```
+function trapTabKey(dialog, event) {
+```
+
+@@ lines 247-247 @@
+
+```
+  if (event.key !== "Tab") return;
+```
+
+@@ lines 248-248 @@ (deleted)
+
+@@ lines 249-249 @@
+
+```
+  const focusableElements = getFocusableElements(dialog);
+```
+
+@@ lines 250-250 @@
+
+```
+  if (focusableElements.length === 0) {
+```
+
+@@ lines 251-251 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 252-252 @@
+
+```
+    return;
+```
+
+@@ lines 253-253 @@
+
+```
+  }
+```
+
+@@ lines 254-254 @@ (deleted)
+
+@@ lines 255-255 @@
+
+```
+  const first = focusableElements[0];
+```
+
+@@ lines 256-256 @@
+
+```
+  const last = focusableElements[focusableElements.length - 1];
+```
+
+@@ lines 257-257 @@ (deleted)
+
+@@ lines 258-258 @@
+
+```
+  if (event.shiftKey && document.activeElement === first) {
+```
+
+@@ lines 259-259 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 260-260 @@
+
+```
+    last.focus();
+```
+
+@@ lines 261-261 @@
+
+```
+  } else if (!event.shiftKey && document.activeElement === last) {
+```
+
+@@ lines 262-262 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 263-263 @@
+
+```
+    first.focus();
+```
+
+@@ lines 264-264 @@
+
+```
+  }
+```
+
+@@ lines 265-265 @@
+
+```
+}
+```
+
+@@ lines 266-266 @@ (deleted)
+
+@@ lines 267-267 @@
+
+```
+projectGrid.append(...projects.map(createProjectCard));
+```
+
+@@ lines 268-268 @@
+
+```
+renderFilters();
+```
+
+@@ lines 269-269 @@ (deleted)
+
+@@ lines 270-270 @@
+
+```
+projectDialog.addEventListener("keydown", (event) => {
+```
+
+@@ lines 271-271 @@
+
+```
+  if (event.key === "Escape") {
+```
+
+@@ lines 272-272 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 273-273 @@
+
+```
+    projectDialog.close();
+```
+
+@@ lines 274-274 @@
+
+```
+    return;
+```
+
+@@ lines 275-275 @@
+
+```
+  }
+```
+
+@@ lines 276-276 @@ (deleted)
+
+@@ lines 277-277 @@
+
+```
+  trapTabKey(projectDialog, event);
+```
+
+@@ lines 278-278 @@
+
+```
+});
+```
+
+@@ lines 279-279 @@ (deleted)
+
+@@ lines 280-280 @@
+
+```
+lightboxDialog.addEventListener("keydown", (event) => {
+```
+
+@@ lines 281-281 @@
+
+```
+  if (event.key === "Escape") {
+```
+
+@@ lines 282-282 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 283-283 @@
+
+```
+    lightboxDialog.close();
+```
+
+@@ lines 284-284 @@
+
+```
+    return;
+```
+
+@@ lines 285-285 @@
+
+```
+  }
+```
+
+@@ lines 286-286 @@ (deleted)
+
+@@ lines 287-287 @@
+
+```
+  trapTabKey(lightboxDialog, event);
+```
+
+@@ lines 288-288 @@
+
+```
+});
+```
+
+@@ lines 289-289 @@ (deleted)
+
+@@ lines 290-290 @@
+
+```
+projectDialog.addEventListener("click", (event) => {
+```
+
+@@ lines 291-291 @@
+
+```
+  if (event.target === projectDialog) projectDialog.close();
+```
+
+@@ lines 292-292 @@
+
+```
+});
+```
+
+@@ lines 293-293 @@ (deleted)
+
+@@ lines 294-294 @@
+
+```
+projectDialog.addEventListener("close", () => {
+```
+
+@@ lines 295-295 @@
+
+```
+  if (switchingToLightbox) {
+```
+
+@@ lines 296-296 @@
+
+```
+    switchingToLightbox = false;
+```
+
+@@ lines 297-297 @@
+
+```
+    return;
+```
+
+@@ lines 298-298 @@
+
+```
+  }
+```
+
+@@ lines 299-299 @@ (deleted)
+
+@@ lines 300-300 @@
+
+```
+  activeProject = null;
+```
+
+@@ lines 301-301 @@
+
+```
+  if (returnFocusTarget?.isConnected) returnFocusTarget.focus();
+```
+
+@@ lines 302-302 @@
+
+```
+});
+```
+
+@@ lines 303-303 @@ (deleted)
+
+@@ lines 304-304 @@
+
+```
+lightboxDialog.addEventListener("close", () => {
+```
+
+@@ lines 305-305 @@
+
+```
+  if (!activeProject) return;
+```
+
+@@ lines 306-306 @@ (deleted)
+
+@@ lines 307-307 @@
+
+```
+  projectDialog.showModal();
+```
+
+@@ lines 308-308 @@
+
+```
+  if (galleryReturnFocusTarget?.isConnected) galleryReturnFocusTarget.focus();
+```
+
+@@ lines 309-309 @@
+
+```
+});
+```
+
+@@ lines 310-310 @@ (deleted)
+
+@@ lines 311-311 @@
+
+```
+document.querySelector("[data-dialog-close]").addEventListener("click", () => {
+```
+
+@@ lines 312-312 @@
+
+```
+  projectDialog.close();
+```
+
+@@ lines 313-313 @@
+
+```
+});
+```
+
+@@ lines 314-314 @@ (deleted)
+
+@@ lines 315-315 @@
+
+```
+document.querySelector("[data-lightbox-close]").addEventListener("click", () => {
+```
+
+@@ lines 316-316 @@
+
+```
+  lightboxDialog.close();
+```
+
+@@ lines 317-317 @@
+
+```
+});
+```
+
+@@ lines 317-319 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.css**</summary>
+
+@@ lines 1-1 @@
+
+```
+.resume-section {
+```
+
+@@ lines 2-2 @@
+
+```
+  display: grid;
+```
+
+@@ lines 3-3 @@
+
+```
+  gap: 1rem;
+```
+
+@@ lines 4-4 @@
+
+```
+  padding-block: 1.5rem;
+```
+
+@@ lines 5-5 @@
+
+```
+  border-bottom: 1px solid var(--color-border);
+```
+
+@@ lines 6-6 @@
+
+```
+}
+```
+
+@@ lines 7-7 @@ (deleted)
+
+@@ lines 8-8 @@
+
+```
+.about-page {
+```
+
+@@ lines 9-9 @@
+
+```
+  padding-block: 2rem 5rem;
+```
+
+@@ lines 10-10 @@
+
+```
+}
+```
+
+@@ lines 11-11 @@ (deleted)
+
+@@ lines 12-12 @@
+
+```
+.about-heading {
+```
+
+@@ lines 13-13 @@
+
+```
+  margin-bottom: 2rem;
+```
+
+@@ lines 14-14 @@
+
+```
+}
+```
+
+@@ lines 15-15 @@ (deleted)
+
+@@ lines 16-16 @@
+
+```
+.about-heading .eyebrow {
+```
+
+@@ lines 17-17 @@
+
+```
+  margin-bottom: 0.5rem;
+```
+
+@@ lines 18-18 @@
+
+```
+}
+```
+
+@@ lines 19-19 @@ (deleted)
+
+@@ lines 20-20 @@
+
+```
+.about-heading h1 {
+```
+
+@@ lines 21-21 @@
+
+```
+  margin-bottom: 0;
+```
+
+@@ lines 22-22 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 23-23 @@
+
+```
+  font-size: 2.5rem;
+```
+
+@@ lines 24-24 @@
+
+```
+}
+```
+
+@@ lines 25-25 @@ (deleted)
+
+@@ lines 26-26 @@
+
+```
+.game-sections {
+```
+
+@@ lines 27-27 @@
+
+```
+  display: grid;
+```
+
+@@ lines 28-28 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 29-29 @@
+
+```
+}
+```
+
+@@ lines 30-30 @@ (deleted)
+
+@@ lines 31-31 @@
+
+```
+.game-sections[hidden] {
+```
+
+@@ lines 32-32 @@
+
+```
+  display: none;
+```
+
+@@ lines 33-33 @@
+
+```
+}
+```
+
+@@ lines 34-34 @@ (deleted)
+
+@@ lines 35-35 @@
+
+```
+.game-section {
+```
+
+@@ lines 36-36 @@
+
+```
+  display: grid;
+```
+
+@@ lines 37-37 @@
+
+```
+  min-height: 8rem;
+```
+
+@@ lines 38-38 @@
+
+```
+  padding: 1.25rem;
+```
+
+@@ lines 39-39 @@
+
+```
+  align-content: start;
+```
+
+@@ lines 40-40 @@
+
+```
+  border: 1px dashed var(--color-border);
+```
+
+@@ lines 41-41 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 42-42 @@
+
+```
+  background: rgb(15 18 32 / 62%);
+```
+
+@@ lines 43-43 @@
+
+```
+}
+```
+
+@@ lines 44-44 @@ (deleted)
+
+@@ lines 45-45 @@
+
+```
+.game-section h2,
+```
+
+@@ lines 46-46 @@
+
+```
+.resume-section h2 {
+```
+
+@@ lines 47-47 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 48-48 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 49-49 @@
+
+```
+  font-size: 1.25rem;
+```
+
+@@ lines 50-50 @@
+
+```
+}
+```
+
+@@ lines 51-51 @@ (deleted)
+
+@@ lines 52-52 @@
+
+```
+.classic-controls {
+```
+
+@@ lines 53-53 @@
+
+```
+  margin-bottom: 1rem;
+```
+
+@@ lines 54-54 @@
+
+```
+}
+```
+
+@@ lines 55-55 @@ (deleted)
+
+@@ lines 56-56 @@
+
+```
+.classic-resume {
+```
+
+@@ lines 57-57 @@
+
+```
+  display: grid;
+```
+
+@@ lines 58-58 @@
+
+```
+}
+```
+
+@@ lines 59-59 @@ (deleted)
+
+@@ lines 60-60 @@
+
+```
+.resume-section h2 {
+```
+
+@@ lines 61-61 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 62-62 @@
+
+```
+}
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+.resume-content {
+```
+
+@@ lines 65-65 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 66-66 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 67-67 @@
+
+```
+}
+```
+
+@@ lines 68-68 @@ (deleted)
+
+@@ lines 69-69 @@
+
+```
+.resume-content p {
+```
+
+@@ lines 70-70 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 71-71 @@
+
+```
+}
+```
+
+@@ lines 72-72 @@ (deleted)
+
+@@ lines 73-73 @@
+
+```
+.resume-content h3 {
+```
+
+@@ lines 74-74 @@
+
+```
+  margin-block: 1.25rem 0.5rem;
+```
+
+@@ lines 75-75 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 76-76 @@
+
+```
+  font-size: 1rem;
+```
+
+@@ lines 77-77 @@
+
+```
+}
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+.resume-content ul {
+```
+
+@@ lines 80-80 @@
+
+```
+  margin-block: 0.5rem 1rem;
+```
+
+@@ lines 81-81 @@
+
+```
+  padding-left: 1.25rem;
+```
+
+@@ lines 82-82 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 83-83 @@
+
+```
+}
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+.resume-content a {
+```
+
+@@ lines 86-86 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 87-87 @@
+
+```
+}
+```
+
+@@ lines 88-88 @@ (deleted)
+
+@@ lines 89-89 @@
+
+```
+.resume-content .resume-links {
+```
+
+@@ lines 90-90 @@
+
+```
+  display: flex;
+```
+
+@@ lines 91-91 @@
+
+```
+  padding: 0;
+```
+
+@@ lines 92-92 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 93-93 @@
+
+```
+  gap: 0.75rem 1rem;
+```
+
+@@ lines 94-94 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 95-95 @@
+
+```
+}
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+.resume-content .resume-links a {
+```
+
+@@ lines 98-98 @@
+
+```
+  display: inline-flex;
+```
+
+@@ lines 99-99 @@
+
+```
+  min-height: 2.5rem;
+```
+
+@@ lines 100-100 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 101-101 @@
+
+```
+}
+```
+
+@@ lines 102-102 @@ (deleted)
+
+@@ lines 103-103 @@
+
+```
+.classic-view .game-hud {
+```
+
+@@ lines 104-104 @@
+
+```
+  display: none;
+```
+
+@@ lines 105-105 @@
+
+```
+}
+```
+
+@@ lines 106-106 @@ (deleted)
+
+@@ lines 107-107 @@
+
+```
+.classic-view .game-sections {
+```
+
+@@ lines 108-108 @@
+
+```
+  display: none;
+```
+
+@@ lines 109-109 @@
+
+```
+}
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+.classic-view .classic-resume {
+```
+
+@@ lines 112-112 @@
+
+```
+  display: grid;
+```
+
+@@ lines 113-113 @@
+
+```
+}
+```
+
+@@ lines 114-114 @@ (deleted)
+
+@@ lines 115-115 @@
+
+```
+.quest-log-section,
+```
+
+@@ lines 116-116 @@
+
+```
+.achievements-section {
+```
+
+@@ lines 117-117 @@
+
+```
+  grid-column: 1 / -1;
+```
+
+@@ lines 118-118 @@
+
+```
+}
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+.quest-filters {
+```
+
+@@ lines 121-121 @@
+
+```
+  display: flex;
+```
+
+@@ lines 122-122 @@
+
+```
+  margin: 1rem 0;
+```
+
+@@ lines 123-123 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 124-124 @@
+
+```
+  gap: 0.5rem;
+```
+
+@@ lines 125-125 @@
+
+```
+}
+```
+
+@@ lines 126-126 @@ (deleted)
+
+@@ lines 127-127 @@
+
+```
+.quest-timeline {
+```
+
+@@ lines 128-128 @@
+
+```
+  position: relative;
+```
+
+@@ lines 129-129 @@
+
+```
+  display: grid;
+```
+
+@@ lines 130-130 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 131-131 @@
+
+```
+  padding: 0;
+```
+
+@@ lines 132-132 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 133-133 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 134-134 @@
+
+```
+}
+```
+
+@@ lines 135-135 @@ (deleted)
+
+@@ lines 136-136 @@
+
+```
+.quest-timeline::before {
+```
+
+@@ lines 137-137 @@
+
+```
+  position: absolute;
+```
+
+@@ lines 138-138 @@
+
+```
+  top: 1rem;
+```
+
+@@ lines 139-139 @@
+
+```
+  bottom: 1rem;
+```
+
+@@ lines 140-140 @@
+
+```
+
+  left: 0.45rem;
+```
+
+@@ lines 141-141 @@
+
+```
+
+  width: 1px;
+```
+
+@@ lines 142-142 @@
+
+```
+
+  content: "";
+```
+
+@@ lines 143-143 @@
+
+```
+
+  background: linear-gradient(var(--color-cyan), var(--color-border));
+```
+
+@@ lines 144-144 @@
+
+```
+
+}
+```
+
+@@ lines 145-145 @@
+
+```
+
+
+```
+
+@@ lines 146-146 @@
+
+```
+
+.quest-item {
+```
+
+@@ lines 147-147 @@
+
+```
+
+  position: relative;
+```
+
+@@ lines 148-148 @@
+
+```
+
+  padding-left: 1.5rem;
+```
+
+@@ lines 149-149 @@
+
+```
+
+}
+```
+
+@@ lines 150-150 @@
+
+```
+
+
+```
+
+@@ lines 151-151 @@
+
+```
+
+.quest-item::before {
+```
+
+@@ lines 152-152 @@
+
+```
+
+  position: absolute;
+```
+
+@@ lines 153-153 @@
+
+```
+
+  z-index: 1;
+```
+
+@@ lines 154-154 @@
+
+```
+
+  top: 1.25rem;
+```
+
+@@ lines 155-155 @@
+
+```
+
+  left: 0.2rem;
+```
+
+@@ lines 156-156 @@
+
+```
+
+  width: 0.5rem;
+```
+
+@@ lines 157-157 @@
+
+```
+
+  height: 0.5rem;
+```
+
+@@ lines 158-158 @@
+
+```
+
+  border: 2px solid var(--color-background);
+```
+
+@@ lines 159-159 @@
+
+```
+
+  border-radius: 50%;
+```
+
+@@ lines 160-160 @@
+
+```
+
+  content: "";
+```
+
+@@ lines 161-161 @@
+
+```
+
+  background: var(--color-cyan);
+```
+
+@@ lines 162-162 @@
+
+```
+
+  box-shadow: 0 0 0.6rem rgb(0 229 255 / 60%);
+```
+
+@@ lines 163-163 @@
+
+```
+
+}
+```
+
+@@ lines 164-164 @@
+
+```
+
+
+```
+
+@@ lines 165-165 @@
+
+```
+
+.quest-card {
+```
+
+@@ lines 166-166 @@
+
+```
+
+  overflow: hidden;
+```
+
+@@ lines 167-167 @@
+
+```
+
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 168-168 @@
+
+```
+
+  border-radius: 0.35rem;
+```
+
+@@ lines 169-169 @@
+
+```
+
+  background: var(--color-surface);
+```
+
+@@ lines 170-170 @@
+
+```
+
+}
+```
+
+@@ lines 171-171 @@
+
+```
+
+
+```
+
+@@ lines 172-172 @@
+
+```
+
+.quest-card[open] {
+```
+
+@@ lines 173-173 @@
+
+```
+
+  border-color: rgb(0 229 255 / 55%);
+```
+
+@@ lines 174-174 @@
+
+```
+
+}
+```
+
+@@ lines 175-175 @@
+
+```
+
+
+```
+
+@@ lines 176-176 @@
+
+```
+
+.quest-summary {
+```
+
+@@ lines 177-177 @@
+
+```
+
+  display: grid;
+```
+
+@@ lines 178-178 @@
+
+```
+
+  min-height: 5.5rem;
+```
+
+@@ lines 179-179 @@
+
+```
+
+  padding: 0.9rem;
+```
+
+@@ lines 180-180 @@
+
+```
+
+  align-content: center;
+```
+
+@@ lines 181-181 @@
+
+```
+
+  gap: 0.4rem;
+```
+
+@@ lines 182-182 @@
+
+```
+
+  cursor: pointer;
+```
+
+@@ lines 183-183 @@
+
+```
+
+  list-style: none;
+```
+
+@@ lines 184-184 @@
+
+```
+
+}
+```
+
+@@ lines 185-185 @@
+
+```
+
+
+```
+
+@@ lines 186-186 @@
+
+```
+
+.quest-summary::-webkit-details-marker { display: none; }
+```
+
+@@ lines 187-187 @@
+
+```
+
+
+```
+
+@@ lines 188-188 @@
+
+```
+
+.quest-summary-top,
+```
+
+@@ lines 189-189 @@
+
+```
+
+.quest-badges {
+```
+
+@@ lines 190-190 @@
+
+```
+
+  display: flex;
+```
+
+@@ lines 191-191 @@
+
+```
+
+  align-items: center;
+```
+
+@@ lines 192-192 @@
+
+```
+
+  flex-wrap: wrap;
+```
+
+@@ lines 193-193 @@
+
+```
+
+  gap: 0.35rem;
+```
+
+@@ lines 194-194 @@
+
+```
+
+}
+```
+
+@@ lines 195-195 @@
+
+```
+
+
+```
+
+@@ lines 196-196 @@
+
+```
+
+.quest-summary-top { justify-content: space-between; }
+```
+
+@@ lines 197-197 @@
+
+```
+
+
+```
+
+@@ lines 198-198 @@
+
+```
+
+.quest-type,
+```
+
+@@ lines 199-199 @@
+
+```
+
+.quest-status,
+```
+
+@@ lines 200-200 @@
+
+```
+
+.quest-reward,
+```
+
+@@ lines 201-201 @@
+
+```
+
+.quest-claimed {
+```
+
+@@ lines 202-202 @@
+
+```
+
+  padding: 0.2rem 0.42rem;
+```
+
+@@ lines 203-203 @@
+
+```
+
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 204-204 @@
+
+```
+
+  border-radius: 999px;
+```
+
+@@ lines 205-205 @@
+
+```
+
+  font-family: var(--font-mono);
+```
+
+@@ lines 206-206 @@
+
+```
+
+  font-size: 0.62rem;
+```
+
+@@ lines 207-207 @@
+
+```
+
+  text-transform: uppercase;
+```
+
+@@ lines 208-208 @@
+
+```
+
+}
+```
+
+@@ lines 209-209 @@
+
+```
+
+
+```
+
+@@ lines 210-210 @@
+
+```
+
+.quest-type { color: var(--color-cyan); border-color: rgb(0 229 255 / 35%); }
+```
+
+@@ lines 211-211 @@
+
+```
+
+.quest-status-in-progress { color: var(--color-violet); border-color: rgb(168 85 247 / 45%); }
+```
+
+@@ lines 212-212 @@
+
+```
+
+.quest-status-completed { color: var(--color-neon-green); border-color: rgb(57 255 20 / 35%); }
+```
+
+@@ lines 213-213 @@
+
+```
+
+.quest-reward { color: var(--color-neon-green); }
+```
+
+@@ lines 214-214 @@
+
+```
+
+
+```
+
+@@ lines 215-215 @@
+
+```
+
+.quest-summary h3 { margin: 0; color: var(--color-text); font-size: 1rem; }
+```
+
+@@ lines 216-216 @@
+
+```
+
+.quest-period { margin: 0; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.68rem; }
+```
+
+@@ lines 217-217 @@
+
+```
+
+
+```
+
+@@ lines 218-218 @@
+
+```
+
+.quest-body {
+```
+
+@@ lines 219-219 @@
+
+```
+
+  display: grid;
+```
+
+@@ lines 220-220 @@
+
+```
+
+  padding: 0 0.9rem 0.9rem;
+```
+
+@@ lines 221-221 @@
+
+```
+
+  gap: 0.5rem;
+```
+
+@@ lines 222-222 @@
+
+```
+
+  border-top: 1px solid var(--color-border);
+```
+
+@@ lines 223-223 @@
+
+```
+
+}
+```
+
+@@ lines 224-224 @@
+
+```
+
+
+```
+
+@@ lines 225-225 @@
+
+```
+
+.quest-body p { margin: 0.65rem 0 0; color: var(--color-muted); }
+```
+
+@@ lines 226-226 @@
+
+```
+
+.quest-body h4 { margin: 0.7rem 0 -0.25rem; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.72rem; }
+```
+
+@@ lines 227-227 @@
+
+```
+
+
+```
+
+@@ lines 228-228 @@
+
+```
+
+.quest-claimed {
+```
+
+@@ lines 229-229 @@
+
+```
+
+  width: fit-content;
+```
+
+@@ lines 230-230 @@
+
+```
+
+  margin-top: 0.5rem;
+```
+
+@@ lines 231-231 @@
+
+```
+
+  transform: rotate(-2deg);
+```
+
+@@ lines 232-232 @@
+
+```
+
+  color: var(--color-neon-green);
+```
+
+@@ lines 233-233 @@
+
+```
+
+  border-color: var(--color-neon-green);
+```
+
+@@ lines 234-234 @@
+
+```
+
+}
+```
+
+@@ lines 235-235 @@
+
+```
+
+
+```
+
+@@ lines 236-236 @@
+
+```
+
+.quest-claimed[hidden] { display: none; }
+```
+
+@@ lines 237-237 @@
+
+```
+
+
+```
+
+@@ lines 238-238 @@
+
+```
+
+.achievement-grid {
+```
+
+@@ lines 239-239 @@
+
+```
+
+  display: grid;
+```
+
+@@ lines 240-240 @@
+
+```
+
+  margin-top: 1rem;
+```
+
+@@ lines 241-241 @@
+
+```
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+```
+
+@@ lines 242-242 @@
+
+```
+
+  gap: 0.65rem;
+```
+
+@@ lines 243-243 @@
+
+```
+
+}
+```
+
+@@ lines 244-244 @@
+
+```
+
+
+```
+
+@@ lines 245-245 @@
+
+```
+
+.achievement-badge {
+```
+
+@@ lines 246-246 @@
+
+```
+
+  display: grid;
+```
+
+@@ lines 247-247 @@
+
+```
+
+  min-width: 0;
+```
+
+@@ lines 248-248 @@
+
+```
+
+  min-height: 9.5rem;
+```
+
+@@ lines 249-249 @@
+
+```
+
+  padding: 0.75rem;
+```
+
+@@ lines 250-250 @@
+
+```
+
+  place-items: center;
+```
+
+@@ lines 251-251 @@
+
+```
+
+  align-content: center;
+```
+
+@@ lines 252-252 @@
+
+```
+
+  gap: 0.45rem;
+```
+
+@@ lines 253-253 @@
+
+```
+
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 254-254 @@
+
+```
+
+  border-radius: 0.35rem;
+```
+
+@@ lines 255-255 @@
+
+```
+
+  background: var(--color-surface);
+```
+
+@@ lines 256-256 @@
+
+```
+
+  text-align: center;
+```
+
+@@ lines 257-257 @@
+
+```
+
+}
+```
+
+@@ lines 258-258 @@
+
+```
+
+
+```
+
+@@ lines 259-259 @@
+
+```
+
+.achievement-badge.is-unlocked { border-color: rgb(57 255 20 / 55%); box-shadow: inset 0 0 1.25rem rgb(57 255 20 / 7%); }
+```
+
+@@ lines 260-260 @@
+
+```
+
+.achievement-badge.is-locked { filter: saturate(0.3); opacity: 0.72; }
+```
+
+@@ lines 261-261 @@
+
+```
+
+
+```
+
+@@ lines 262-262 @@
+
+```
+
+.achievement-icon {
+```
+
+@@ lines 263-263 @@
+
+```
+
+  display: grid;
+```
+
+@@ lines 264-264 @@
+
+```
+
+  width: 3.25rem;
+```
+
+@@ lines 265-265 @@
+
+```
+
+  aspect-ratio: 1;
+```
+
+@@ lines 266-266 @@
+
+```
+
+  place-items: center;
+```
+
+@@ lines 267-267 @@
+
+```
+
+  border: 1px solid var(--color-cyan);
+```
+
+@@ lines 268-268 @@
+
+```
+
+  border-radius: 50%;
+```
+
+@@ lines 269-269 @@
+
+```
+
+  color: var(--color-cyan);
+```
+
+@@ lines 270-270 @@
+
+```
+
+  font-family: var(--font-mono);
+```
+
+@@ lines 271-271 @@
+
+```
+
+  font-weight: 700;
+```
+
+@@ lines 272-272 @@
+
+```
+
+}
+```
+
+@@ lines 273-273 @@
+
+```
+
+
+```
+
+@@ lines 274-274 @@
+
+```
+
+.is-locked .achievement-icon {
+```
+
+@@ lines 275-275 @@
+
+```
+
+  border-style: dashed;
+```
+
+@@ lines 276-276 @@
+
+```
+
+  color: var(--color-muted);
+```
+
+@@ lines 277-277 @@
+
+```
+
+  background: linear-gradient(45deg, transparent 48%, var(--color-border) 49%, var(--color-border) 51%, transparent 52%);
+```
+
+@@ lines 278-278 @@
+
+```
+
+}
+```
+
+@@ lines 279-279 @@
+
+```
+
+
+```
+
+@@ lines 280-280 @@
+
+```
+
+.achievement-badge h3 { margin: 0; font-size: 0.82rem; }
+```
+
+@@ lines 281-281 @@
+
+```
+
+.achievement-badge p { margin: 0; color: var(--color-muted); font-size: 0.68rem; }
+```
+
+@@ lines 282-282 @@
+
+```
+
+
+```
+
+@@ lines 283-283 @@
+
+```
+
+@media (min-width: 30rem) {
+```
+
+@@ lines 284-284 @@
+
+```
+
+  .achievement-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+```
+
+@@ lines 285-285 @@
+
+```
+
+}
+```
+
+@@ lines 286-286 @@
+
+```
+
+
+```
+
+@@ lines 287-287 @@
+
+```
+
+@media (min-width: 48rem) {
+```
+
+@@ lines 288-288 @@
+
+```
+
+  .resume-section {
+```
+
+@@ lines 289-289 @@
+
+```
+
+    grid-template-columns: 12rem minmax(0, 1fr);
+```
+
+@@ lines 290-290 @@
+
+```
+
+    gap: 2rem;
+```
+
+@@ lines 291-291 @@
+
+```
+
+  }
+```
+
+@@ lines 292-292 @@
+
+```
+
+
+```
+
+@@ lines 293-293 @@
+
+```
+
+  .game-sections {
+```
+
+@@ lines 294-294 @@
+
+```
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+```
+
+@@ lines 295-295 @@
+
+```
+
+  }
+```
+
+@@ lines 296-296 @@
+
+```
+
+
+```
+
+@@ lines 297-297 @@
+
+```
+
+  .about-heading h1 {
+```
+
+@@ lines 298-298 @@
+
+```
+
+    font-size: 3.5rem;
+```
+
+@@ lines 299-299 @@
+
+```
+
+  }
+```
+
+@@ lines 300-300 @@
+
+```
+
+}
+```
+
+@@ lines 301-301 @@
+
+```
+
+
+```
+
+@@ lines 302-302 @@
+
+```
+
+@media (min-width: 72rem) {
+```
+
+@@ lines 303-303 @@
+
+```
+
+  .game-sections {
+```
+
+@@ lines 304-304 @@
+
+```
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+```
+
+@@ lines 305-305 @@
+
+```
+
+  }
+```
+
+@@ lines 306-306 @@
+
+```
+
+}
+```
+
+@@ lines 307-307 @@
+
+```
+
+
+```
+
+@@ lines 308-308 @@
+
+```
+
+.game-section[aria-labelledby="character-heading"],
+```
+
+@@ lines 309-309 @@
+
+```
+
+.skill-tree-section {
+```
+
+@@ lines 310-310 @@
+
+```
+
+  grid-column: 1 / -1;
+```
+
+@@ lines 311-311 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_errors"><details>
+<summary>Tool use: **get_errors**</summary>
+
+Checked `about.js`, `quests.js`, `achievements.js`, `visits.js`, `xp.js`, `main.js`, `projects.js`, `quests.js`, `achievements.js`, `about.html`, `about.css`, no problems found
+
+**Input:**
+
+- filePaths:
+
+```
+[
+  "e:\\z\\amahala\\js\\pages\\about.js",
+  "e:\\z\\amahala\\js\\game\\quests.js",
+  "e:\\z\\amahala\\js\\game\\achievements.js",
+  "e:\\z\\amahala\\js\\game\\visits.js",
+  "e:\\z\\amahala\\js\\game\\xp.js",
+  "e:\\z\\amahala\\js\\main.js",
+  "e:\\z\\amahala\\js\\pages\\projects.js",
+  "e:\\z\\amahala\\js\\data\\quests.js",
+  "e:\\z\\amahala\\js\\data\\achievements.js",
+  "e:\\z\\amahala\\about.html",
+  "e:\\z\\amahala\\css\\pages\\about.css"
+]
+```
+
+
+**Result:**
+
+```
+<errors path="e:\\z\\amahala\\js\\pages\\about.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\quests.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\achievements.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\visits.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\xp.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\main.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\pages\\projects.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\data\\quests.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\data\\achievements.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\about.html">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\pages\\about.css">
+No errors found
+</errors>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for regex `quest\.learned|recordOpenedProject|initQuestLog|initAchievements|data-quest-log|data-achievement-grid` (`**/{js/**/*.js,about.html}`), 22 results
+
+**Input:**
+
+- includePattern: `{js/**/*.js,about.html}`
+- isRegexp: `true`
+- maxResults: `50`
+- query: `quest\.learned|recordOpenedProject|initQuestLog|initAchievements|data-quest-log|data-achievement-grid`
+
+**Result:**
+
+```
+Found 22 matches in 6 files for "quest\.learned|recordOpenedProject|initQuestLog|initAchievements|data-quest-log|data-achievement-grid"
+
+about.html
+126:          <div data-quest-log></div>
+126:          <div data-quest-log></div>
+130:          <div class="achievement-grid" data-achievement-grid></div>
+130:          <div class="achievement-grid" data-achievement-grid></div>
+
+js/game/achievements.js
+16:const grid = document.querySelector("[data-achievement-grid]");
+70:export function initAchievements() {
+
+js/game/quests.js
+4:const section = document.querySelector("[data-quest-log]");
+7:export function initQuestLog() {
+
+js/game/xp.js
+229:export function recordOpenedProject(projectId) {
+229:export function recordOpenedProject(projectId) {
+
+js/pages/about.js
+6:import { initQuestLog } from "../game/quests.js";
+6:import { initQuestLog } from "../game/quests.js";
+7:import { initAchievements } from "../game/achievements.js";
+7:import { initAchievements } from "../game/achievements.js";
+205:initQuestLog();
+205:initQuestLog();
+206:initAchievements();
+206:initAchievements();
+
+js/pages/projects.js
+2:import { recordOpenedProject } from "../game/xp.js";
+2:import { recordOpenedProject } from "../game/xp.js";
+237:  recordOpenedProject(project.id);
+237:  recordOpenedProject(project.id);
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.css`, lines 180 to 311
+
+**Input:**
+
+- endLine: `360`
+- filePath: `e:\z\amahala\css\pages\about.css`
+- startLine: `180`
+
+**Result:**
+
+```
+  align-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.quest-summary::-webkit-details-marker { display: none; }
+
+.quest-summary-top,
+.quest-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.quest-summary-top { justify-content: space-between; }
+
+.quest-type,
+.quest-status,
+.quest-reward,
+.quest-claimed {
+  padding: 0.2rem 0.42rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+}
+
+.quest-type { color: var(--color-cyan); border-color: rgb(0 229 255 / 35%); }
+.quest-status-in-progress { color: var(--color-violet); border-color: rgb(168 85 247 / 45%); }
+.quest-status-completed { color: var(--color-neon-green); border-color: rgb(57 255 20 / 35%); }
+.quest-reward { color: var(--color-neon-green); }
+
+.quest-summary h3 { margin: 0; color: var(--color-text); font-size: 1rem; }
+.quest-period { margin: 0; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.68rem; }
+
+.quest-body {
+  display: grid;
+  padding: 0 0.9rem 0.9rem;
+  gap: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.quest-body p { margin: 0.65rem 0 0; color: var(--color-muted); }
+.quest-body h4 { margin: 0.7rem 0 -0.25rem; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.72rem; }
+
+.quest-claimed {
+  width: fit-content;
+  margin-top: 0.5rem;
+  transform: rotate(-2deg);
+  color: var(--color-neon-green);
+  border-color: var(--color-neon-green);
+}
+
+.quest-claimed[hidden] { display: none; }
+
+.achievement-grid {
+  display: grid;
+  margin-top: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.achievement-badge {
+  display: grid;
+  min-width: 0;
+  min-height: 9.5rem;
+  padding: 0.75rem;
+  place-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+One reset-edge fix remains: because progress-reset is a shared control, stale claimed quest or achievement arrays must be cleared explicitly. Then I’ll run the full syntax pass and browser validation.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `xp.js`, lines 138 to 190
+
+**Input:**
+
+- endLine: `190`
+- filePath: `e:\z\amahala\js\game\xp.js`
+- startLine: `138`
+
+**Result:**
+
+```
+  saveState();
+  addXP(10, "First visit");
+  return true;
+}
+
+export function setClassicView(enabled) {
+  state.classicView = Boolean(enabled);
+  saveState();
+  window.dispatchEvent(
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+  );
+}
+
+export function markGameStarted() {
+  state.started = true;
+  saveState();
+}
+
+function resetState({ awardWelcomeXP }) {
+  clearGameState();
+  state = {
+    ...DEFAULT_STATE,
+    started: true,
+    firstVisitAwarded: !awardWelcomeXP,
+  };
+  saveState();
+  dispatchXPChange(0, "Progress reset");
+  if (awardWelcomeXP) awardFirstVisitXP();
+}
+
+export function startNewGame() {
+  resetState({ awardWelcomeXP: true });
+}
+
+export function resetProgress() {
+  resetState({ awardWelcomeXP: false });
+}
+
+export function unlockEverything() {
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+
+  state.achievements = state.achievementTotal;
+  state.unlockedEverything = true;
+  saveState();
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+}
+
+export function setAchievementTotal(total) {
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+  if (state.achievementTotal === safeTotal) return;
+  state.achievementTotal = safeTotal;
+  saveState();
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  started: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 20-20 @@
+
+```
+};
+```
+
+@@ lines 21-21 @@ (deleted)
+
+@@ lines 22-22 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 23-23 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 24-24 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 25-25 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 26-26 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 27-27 @@
+
+```
+  : 0;
+```
+
+@@ lines 28-28 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 29-29 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 30-30 @@
+
+```
+  : 0;
+```
+
+@@ lines 31-31 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 32-32 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 33-33 @@
+
+```
+  : [];
+```
+
+@@ lines 34-34 @@
+
+```
+for (const key of [
+```
+
+@@ lines 35-35 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 36-36 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 37-37 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 38-38 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 39-39 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 40-40 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 41-41 @@
+
+```
+]) {
+```
+
+@@ lines 42-42 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 43-43 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 44-44 @@
+
+```
+    : [];
+```
+
+@@ lines 45-45 @@
+
+```
+}
+```
+
+@@ lines 46-46 @@ (deleted)
+
+@@ lines 47-47 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 48-48 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 49-49 @@
+
+```
+}
+```
+
+@@ lines 50-50 @@ (deleted)
+
+@@ lines 51-51 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 52-52 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 53-53 @@
+
+```
+}
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 56-56 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 57-57 @@
+
+```
+}
+```
+
+@@ lines 58-58 @@ (deleted)
+
+@@ lines 59-59 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 60-60 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 61-61 @@
+
+```
+    return false;
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 65-65 @@
+
+```
+  saveState();
+```
+
+@@ lines 66-66 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 67-67 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 68-68 @@
+
+```
+  );
+```
+
+@@ lines 69-69 @@
+
+```
+  return true;
+```
+
+@@ lines 70-70 @@
+
+```
+}
+```
+
+@@ lines 71-71 @@ (deleted)
+
+@@ lines 72-72 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 73-73 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 74-74 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 75-75 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 76-76 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 77-77 @@
+
+```
+  }
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 80-80 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 81-81 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 82-82 @@
+
+```
+    ? 100
+```
+
+@@ lines 83-83 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+  return {
+```
+
+@@ lines 86-86 @@
+
+```
+    level,
+```
+
+@@ lines 87-87 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 88-88 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 89-89 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 90-90 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 91-91 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 92-92 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 93-93 @@
+
+```
+  };
+```
+
+@@ lines 94-94 @@
+
+```
+}
+```
+
+@@ lines 95-95 @@ (deleted)
+
+@@ lines 96-96 @@
+
+```
+function saveState() {
+```
+
+@@ lines 97-97 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 98-98 @@
+
+```
+}
+```
+
+@@ lines 99-99 @@ (deleted)
+
+@@ lines 100-100 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 101-101 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 102-102 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 103-103 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 104-104 @@
+
+```
+    }),
+```
+
+@@ lines 105-105 @@
+
+```
+  );
+```
+
+@@ lines 106-106 @@
+
+```
+}
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 109-109 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 112-112 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 113-113 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 114-114 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 115-115 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 116-116 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 117-117 @@ (deleted)
+
+@@ lines 118-118 @@
+
+```
+  saveState();
+```
+
+@@ lines 119-119 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 120-120 @@ (deleted)
+
+@@ lines 121-121 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 122-122 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 123-123 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 124-124 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 125-125 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 126-126 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 127-127 @@
+
+```
+        }),
+```
+
+@@ lines 128-128 @@
+
+```
+      );
+```
+
+@@ lines 129-129 @@
+
+```
+    }
+```
+
+@@ lines 130-130 @@
+
+```
+  }
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 133-133 @@
+
+```
+}
+```
+
+@@ lines 134-134 @@ (deleted)
+
+@@ lines 135-135 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 136-136 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 137-137 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 138-138 @@
+
+```
+  saveState();
+```
+
+@@ lines 139-139 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 140-140 @@
+
+```
+  return true;
+```
+
+@@ lines 141-141 @@
+
+```
+}
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 144-144 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 145-145 @@
+
+```
+  saveState();
+```
+
+@@ lines 146-146 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 147-147 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 148-148 @@
+
+```
+  );
+```
+
+@@ lines 149-149 @@
+
+```
+}
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 152-152 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 153-153 @@
+
+```
+  saveState();
+```
+
+@@ lines 154-154 @@
+
+```
+}
+```
+
+@@ lines 155-155 @@ (deleted)
+
+@@ lines 156-156 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 157-157 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 158-158 @@
+
+```
+  state = {
+```
+
+@@ lines 159-159 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 160-160 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 161-161 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 162-162 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 163-163 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    started: true,
+```
+
+@@ lines 168-168 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 169-169 @@
+
+```
+  };
+```
+
+@@ lines 170-170 @@
+
+```
+  saveState();
+```
+
+@@ lines 171-171 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 172-172 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 173-173 @@
+
+```
+}
+```
+
+@@ lines 174-174 @@ (deleted)
+
+@@ lines 175-175 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 176-176 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 177-177 @@
+
+```
+}
+```
+
+@@ lines 178-178 @@ (deleted)
+
+@@ lines 179-179 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 180-180 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 181-181 @@
+
+```
+}
+```
+
+@@ lines 182-182 @@ (deleted)
+
+@@ lines 183-183 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 184-184 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 185-185 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 186-186 @@ (deleted)
+
+@@ lines 187-187 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 188-188 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 189-189 @@
+
+```
+  saveState();
+```
+
+@@ lines 190-190 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 191-191 @@
+
+```
+}
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 194-194 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 195-195 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 196-196 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 197-197 @@
+
+```
+  saveState();
+```
+
+@@ lines 198-198 @@
+
+```
+}
+```
+
+@@ lines 199-199 @@ (deleted)
+
+@@ lines 200-200 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 201-201 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 202-202 @@
+
+```
+}
+```
+
+@@ lines 203-203 @@ (deleted)
+
+@@ lines 204-204 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 205-205 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 206-206 @@
+
+```
+}
+```
+
+@@ lines 207-207 @@ (deleted)
+
+@@ lines 208-208 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 209-209 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 210-210 @@
+
+```
+}
+```
+
+@@ lines 211-211 @@ (deleted)
+
+@@ lines 212-212 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 213-213 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 214-214 @@
+
+```
+}
+```
+
+@@ lines 215-215 @@ (deleted)
+
+@@ lines 216-216 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 217-217 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 218-218 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 219-219 @@
+
+```
+  saveState();
+```
+
+@@ lines 220-220 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 221-221 @@
+
+```
+  return true;
+```
+
+@@ lines 222-222 @@
+
+```
+}
+```
+
+@@ lines 223-223 @@ (deleted)
+
+@@ lines 224-224 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 225-225 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 226-226 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 227-227 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 228-228 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 229-229 @@
+
+```
+  saveState();
+```
+
+@@ lines 230-230 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 231-231 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 232-232 @@
+
+```
+  }));
+```
+
+@@ lines 233-233 @@
+
+```
+  return true;
+```
+
+@@ lines 234-234 @@
+
+```
+}
+```
+
+@@ lines 235-235 @@ (deleted)
+
+@@ lines 236-236 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 237-237 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 238-238 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 239-239 @@
+
+```
+  saveState();
+```
+
+@@ lines 240-240 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 241-241 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 242-242 @@
+
+```
+  }));
+```
+
+@@ lines 243-243 @@
+
+```
+  return true;
+```
+
+@@ lines 244-244 @@
+
+```
+}
+```
+
+@@ lines 245-245 @@ (deleted)
+
+@@ lines 246-246 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 247-247 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 248-248 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 249-249 @@
+
+```
+  saveState();
+```
+
+@@ lines 250-250 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 251-251 @@
+
+```
+  return true;
+```
+
+@@ lines 252-252 @@
+
+```
+}
+```
+
+@@ lines 253-253 @@ (deleted)
+
+@@ lines 254-254 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 255-255 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 256-256 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 257-257 @@
+
+```
+  saveState();
+```
+
+@@ lines 258-258 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 259-259 @@
+
+```
+  return true;
+```
+
+@@ lines 260-260 @@
+
+```
+}
+```
+
+@@ lines 261-261 @@ (deleted)
+
+@@ lines 262-262 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 263-263 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 264-264 @@
+
+```
+
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 265-265 @@
+
+```
+
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 266-266 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 267-267 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 268-268 @@
+
+```
+
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 269-269 @@
+
+```
+
+  return true;
+```
+
+@@ lines 270-270 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Starting: *Validate quest and badge flows* (5/5)
+
+- [x] Inspect character and skill data
+- [x] Build quests timeline
+- [x] Add achievement system
+- [x] Record page visits
+- [ ] Validate quest and badge flows _(in progress)_
+
+**Result:**
+
+```
+Successfully wrote todo list
+
+Warning: Did you mean to update so many todos at the same time? Consider working on them one by one.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  started: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 20-20 @@
+
+```
+};
+```
+
+@@ lines 21-21 @@ (deleted)
+
+@@ lines 22-22 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 23-23 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 24-24 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 25-25 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 26-26 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 27-27 @@
+
+```
+  : 0;
+```
+
+@@ lines 28-28 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 29-29 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 30-30 @@
+
+```
+  : 0;
+```
+
+@@ lines 31-31 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 32-32 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 33-33 @@
+
+```
+  : [];
+```
+
+@@ lines 34-34 @@
+
+```
+for (const key of [
+```
+
+@@ lines 35-35 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 36-36 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 37-37 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 38-38 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 39-39 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 40-40 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 41-41 @@
+
+```
+]) {
+```
+
+@@ lines 42-42 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 43-43 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 44-44 @@
+
+```
+    : [];
+```
+
+@@ lines 45-45 @@
+
+```
+}
+```
+
+@@ lines 46-46 @@ (deleted)
+
+@@ lines 47-47 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 48-48 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 49-49 @@
+
+```
+}
+```
+
+@@ lines 50-50 @@ (deleted)
+
+@@ lines 51-51 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 52-52 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 53-53 @@
+
+```
+}
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 56-56 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 57-57 @@
+
+```
+}
+```
+
+@@ lines 58-58 @@ (deleted)
+
+@@ lines 59-59 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 60-60 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 61-61 @@
+
+```
+    return false;
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 65-65 @@
+
+```
+  saveState();
+```
+
+@@ lines 66-66 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 67-67 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 68-68 @@
+
+```
+  );
+```
+
+@@ lines 69-69 @@
+
+```
+  return true;
+```
+
+@@ lines 70-70 @@
+
+```
+}
+```
+
+@@ lines 71-71 @@ (deleted)
+
+@@ lines 72-72 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 73-73 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 74-74 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 75-75 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 76-76 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 77-77 @@
+
+```
+  }
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 80-80 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 81-81 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 82-82 @@
+
+```
+    ? 100
+```
+
+@@ lines 83-83 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+  return {
+```
+
+@@ lines 86-86 @@
+
+```
+    level,
+```
+
+@@ lines 87-87 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 88-88 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 89-89 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 90-90 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 91-91 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 92-92 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 93-93 @@
+
+```
+  };
+```
+
+@@ lines 94-94 @@
+
+```
+}
+```
+
+@@ lines 95-95 @@ (deleted)
+
+@@ lines 96-96 @@
+
+```
+function saveState() {
+```
+
+@@ lines 97-97 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 98-98 @@
+
+```
+}
+```
+
+@@ lines 99-99 @@ (deleted)
+
+@@ lines 100-100 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 101-101 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 102-102 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 103-103 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 104-104 @@
+
+```
+    }),
+```
+
+@@ lines 105-105 @@
+
+```
+  );
+```
+
+@@ lines 106-106 @@
+
+```
+}
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 109-109 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 112-112 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 113-113 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 114-114 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 115-115 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 116-116 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 117-117 @@ (deleted)
+
+@@ lines 118-118 @@
+
+```
+  saveState();
+```
+
+@@ lines 119-119 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 120-120 @@ (deleted)
+
+@@ lines 121-121 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 122-122 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 123-123 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 124-124 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 125-125 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 126-126 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 127-127 @@
+
+```
+        }),
+```
+
+@@ lines 128-128 @@
+
+```
+      );
+```
+
+@@ lines 129-129 @@
+
+```
+    }
+```
+
+@@ lines 130-130 @@
+
+```
+  }
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 133-133 @@
+
+```
+}
+```
+
+@@ lines 134-134 @@ (deleted)
+
+@@ lines 135-135 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 136-136 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 137-137 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 138-138 @@
+
+```
+  saveState();
+```
+
+@@ lines 139-139 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 140-140 @@
+
+```
+  return true;
+```
+
+@@ lines 141-141 @@
+
+```
+}
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 144-144 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 145-145 @@
+
+```
+  saveState();
+```
+
+@@ lines 146-146 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 147-147 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 148-148 @@
+
+```
+  );
+```
+
+@@ lines 149-149 @@
+
+```
+}
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 152-152 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 153-153 @@
+
+```
+  saveState();
+```
+
+@@ lines 154-154 @@
+
+```
+}
+```
+
+@@ lines 155-155 @@ (deleted)
+
+@@ lines 156-156 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 157-157 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 158-158 @@
+
+```
+  state = {
+```
+
+@@ lines 159-159 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 160-160 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 161-161 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 162-162 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 163-163 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    started: true,
+```
+
+@@ lines 168-168 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 169-169 @@
+
+```
+  };
+```
+
+@@ lines 170-170 @@
+
+```
+  saveState();
+```
+
+@@ lines 171-171 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 172-172 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 173-173 @@
+
+```
+}
+```
+
+@@ lines 174-174 @@ (deleted)
+
+@@ lines 175-175 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 176-176 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 177-177 @@
+
+```
+}
+```
+
+@@ lines 178-178 @@ (deleted)
+
+@@ lines 179-179 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 180-180 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 181-181 @@
+
+```
+}
+```
+
+@@ lines 182-182 @@ (deleted)
+
+@@ lines 183-183 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 184-184 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 185-185 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 186-186 @@ (deleted)
+
+@@ lines 187-187 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 188-188 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 189-189 @@
+
+```
+  saveState();
+```
+
+@@ lines 190-190 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 191-191 @@
+
+```
+}
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 194-194 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 195-195 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 196-196 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 197-197 @@
+
+```
+  saveState();
+```
+
+@@ lines 198-198 @@
+
+```
+}
+```
+
+@@ lines 199-199 @@ (deleted)
+
+@@ lines 200-200 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 201-201 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 202-202 @@
+
+```
+}
+```
+
+@@ lines 203-203 @@ (deleted)
+
+@@ lines 204-204 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 205-205 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 206-206 @@
+
+```
+}
+```
+
+@@ lines 207-207 @@ (deleted)
+
+@@ lines 208-208 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 209-209 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 210-210 @@
+
+```
+}
+```
+
+@@ lines 211-211 @@ (deleted)
+
+@@ lines 212-212 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 213-213 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 214-214 @@
+
+```
+}
+```
+
+@@ lines 215-215 @@ (deleted)
+
+@@ lines 216-216 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 217-217 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 218-218 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 219-219 @@
+
+```
+  saveState();
+```
+
+@@ lines 220-220 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 221-221 @@
+
+```
+  return true;
+```
+
+@@ lines 222-222 @@
+
+```
+}
+```
+
+@@ lines 223-223 @@ (deleted)
+
+@@ lines 224-224 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 225-225 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 226-226 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 227-227 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 228-228 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 229-229 @@
+
+```
+  saveState();
+```
+
+@@ lines 230-230 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 231-231 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 232-232 @@
+
+```
+  }));
+```
+
+@@ lines 233-233 @@
+
+```
+  return true;
+```
+
+@@ lines 234-234 @@
+
+```
+}
+```
+
+@@ lines 235-235 @@ (deleted)
+
+@@ lines 236-236 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 237-237 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 238-238 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 239-239 @@
+
+```
+  saveState();
+```
+
+@@ lines 240-240 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 241-241 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 242-242 @@
+
+```
+  }));
+```
+
+@@ lines 243-243 @@
+
+```
+  return true;
+```
+
+@@ lines 244-244 @@
+
+```
+}
+```
+
+@@ lines 245-245 @@ (deleted)
+
+@@ lines 246-246 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 247-247 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 248-248 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 249-249 @@
+
+```
+  saveState();
+```
+
+@@ lines 250-250 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 251-251 @@
+
+```
+  return true;
+```
+
+@@ lines 252-252 @@
+
+```
+}
+```
+
+@@ lines 253-253 @@ (deleted)
+
+@@ lines 254-254 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 255-255 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 256-256 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 257-257 @@
+
+```
+  saveState();
+```
+
+@@ lines 258-258 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 259-259 @@
+
+```
+  return true;
+```
+
+@@ lines 260-260 @@
+
+```
+}
+```
+
+@@ lines 261-261 @@ (deleted)
+
+@@ lines 262-262 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 263-263 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 264-264 @@
+
+```
+
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 265-265 @@
+
+```
+
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 266-266 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 267-267 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 268-268 @@
+
+```
+
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 269-269 @@
+
+```
+
+  return true;
+```
+
+@@ lines 270-270 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/main.js','js/pages/about.js','js/pages/projects.js','js/game/x...`
+
+Run Node syntax checks across every changed Step 7 JavaScript module.
+
+```bash
+$files = @('js/main.js','js/pages/about.js','js/pages/projects.js','js/game/xp.js','js/game/visits.js','js/game/quests.js','js/game/achievements.js','js/data/quests.js','js/data/achievements.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: Step 7 modules parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: Step 7 modules parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="navigate_page"><details>
+<summary>Tool use: **navigate_page**</summary>
+
+Reloaded `Browser`
+
+**Input:**
+
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- type: `reload`
+- url: `http://localhost:5509/about.html`
+
+**Result:**
+
+```
+Result: {"_type":"Response","_guid":"response@f922abfbe7b0e0f65f3fb516f04d9663"}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Recent events:
+- [2026-11-28T19:05:28.082Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 35 / 40 XP
+    - paragraph [ref=e19]: Achievements 2 / 9
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - generic [ref=e25]:
+      - paragraph [ref=e26]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e27]
+    - generic [ref=e28]:
+      - region "Character" [ref=e29]:
+        - heading "Character" [level=2] [ref=e30]
+        - article [ref=e31]:
+          - generic [ref=e32]:
+            - figure [ref=e33]:
+              - generic [ref=e34]:
+                - generic [ref=e35]: MV
+                - generic [ref=e36]: "[TODO: Add assets/images/profile/me.jpg.]"
+            - generic [ref=e37]:
+              - paragraph [ref=e38]: CLASS
+              - paragraph [ref=e39]: "[TODO: Choose your class title.]"
+              - heading "Maharram Verdiyev" [level=3] [ref=e40]
+              - paragraph [ref=e41]: I'm Maharram Verdiyev, 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="read_page"><details>
+<summary>Tool use: **read_page**</summary>
+
+Read `Browser`
+
+**Input:**
+
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+
+**Result:**
+
+```
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 35 / 40 XP
+    - paragraph [ref=e19]: Achievements 2 / 9
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - generic [ref=e25]:
+      - paragraph [ref=e26]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e27]
+    - generic [ref=e28]:
+      - region "Character" [ref=e29]:
+        - heading "Character" [level=2] [ref=e30]
+        - article [ref=e31]:
+          - generic [ref=e32]:
+            - figure [ref=e33]:
+              - generic [ref=e34]:
+                - generic [ref=e35]: MV
+                - generic [ref=e36]: "[TODO: Add assets/images/profile/me.jpg.]"
+            - generic [ref=e37]:
+              - paragraph [ref=e38]: CLASS
+              - paragraph [ref=e39]: "[TODO: Choose your class title.]"
+              - heading "Maharram Verdiyev" [level=3] [ref=e40]
+              - paragraph [ref=e41]: I'm Maharram Verdiyev, a guy trying to survive in Binaqadi while working towards his future—and yes, you're currently on his profile...
+          - generic [ref=e42]:
+            - heading "Stats" [level=3] [ref=e43]
+            - list [ref=e44]:
+   
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+> ❓ Continue to iterate? — Copilot has been working on this problem for a while. It can continue to iterate, or you can send a new message to refine your prompt. `Configure max requests`.
+
+---
+
+_**User (2026-11-28 19:05:45Z)**_
+
+@agent Continue: "Continue to iterate?"
+
+---
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="insert_edit_into_file"><details>
+<summary>Tool use: **insert_edit_into_file**</summary>
+
+Browser action failed
+
+**Input:**
+
+- explanation: `Preserve the known achievement total across New game and Reset progress instead of resetting the HUD denominator to zero.`
+- filePath: `e:\z\amahala\js\game\xp.js`
+- new_str:
+
+```
+function resetState({ awardWelcomeXP }) {
+  const preservedAchievementTotal = state.achievementTotal;
+  clearGameState();
+  state = {
+
+```
+
+- old_str:
+
+```
+function resetState({ awardWelcomeXP }) {
+  clearGameState();
+  state = {
+
+```
+
+
+**Result:**
+
+```
+ERROR: Your input to the tool was invalid (must have required property 'code')
+Please check your input and try again.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Browser action failed
+
+**Input:**
+
+- code: `return await page.evaluate(() => ({ questCount: document.querySelectorAll('.quest-card').length, achievementCount: document.querySelectorAll('.achievement-badge').length, startOpen: document.querySelector('[data-start-screen]')?.open, xp: document.querySelector('[data-xp-readout]')?.textContent, width: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));`
+- pageId: `b9915658-cfd5-4920-bf7b4da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Code execution failed: Page "b9915658-cfd5-4920-bf7b4da6a7342575c" not found
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `return await page.evaluate(() => ({ questCount: document.querySelectorAll('.quest-card').length, achievementCount: document.querySelectorAll('.achievement-badge').length, startOpen: document.querySelector('[data-start-screen]')?.open, xp: document.querySelector('[data-xp-readout]')?.textContent, width: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Result: {"questCount":5,"achievementCount":9,"startOpen":true,"xp":"35 / 40 XP","width":375,"viewport":375}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: <unchanged>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="click_element"><details>
+<summary>Tool use: **click_element**</summary>
+
+Clicked New game button in `Browser`
+
+**Input:**
+
+- element: `New game button`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- ref: `e24`
+
+**Result:**
+
+```
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- <changed> generic [active] [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - complementary "Player status" [ref=e10]:
+    - ref=e11 [unchanged]
+    - ref=e15 [unchanged]
+    - paragraph [ref=e19]: Achievements 2 / 0
+    - ref=e20 [unchanged]
+  - main [ref=e24]:
+    - ref=e25 [unchanged]
+    - generic [ref=e28]:
+      - ref=e29 [unchanged]
+      - ref=e88 [unchanged]
+      - ref=e210 [unchanged]
+      - region "Achievements" [ref=e270]:
+        - ref=e271 [unchanged]
+        - generic [ref=e272]:
+          - article [ref=e332]:
+            - generic [ref=e333]: "01"
+            - heading "First Steps" [level=3] [ref=e334]
+            - paragraph [ref=e335]: First Steps · +10 XP
+          - article [ref=e336]:
+            - generic [ref=e337]: "?"
+            - heading "Locked" [level=3] [ref=e338]
+            - paragraph [ref=e339]: Unlock 5 skill nodes.
+          - article [ref=e340]:
+            - generic [ref=e341]: "?"
+            - heading "Locked" [level=3] [ref=e342]
+            - paragraph [ref=e343]: Open every quest in the Quest Log.
+          - article [ref=e344]:
+            - generic [ref=e345]: "?"
+            - heading "Locked" [level=3] [ref=e346]
+            - paragraph [ref=e347]: Visit Home, About, and Projects.
+          - article [ref=e348]:
+            - generic [ref=e349]: "NO"
+            - heading "Night Owl" [level=3] [ref=e350]
+            - paragraph [ref=e351]: Night Owl · +15 XP
+          - article [ref=e352]:
+            - generic [ref=e353]: "?"
+            - heading "Locked" [level=3] [ref=e354]
+            - paragraph [ref=e355]: Open details for 3 projects.
+          - article [ref=e356]:
+            - generic [ref=e357]: "?"
+            - heading "Locked" [level=3] [ref=e358]
+            - paragraph [ref=e359]: Reach level 2.
+          - article [ref=e360]:
+            - generic [ref=e361]: "?"
+            - heading "Locked" [level=3]
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for text `function resetState` (`**/js/game/xp.js`), 2 results
+
+**Input:**
+
+- includePattern: `js/game/xp.js`
+- isRegexp: `false`
+- maxResults: `10`
+- query: `function resetState`
+
+**Result:**
+
+```
+Found 2 matches in 1 file for "function resetState"
+
+js/game/xp.js
+156:function resetState({ awardWelcomeXP }) {
+156:function resetState({ awardWelcomeXP }) {
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  started: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 20-20 @@
+
+```
+};
+```
+
+@@ lines 21-21 @@ (deleted)
+
+@@ lines 22-22 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 23-23 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 24-24 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 25-25 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 26-26 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 27-27 @@
+
+```
+  : 0;
+```
+
+@@ lines 28-28 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 29-29 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 30-30 @@
+
+```
+  : 0;
+```
+
+@@ lines 31-31 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 32-32 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 33-33 @@
+
+```
+  : [];
+```
+
+@@ lines 34-34 @@
+
+```
+for (const key of [
+```
+
+@@ lines 35-35 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 36-36 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 37-37 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 38-38 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 39-39 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 40-40 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 41-41 @@
+
+```
+]) {
+```
+
+@@ lines 42-42 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 43-43 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 44-44 @@
+
+```
+    : [];
+```
+
+@@ lines 45-45 @@
+
+```
+}
+```
+
+@@ lines 46-46 @@ (deleted)
+
+@@ lines 47-47 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 48-48 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 49-49 @@
+
+```
+}
+```
+
+@@ lines 50-50 @@ (deleted)
+
+@@ lines 51-51 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 52-52 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 53-53 @@
+
+```
+}
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 56-56 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 57-57 @@
+
+```
+}
+```
+
+@@ lines 58-58 @@ (deleted)
+
+@@ lines 59-59 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 60-60 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 61-61 @@
+
+```
+    return false;
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 65-65 @@
+
+```
+  saveState();
+```
+
+@@ lines 66-66 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 67-67 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 68-68 @@
+
+```
+  );
+```
+
+@@ lines 69-69 @@
+
+```
+  return true;
+```
+
+@@ lines 70-70 @@
+
+```
+}
+```
+
+@@ lines 71-71 @@ (deleted)
+
+@@ lines 72-72 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 73-73 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 74-74 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 75-75 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 76-76 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 77-77 @@
+
+```
+  }
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 80-80 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 81-81 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 82-82 @@
+
+```
+    ? 100
+```
+
+@@ lines 83-83 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+  return {
+```
+
+@@ lines 86-86 @@
+
+```
+    level,
+```
+
+@@ lines 87-87 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 88-88 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 89-89 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 90-90 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 91-91 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 92-92 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 93-93 @@
+
+```
+  };
+```
+
+@@ lines 94-94 @@
+
+```
+}
+```
+
+@@ lines 95-95 @@ (deleted)
+
+@@ lines 96-96 @@
+
+```
+function saveState() {
+```
+
+@@ lines 97-97 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 98-98 @@
+
+```
+}
+```
+
+@@ lines 99-99 @@ (deleted)
+
+@@ lines 100-100 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 101-101 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 102-102 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 103-103 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 104-104 @@
+
+```
+    }),
+```
+
+@@ lines 105-105 @@
+
+```
+  );
+```
+
+@@ lines 106-106 @@
+
+```
+}
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 109-109 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 112-112 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 113-113 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 114-114 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 115-115 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 116-116 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 117-117 @@ (deleted)
+
+@@ lines 118-118 @@
+
+```
+  saveState();
+```
+
+@@ lines 119-119 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 120-120 @@ (deleted)
+
+@@ lines 121-121 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 122-122 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 123-123 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 124-124 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 125-125 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 126-126 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 127-127 @@
+
+```
+        }),
+```
+
+@@ lines 128-128 @@
+
+```
+      );
+```
+
+@@ lines 129-129 @@
+
+```
+    }
+```
+
+@@ lines 130-130 @@
+
+```
+  }
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 133-133 @@
+
+```
+}
+```
+
+@@ lines 134-134 @@ (deleted)
+
+@@ lines 135-135 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 136-136 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 137-137 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 138-138 @@
+
+```
+  saveState();
+```
+
+@@ lines 139-139 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 140-140 @@
+
+```
+  return true;
+```
+
+@@ lines 141-141 @@
+
+```
+}
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 144-144 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 145-145 @@
+
+```
+  saveState();
+```
+
+@@ lines 146-146 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 147-147 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 148-148 @@
+
+```
+  );
+```
+
+@@ lines 149-149 @@
+
+```
+}
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 152-152 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 153-153 @@
+
+```
+  saveState();
+```
+
+@@ lines 154-154 @@
+
+```
+}
+```
+
+@@ lines 155-155 @@ (deleted)
+
+@@ lines 156-156 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 157-157 @@
+
+```
+  const preservedAchievementTotal = state.achievementTotal;
+```
+
+@@ lines 158-158 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 159-159 @@
+
+```
+  state = {
+```
+
+@@ lines 160-160 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 161-161 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 162-162 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 163-163 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 168-168 @@
+
+```
+    started: true,
+```
+
+@@ lines 169-169 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 170-170 @@
+
+```
+    achievementTotal: preservedAchievementTotal,
+```
+
+@@ lines 171-171 @@
+
+```
+  };
+```
+
+@@ lines 172-172 @@
+
+```
+  saveState();
+```
+
+@@ lines 173-173 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 174-174 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 175-175 @@
+
+```
+}
+```
+
+@@ lines 176-176 @@ (deleted)
+
+@@ lines 177-177 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 178-178 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 179-179 @@
+
+```
+}
+```
+
+@@ lines 180-180 @@ (deleted)
+
+@@ lines 181-181 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 182-182 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 183-183 @@
+
+```
+}
+```
+
+@@ lines 184-184 @@ (deleted)
+
+@@ lines 185-185 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 186-186 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 187-187 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 188-188 @@ (deleted)
+
+@@ lines 189-189 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 190-190 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 191-191 @@
+
+```
+  saveState();
+```
+
+@@ lines 192-192 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 193-193 @@
+
+```
+}
+```
+
+@@ lines 194-194 @@ (deleted)
+
+@@ lines 195-195 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 196-196 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 197-197 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 198-198 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 199-199 @@
+
+```
+  saveState();
+```
+
+@@ lines 200-200 @@
+
+```
+}
+```
+
+@@ lines 201-201 @@ (deleted)
+
+@@ lines 202-202 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 203-203 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 204-204 @@
+
+```
+}
+```
+
+@@ lines 205-205 @@ (deleted)
+
+@@ lines 206-206 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 207-207 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 208-208 @@
+
+```
+}
+```
+
+@@ lines 209-209 @@ (deleted)
+
+@@ lines 210-210 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 211-211 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 212-212 @@
+
+```
+}
+```
+
+@@ lines 213-213 @@ (deleted)
+
+@@ lines 214-214 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 215-215 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 216-216 @@
+
+```
+}
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 219-219 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 220-220 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 221-221 @@
+
+```
+  saveState();
+```
+
+@@ lines 222-222 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 223-223 @@
+
+```
+  return true;
+```
+
+@@ lines 224-224 @@
+
+```
+}
+```
+
+@@ lines 225-225 @@ (deleted)
+
+@@ lines 226-226 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 227-227 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 228-228 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 229-229 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 230-230 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 231-231 @@
+
+```
+  saveState();
+```
+
+@@ lines 232-232 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 233-233 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 234-234 @@
+
+```
+  }));
+```
+
+@@ lines 235-235 @@
+
+```
+  return true;
+```
+
+@@ lines 236-236 @@
+
+```
+}
+```
+
+@@ lines 237-237 @@ (deleted)
+
+@@ lines 238-238 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 239-239 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 240-240 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 241-241 @@
+
+```
+  saveState();
+```
+
+@@ lines 242-242 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 243-243 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 244-244 @@
+
+```
+  }));
+```
+
+@@ lines 245-245 @@
+
+```
+  return true;
+```
+
+@@ lines 246-246 @@
+
+```
+}
+```
+
+@@ lines 247-247 @@ (deleted)
+
+@@ lines 248-248 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 249-249 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 250-250 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 251-251 @@
+
+```
+  saveState();
+```
+
+@@ lines 252-252 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 253-253 @@
+
+```
+  return true;
+```
+
+@@ lines 254-254 @@
+
+```
+}
+```
+
+@@ lines 255-255 @@ (deleted)
+
+@@ lines 256-256 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 257-257 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 258-258 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 259-259 @@
+
+```
+  saveState();
+```
+
+@@ lines 260-260 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 261-261 @@
+
+```
+  return true;
+```
+
+@@ lines 262-262 @@
+
+```
+}
+```
+
+@@ lines 263-263 @@ (deleted)
+
+@@ lines 264-264 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 265-265 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 266-266 @@
+
+```
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 267-267 @@
+
+```
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 268-268 @@
+
+```
+  saveState();
+```
+
+@@ lines 269-269 @@
+
+```
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 270-270 @@
+
+```
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 271-271 @@
+
+```
+
+  return true;
+```
+
+@@ lines 272-272 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  started: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 20-20 @@
+
+```
+};
+```
+
+@@ lines 21-21 @@ (deleted)
+
+@@ lines 22-22 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 23-23 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 24-24 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 25-25 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 26-26 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 27-27 @@
+
+```
+  : 0;
+```
+
+@@ lines 28-28 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 29-29 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 30-30 @@
+
+```
+  : 0;
+```
+
+@@ lines 31-31 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 32-32 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 33-33 @@
+
+```
+  : [];
+```
+
+@@ lines 34-34 @@
+
+```
+for (const key of [
+```
+
+@@ lines 35-35 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 36-36 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 37-37 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 38-38 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 39-39 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 40-40 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 41-41 @@
+
+```
+]) {
+```
+
+@@ lines 42-42 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 43-43 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 44-44 @@
+
+```
+    : [];
+```
+
+@@ lines 45-45 @@
+
+```
+}
+```
+
+@@ lines 46-46 @@ (deleted)
+
+@@ lines 47-47 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 48-48 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 49-49 @@
+
+```
+}
+```
+
+@@ lines 50-50 @@ (deleted)
+
+@@ lines 51-51 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 52-52 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 53-53 @@
+
+```
+}
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 56-56 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 57-57 @@
+
+```
+}
+```
+
+@@ lines 58-58 @@ (deleted)
+
+@@ lines 59-59 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 60-60 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 61-61 @@
+
+```
+    return false;
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 65-65 @@
+
+```
+  saveState();
+```
+
+@@ lines 66-66 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 67-67 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 68-68 @@
+
+```
+  );
+```
+
+@@ lines 69-69 @@
+
+```
+  return true;
+```
+
+@@ lines 70-70 @@
+
+```
+}
+```
+
+@@ lines 71-71 @@ (deleted)
+
+@@ lines 72-72 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 73-73 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 74-74 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 75-75 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 76-76 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 77-77 @@
+
+```
+  }
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 80-80 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 81-81 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 82-82 @@
+
+```
+    ? 100
+```
+
+@@ lines 83-83 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+  return {
+```
+
+@@ lines 86-86 @@
+
+```
+    level,
+```
+
+@@ lines 87-87 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 88-88 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 89-89 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 90-90 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 91-91 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 92-92 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 93-93 @@
+
+```
+  };
+```
+
+@@ lines 94-94 @@
+
+```
+}
+```
+
+@@ lines 95-95 @@ (deleted)
+
+@@ lines 96-96 @@
+
+```
+function saveState() {
+```
+
+@@ lines 97-97 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 98-98 @@
+
+```
+}
+```
+
+@@ lines 99-99 @@ (deleted)
+
+@@ lines 100-100 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 101-101 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 102-102 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 103-103 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 104-104 @@
+
+```
+    }),
+```
+
+@@ lines 105-105 @@
+
+```
+  );
+```
+
+@@ lines 106-106 @@
+
+```
+}
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 109-109 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 112-112 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 113-113 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 114-114 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 115-115 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 116-116 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 117-117 @@ (deleted)
+
+@@ lines 118-118 @@
+
+```
+  saveState();
+```
+
+@@ lines 119-119 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 120-120 @@ (deleted)
+
+@@ lines 121-121 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 122-122 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 123-123 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 124-124 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 125-125 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 126-126 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 127-127 @@
+
+```
+        }),
+```
+
+@@ lines 128-128 @@
+
+```
+      );
+```
+
+@@ lines 129-129 @@
+
+```
+    }
+```
+
+@@ lines 130-130 @@
+
+```
+  }
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 133-133 @@
+
+```
+}
+```
+
+@@ lines 134-134 @@ (deleted)
+
+@@ lines 135-135 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 136-136 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 137-137 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 138-138 @@
+
+```
+  saveState();
+```
+
+@@ lines 139-139 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 140-140 @@
+
+```
+  return true;
+```
+
+@@ lines 141-141 @@
+
+```
+}
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 144-144 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 145-145 @@
+
+```
+  saveState();
+```
+
+@@ lines 146-146 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 147-147 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 148-148 @@
+
+```
+  );
+```
+
+@@ lines 149-149 @@
+
+```
+}
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 152-152 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 153-153 @@
+
+```
+  saveState();
+```
+
+@@ lines 154-154 @@
+
+```
+}
+```
+
+@@ lines 155-155 @@ (deleted)
+
+@@ lines 156-156 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 157-157 @@
+
+```
+  const preservedAchievementTotal = state.achievementTotal;
+```
+
+@@ lines 158-158 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 159-159 @@
+
+```
+  state = {
+```
+
+@@ lines 160-160 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 161-161 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 162-162 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 163-163 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 168-168 @@
+
+```
+    achievementTotal: preservedAchievementTotal,
+```
+
+@@ lines 169-169 @@
+
+```
+    started: true,
+```
+
+@@ lines 170-170 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 171-171 @@
+
+```
+  };
+```
+
+@@ lines 172-172 @@
+
+```
+  saveState();
+```
+
+@@ lines 173-173 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 174-174 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 175-175 @@
+
+```
+}
+```
+
+@@ lines 176-176 @@ (deleted)
+
+@@ lines 177-177 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 178-178 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 179-179 @@
+
+```
+}
+```
+
+@@ lines 180-180 @@ (deleted)
+
+@@ lines 181-181 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 182-182 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 183-183 @@
+
+```
+}
+```
+
+@@ lines 184-184 @@ (deleted)
+
+@@ lines 185-185 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 186-186 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 187-187 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 188-188 @@ (deleted)
+
+@@ lines 189-189 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 190-190 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 191-191 @@
+
+```
+  saveState();
+```
+
+@@ lines 192-192 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 193-193 @@
+
+```
+}
+```
+
+@@ lines 194-194 @@ (deleted)
+
+@@ lines 195-195 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 196-196 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 197-197 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 198-198 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 199-199 @@
+
+```
+  saveState();
+```
+
+@@ lines 200-200 @@
+
+```
+}
+```
+
+@@ lines 201-201 @@ (deleted)
+
+@@ lines 202-202 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 203-203 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 204-204 @@
+
+```
+}
+```
+
+@@ lines 205-205 @@ (deleted)
+
+@@ lines 206-206 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 207-207 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 208-208 @@
+
+```
+}
+```
+
+@@ lines 209-209 @@ (deleted)
+
+@@ lines 210-210 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 211-211 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 212-212 @@
+
+```
+}
+```
+
+@@ lines 213-213 @@ (deleted)
+
+@@ lines 214-214 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 215-215 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 216-216 @@
+
+```
+}
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 219-219 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 220-220 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 221-221 @@
+
+```
+  saveState();
+```
+
+@@ lines 222-222 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 223-223 @@
+
+```
+  return true;
+```
+
+@@ lines 224-224 @@
+
+```
+}
+```
+
+@@ lines 225-225 @@ (deleted)
+
+@@ lines 226-226 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 227-227 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 228-228 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 229-229 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 230-230 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 231-231 @@
+
+```
+  saveState();
+```
+
+@@ lines 232-232 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 233-233 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 234-234 @@
+
+```
+  }));
+```
+
+@@ lines 235-235 @@
+
+```
+  return true;
+```
+
+@@ lines 236-236 @@
+
+```
+}
+```
+
+@@ lines 237-237 @@ (deleted)
+
+@@ lines 238-238 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 239-239 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 240-240 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 241-241 @@
+
+```
+  saveState();
+```
+
+@@ lines 242-242 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 243-243 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 244-244 @@
+
+```
+  }));
+```
+
+@@ lines 245-245 @@
+
+```
+  return true;
+```
+
+@@ lines 246-246 @@
+
+```
+}
+```
+
+@@ lines 247-247 @@ (deleted)
+
+@@ lines 248-248 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 249-249 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 250-250 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 251-251 @@
+
+```
+  saveState();
+```
+
+@@ lines 252-252 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 253-253 @@
+
+```
+  return true;
+```
+
+@@ lines 254-254 @@
+
+```
+}
+```
+
+@@ lines 255-255 @@ (deleted)
+
+@@ lines 256-256 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 257-257 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 258-258 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 259-259 @@
+
+```
+  saveState();
+```
+
+@@ lines 260-260 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 261-261 @@
+
+```
+  return true;
+```
+
+@@ lines 262-262 @@
+
+```
+}
+```
+
+@@ lines 263-263 @@ (deleted)
+
+@@ lines 264-264 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 265-265 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 266-266 @@
+
+```
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 267-267 @@
+
+```
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 268-268 @@
+
+```
+  saveState();
+```
+
+@@ lines 269-269 @@
+
+```
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 270-270 @@
+
+```
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 271-271 @@
+
+```
+  return true;
+```
+
+@@ lines 272-272 @@
+
+```
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/main.js','js/pages/about.js','js/pages/projects.js','js/game/x...`
+
+Run a final syntax check after the reset-state fix.
+
+```bash
+$files = @('js/main.js','js/pages/about.js','js/pages/projects.js','js/game/xp.js','js/game/visits.js','js/game/quests.js','js/game/achievements.js','js/data/quests.js','js/data/achievements.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: Step 7 modules parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: Step 7 modules parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `return await page.evaluate(() => { const card = document.querySelector('.quest-card'); card.open = true; return { count: document.querySelectorAll('.quest-card').length, open: card.open, claimed: card.querySelector('.quest-claimed')?.hidden === false }; });`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Result: {"count":5,"open":true,"claimed":false}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- <changed> generic [active] [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - ref=e12 [unchanged]
+      - ref=e13 [unchanged]
+      - generic [ref=e14]: LV 2
+    - generic [ref=e15]:
+      - ref=e16 [unchanged]
+      - generic [ref=e18]: 60 / 100 XP
+    - paragraph [ref=e19]: Achievements 3 / 0
+    - ref=e20 [unchanged]
+  - main [ref=e24]:
+    - ref=e25 [unchanged]
+    - generic [ref=e28]:
+      - ref=e29 [unchanged]
+      - ref=e88 [unchanged]
+      - region "Quest Log" [ref=e210]:
+        - ref=e211 [unchanged]
+        - generic [ref=e212]:
+          - ref=e213 [unchanged]
+          - list [ref=e219]:
+            - listitem [ref=e220]:
+              - group [ref=e221]:
+                - ref=e222 [unchanged]
+                - generic [ref=e368]:
+                  - paragraph [ref=e369]: Currently pursuing undergraduate studies in the BSM'30 program at ADA University.
+                  - 'heading "Loot: what I learned" [level=4] [ref=e370]'
+                  - paragraph [ref=e371]: "[TODO: Add the key knowledge gained from this education quest.]"
+                  - generic [ref=e372]: CLAIMED
+            - ref=e230 [unchanged]
+            - ref=e240 [unchanged]
+            - ref=e250 [unchanged]
+            - ref=e260 [unchanged]
+      - region "Achievements" [ref=e270]:
+        - ref=e271 [unchanged]
+        - generic [ref=e272]:
+          - article [ref=e373]:
+            - generic [ref=e374]: "01"
+            - heading "First Steps" [level=3] [ref=e375]
+            - paragraph [ref=e376]: First Steps · +10 XP
+          - article [ref=e377]:
+            - generic [ref=e378]: "?"
+            - heading "Locked" [level=3] [ref=e379]
+            - paragraph [ref=e380]: Unlock 5 skill nodes.
+          - article [ref=e381]:
+            - generic [ref=e3
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="navigate_page"><details>
+<summary>Tool use: **navigate_page**</summary>
+
+Reloaded `Browser`
+
+**Input:**
+
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- type: `reload`
+- url: `http://localhost:5509/about.html`
+
+**Result:**
+
+```
+Result: {"_type":"Response","_guid":"response@b95fee28df1abbfa365986f3bf67f9a6"}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Recent events:
+- [2026-11-28T19:06:40.188Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 2
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 60 / 100 XP
+    - paragraph [ref=e19]: Achievements 3 / 9
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - generic [ref=e25]:
+      - paragraph [ref=e26]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e27]
+    - generic [ref=e28]:
+      - region "Character" [ref=e29]:
+        - heading "Character" [level=2] [ref=e30]
+        - article [ref=e31]:
+          - generic [ref=e32]:
+            - figure [ref=e33]:
+              - generic [ref=e34]:
+                - generic [ref=e35]: MV
+                - generic [ref=e36]: "[TODO: Add assets/images/profile/me.jpg.]"
+            - generic [ref=e37]:
+              - paragraph [ref=e38]: CLASS
+              - paragraph [ref=e39]: "[TODO: Choose your class title.]"
+              - heading "Maharram Verdiyev" [level=3] [ref=e40]
+              - paragraph [ref=e41]: I'm Maharram Verdiyev,
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `return await page.evaluate(() => { const cards = [...document.querySelectorAll('.quest-card')]; return { xp: document.querySelector('[data-xp-readout]')?.textContent, claimedCount: cards.filter(card => !card.querySelector('.quest-claimed')?.hidden).length, openCount: cards.filter(card => card.open).length, achievementText: document.querySelector('[data-achievement-count]')?.textContent, width: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }; });`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Result: {"xp":"60 / 100 XP","claimedCount":1,"openCount":0,"achievementText":"3 / 9","width":375,"viewport":375}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: <unchanged>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="navigate_page"><details>
+<summary>Tool use: **navigate_page**</summary>
+
+Navigated to http://localhost:5509/projects.html in `Browser`
+
+**Input:**
+
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- type: `url`
+- url: `http://localhost:5509/projects.html`
+
+**Result:**
+
+```
+Result: {"_type":"Response","_guid":"response@bcad10b1e1e7edeb7e2934f6f1a1f91f"}
+Page Title: Maharram Verdiyev | Projects
+URL: http://localhost:5509/projects.html
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - main [ref=e10]:
+    - generic [ref=e11]:
+      - paragraph [ref=e12]: PROJECT LOG
+      - heading "Projects" [level=1] [ref=e13]
+    - group "Filter projects by tool" [ref=e14]:
+      - button "All" [pressed] [ref=e15] [cursor=pointer]
+      - button "DaVinci Resolve" [ref=e16] [cursor=pointer]
+      - button "iPhone 16 Pro" [ref=e17] [cursor=pointer]
+      - button "MakeCode (JavaScript)" [ref=e18] [cursor=pointer]
+    - paragraph [ref=e19]: 3 projects shown
+    - region "Project list" [ref=e20]:
+      - article [ref=e21]:
+        - figure [ref=e22]:
+          - 'img "[TODO: Describe the Logic Gates Project image when provided.]" [ref=e23]'
+        - generic [ref=e24]:
+          - heading "Logic Gates Project" [level=2] [ref=e25]
+          - paragraph [ref=e26]: "Explores the fundamentals of digital logic by constructing three logic gates in the laboratory: NOT, AND, and OR."
+          - list [ref=e27]:
+            - listitem [ref=e28]: DaVinci Resolve
+            - listitem [ref=e29]: iPhone 16 Pro
+          - button "Details" [ref=e30]
+      - article [ref=e31]:
+        - figure [ref=e32]:
+          - 'img "[TODO: Describe the Hour of Code image when provided.]" [ref=e33]'
+        - generic [ref=e34]:
+          - heading "Hour of Code" [level=2] [ref=e35]
+          - paragraph [ref=e36]: Taught one lesson to a community with limited access to technology.
+          - list [ref=e37]:
+            - listitem [r
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="click_element"><details>
+<summary>Tool use: **click_element**</summary>
+
+Clicked Logic Gates details in `Browser`
+
+**Input:**
+
+- element: `Logic Gates details`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- ref: `e30`
+
+**Result:**
+
+```
+Page Title: Maharram Verdiyev | Projects
+URL: http://localhost:5509/projects.html
+Snapshot: 
+- <changed> generic [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - ref=e10 [unchanged]
+  - dialog "Logic Gates Project" [ref=e65]:
+    - generic [ref=e66]:
+      - banner [ref=e67]:
+        - generic [ref=e68]:
+          - paragraph [ref=e69]: PROJECT DETAILS
+          - heading "Logic Gates Project" [level=2] [ref=e70]
+        - button "Close project details" [active] [ref=e71] [cursor=pointer]:
+          - generic [ref=e72]: ×
+      - generic [ref=e73]:
+        - generic [ref=e74]:
+          - generic [ref=e75]:
+            - heading "What it is" [level=3] [ref=e76]
+            - paragraph [ref=e77]: "Explores the fundamentals of digital logic by constructing three logic gates in the laboratory: NOT, AND, and OR."
+          - generic [ref=e78]:
+            - heading "My role" [level=3] [ref=e79]
+            - paragraph [ref=e80]: Editor & Cameraman
+          - generic [ref=e81]:
+            - heading "What I built/learned" [level=3] [ref=e82]
+            - paragraph [ref=e83]: I learned to build logic gates and about their role in processing binary inputs and producing outputs.
+          - generic [ref=e84]:
+            - heading "Challenges" [level=3] [ref=e85]
+            - paragraph [ref=e86]: "[TODO: Add the challenges you faced.]"
+          - generic [ref=e87]:
+            - heading "Result" [level=3] [ref=e88]
+            - paragraph [ref=e89]: "[TODO: Add the project result.]"
+        - region "Image gallery" [ref=e90]:
+          - heading "Image gallery" [level=3] [ref=e91]
+          - 'img "[TODO: Describe the Logic Gates Project image when provided.]" [ref=e93]'
+        - region "Links" [ref=e94]:
+          - heading "Links" [level=3] [ref=e95]
+          - list [ref=e96]:
+            - listitem [ref=e97]: "Repository: [TODO: Add the repository URL if available.]"
+            - listitem [ref=e98]: "Demo: [TODO: Add the demo URL if available.]"
+  - ref
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/main.js','js/pages/about.js','js/pages/projects.js','js/game/x...`
+
+Run the final Step 7 syntax validation across all changed JavaScript modules.
+
+```bash
+$files = @('js/main.js','js/pages/about.js','js/pages/projects.js','js/game/xp.js','js/game/visits.js','js/game/quests.js','js/game/achievements.js','js/data/quests.js','js/data/achievements.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: Step 7 final syntax validation.'
+```
+
+**Result:**
+
+```
+Passed: Step 7 final syntax validation.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_errors"><details>
+<summary>Tool use: **get_errors**</summary>
+
+Checked `xp.js`, `quests.js`, `achievements.js`, `visits.js`, `about.js`, `projects.js`, `main.js`, `about.html`, `about.css`, no problems found
+
+**Input:**
+
+- filePaths:
+
+```
+[
+  "e:\\z\\amahala\\js\\game\\xp.js",
+  "e:\\z\\amahala\\js\\game\\quests.js",
+  "e:\\z\\amahala\\js\\game\\achievements.js",
+  "e:\\z\\amahala\\js\\game\\visits.js",
+  "e:\\z\\amahala\\js\\pages\\about.js",
+  "e:\\z\\amahala\\js\\pages\\projects.js",
+  "e:\\z\\amahala\\js\\main.js",
+  "e:\\z\\amahala\\about.html",
+  "e:\\z\\amahala\\css\\pages\\about.css"
+]
+```
+
+
+**Result:**
+
+```
+<errors path="e:\\z\\amahala\\js\\game\\xp.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\quests.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\achievements.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\visits.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\pages\\about.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\pages\\projects.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\main.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\about.html">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\pages\\about.css">
+No errors found
+</errors>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Completed: *Validate quest and badge flows* (5/5)
+
+- [x] Inspect character and skill data
+- [x] Build quests timeline
+- [x] Add achievement system
+- [x] Record page visits
+- [x] Validate quest and badge flows
+
+**Result:**
+
+```
+Successfully wrote todo list
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+## Step 7 complete
+
+### Added
+- Data-driven Quest Log timeline with type filters and collapsed quests.
+- Opening a quest awards XP once and shows **CLAIMED**.
+- 9 unlockable achievements with locked hints and silhouettes.
+- Shared page-visit tracking loaded through `main.js`.
+- Project-detail openings are persisted for **Curious Mind**.
+- Achievement and quest progress persists through storage/reset.
+
+### Updated files
+- `quests.js`
+- `achievements.js`
+- `quests.js`
+- `achievements.js`
+- `visits.js`
+- `xp.js`
+- `about.js`
+- `projects.js`
+- `main.js`
+- `about.html`
+- `about.css`
+
+### Validated
+- All changed JavaScript passed syntax checks.
+- No editor diagnostics.
+- 5 quests and 9 achievements render.
+- Quest opening awards +10 XP once and persists after reload.
+- Achievements persist and update the HUD.
+- Mobile width remains 375px without overflow.
+- Project details are recorded for achievement evaluation.
+
+Preview: `http://localhost:5509/about.html`
+
+Suggested commit:
+
+```text
+Add quest log and achievement system
+```
+
+---
+
+_**User (2026-11-28 19:08:04Z)**_
+
+Step 8 — About, part 4: Boss Fight, Resume reward, secrets.
+
+1. Boss Fight "Bug Hunt" (js/game/minigame.js): a 30-second mini-game built with DOM elements (not canvas). Little bugs crawl across a dark arena; click/tap squashes them (+score); "feature" decoys subtract points. Reaching the target score = boss defeated: +50 XP, a "Bug Slayer" badge, and the Resume reward unlocks. Works with mouse and touch, has Start/Retry, pauses when the tab is hidden, uses slower bugs for prefers-reduced-motion, and has a visible "Skip boss and unlock reward" link so nobody gets stuck.
+2. Resume reward: a clean resume panel built from my data (education, skills, activities, languages, links; no email in plain text), a "Download PDF" button pointing to assets/docs/resume.pdf (I'll add the file), and @media print styles so Ctrl+P prints a tidy one-page resume.
+3. Secrets: an accessible terminal overlay (js/game/terminal.js; role="dialog", focus trap, Esc closes), opened by a small ">_" button in the HUD or by typing "sudo" anywhere on the page. Commands: help, whoami, skills, projects, quests, theme [cyan|violet|green], clear, and "sudo hire me" (confetti + shows my links). The Konami code (up up down down left right left right B A) unlocks an easter-egg badge.
+
+---
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Created 6 todos
+
+- [ ] Inspect boss and reward area _(in progress)_
+- [ ] Build Bug Hunt mini-game
+- [ ] Add resume reward and print view
+- [ ] Create terminal overlay and commands
+- [ ] Add Konami easter egg
+- [ ] Validate gameplay and accessibility
+
+**Result:**
+
+```
+Successfully wrote todo list
+
+Warning: Did you mean to update so many todos at the same time? Consider working on them one by one.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.html`, lines 115 to 180
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\about.html`
+- startLine: `115`
+
+**Result:**
+
+```
+                </div>
+                <button class="skill-panel-close" type="button" aria-label="Close skill details" data-skill-panel-close>&times;</button>
+              </div>
+              <p class="skill-panel-level" data-skill-panel-level></p>
+              <h4>Evidence</h4>
+              <ul class="skill-evidence" data-skill-panel-evidence></ul>
+            </aside>
+          </div>
+        </section>
+        <section class="game-section quest-log-section" aria-labelledby="quest-log-heading">
+          <h2 id="quest-log-heading">Quest Log</h2>
+          <div data-quest-log></div>
+        </section>
+        <section class="game-section achievements-section" aria-labelledby="achievements-heading">
+          <h2 id="achievements-heading">Achievements</h2>
+          <div class="achievement-grid" data-achievement-grid></div>
+        </section>
+        <section class="game-section" aria-labelledby="boss-fight-heading">
+          <h2 id="boss-fight-heading">Boss Fight</h2>
+        </section>
+      </div>
+      <div class="classic-resume" data-classic-resume hidden>
+        <section class="resume-section" aria-labelledby="classic-character-heading">
+          <h2 id="classic-character-heading">Character</h2>
+          <div class="resume-content" data-classic-character></div>
+        </section>
+        <section class="resume-section" aria-labelledby="classic-skills-heading">
+          <h2 id="classic-skills-heading">Skill Tree</h2>
+          <div class="resume-content" data-classic-skills></div>
+        </section>
+        <section class="resume-section" aria-labelledby="classic-quests-heading">
+          <h2 id="classic-quests-heading">Quest Log</h2>
+          <div class="resume-content" data-classic-quests></div>
+        </section>
+      </div>
+    </main>
+    <dialog class="start-screen" aria-labelledby="start-screen-title" data-start-screen>
+      <div class="start-screen-content">
+        <p class="eyebrow">PORTFOLIO RPG</p>
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.js`, lines 195 to 230
+
+**Input:**
+
+- endLine: `230`
+- filePath: `e:\z\amahala\js\pages\about.js`
+- startLine: `195`
+
+**Result:**
+
+```
+  document.body.classList.toggle("classic-view", classicView);
+  gameHUD.hidden = classicView;
+  gameContent.hidden = classicView;
+  classicResume.hidden = !classicView;
+  classicControls.hidden = !classicView;
+  if (classicView) renderClassicResume();
+}
+
+renderCharacterCard();
+initSkillTree();
+initQuestLog();
+initAchievements();
+initHUD();
+
+const savedProgressExists = hasSavedProgressOnLoad();
+const initialState = getGameState();
+if (initialState.classicView) {
+  applyViewMode(true);
+  awardFirstVisitXP();
+} else {
+  continueButton.hidden = !savedProgressExists;
+  startScreen.showModal();
+}
+
+window.addEventListener("game:viewchange", (event) => {
+  applyViewMode(event.detail.classicView);
+});
+
+document.querySelector("[data-new-game]").addEventListener("click", () => {
+  startNewGame();
+  markGameStarted();
+  setClassicView(false);
+  applyViewMode(false);
+  startScreen.close();
+  awardFirstVisitXP();
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.css`, lines 300 to 311
+
+**Input:**
+
+- endLine: `380`
+- filePath: `e:\z\amahala\css\pages\about.css`
+- startLine: `300`
+
+**Result:**
+
+```
+}
+
+@media (min-width: 72rem) {
+  .game-sections {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.game-section[aria-labelledby="character-heading"],
+.skill-tree-section {
+  grid-column: 1 / -1;
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `xp.js`, lines 1 to 270
+
+**Input:**
+
+- endLine: `270`
+- filePath: `e:\z\amahala\js\game\xp.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+
+const DEFAULT_STATE = {
+  xp: 0,
+  achievements: 0,
+  achievementTotal: 0,
+  unlockedAchievements: [],
+  claimedQuests: [],
+  visitedPages: [],
+  openedProjects: [],
+  miniGamesCompleted: [],
+  easterEggsFound: [],
+  classicView: false,
+  firstVisitAwarded: false,
+  started: false,
+  unlockedEverything: false,
+  unlockedSkills: [],
+};
+
+const savedStateOnLoad = loadGameState();
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+state.achievements = Number.isFinite(state.achievements)
+  ? Math.max(0, state.achievements)
+  : 0;
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+  ? Math.max(0, state.achievementTotal)
+  : 0;
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+  : [];
+for (const key of [
+  "unlockedAchievements",
+  "claimedQuests",
+  "visitedPages",
+  "openedProjects",
+  "miniGamesCompleted",
+  "easterEggsFound",
+]) {
+  state[key] = Array.isArray(state[key])
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+    : [];
+}
+
+export function hasSavedProgressOnLoad() {
+  return savedStateOnLoad !== null;
+}
+
+export function getGameState() {
+  return { ...state };
+}
+
+export function getUnlockedSkillIds() {
+  return [...state.unlockedSkills];
+}
+
+export function unlockSkill(skillId) {
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+    return false;
+  }
+
+  state.unlockedSkills.push(skillId);
+  saveState();
+  window.dispatchEvent(
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+  );
+  return true;
+}
+
+export function getXPProgress() {
+  let level = 1;
+  for (let index = 1; index < LEVEL_THRESHOLDS.
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `achievements.js`
+
+**Input:**
+
+- endLine: `160`
+- filePath: `e:\z\amahala\js\data\achievements.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const achievements = [
+  {
+    id: "first-steps",
+    title: "First Steps",
+    hint: "Start or continue your portfolio game.",
+    icon: "01",
+    xpReward: 10,
+  },
+  {
+    id: "skill-collector",
+    title: "Skill Collector",
+    hint: "Unlock 5 skill nodes.",
+    icon: "05",
+    xpReward: 20,
+  },
+  {
+    id: "quest-reader",
+    title: "Quest Reader",
+    hint: "Open every quest in the Quest Log.",
+    icon: "QL",
+    xpReward: 25,
+  },
+  {
+    id: "explorer",
+    title: "Explorer",
+    hint: "Visit Home, About, and Projects.",
+    icon: "EX",
+    xpReward: 20,
+  },
+  {
+    id: "night-owl",
+    title: "Night Owl",
+    hint: "Visit the portfolio between 22:00 and 05:00.",
+    icon: "NO",
+    xpReward: 15,
+  },
+  {
+    id: "curious-mind",
+    title: "Curious Mind",
+    hint: "Open details for 3 projects.",
+    icon: "03",
+    xpReward: 20,
+  },
+  {
+    id: "level-two",
+    title: "Level Two",
+    hint: "Reach level 2.",
+    icon: "L2",
+    xpReward: 15,
+  },
+  {
+    id: "pathfinder",
+    title: "Pathfinder",
+    hint: "Complete a mini-game.",
+    icon: "PG",
+    xpReward: 20,
+  },
+  {
+    id: "secret-seeker",
+    title: "Secret Seeker",
+    hint: "Find a hidden easter egg.",
+    icon: "?",
+    xpReward: 25,
+  },
+];
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `achievements.js`
+
+**Input:**
+
+- endLine: `130`
+- filePath: `e:\z\amahala\js\game\achievements.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { achievements } from "../data/achievements.js";
+import { skills } from "../data/skills.js";
+import { quests } from "../data/quests.js";
+import {
+  getClaimedQuestIds,
+  getGameState,
+  getOpenedProjectIds,
+  getUnlockedAchievementIds,
+  getUnlockedSkillIds,
+  getVisitedPages,
+  setAchievementTotal,
+  unlockAchievement,
+} from "./xp.js";
+import { showAchievementToast } from "./toast.js";
+
+const grid = document.querySelector("[data-achievement-grid]");
+
+function unlock(id) {
+  const achievement = achievements.find((item) => item.id === id);
+  if (!achievement || !unlockAchievement(id, achievement.xpReward)) return;
+  showAchievementToast(achievement.title);
+  render();
+}
+
+function evaluate() {
+  const state = getGameState();
+
+  if (state.started || state.firstVisitAwarded) unlock("first-steps");
+  if (getUnlockedSkillIds().length >= 5) unlock("skill-collector");
+  if (getClaimedQuestIds().length >= quests.length) unlock("quest-reader");
+
+  const visited = new Set(getVisitedPages());
+  if (["index.html", "about.html", "projects.html"].every((page) => visited.has(page))) {
+    unlock("explorer");
+  }
+
+  const hour = new Date().getHours();
+  if (hour >= 22 || hour < 5) unlock("night-owl");
+  if (getOpenedProjectIds().length >= 3) unlock("curious-mind");
+  if (state.xp >= 40) unlock("level-two");
+}
+
+export function render() {
+  if (!grid) return;
+  const unlocked = new Set(getUnlockedAchievementIds());
+  grid.replaceChildren();
+
+  for (const achievement of achievements) {
+    const card = document.createElement("article");
+    card.className = `achievement-badge ${unlocked.has(achievement.id) ? "is-unlocked" : "is-locked"}`;
+
+    const icon = document.createElement("div");
+    icon.className = "achievement-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = unlocked.has(achievement.id) ? achievement.icon : "?";
+
+    const title = document.createElement("h3");
+    title.textContent = u
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’m implementing this as one cohesive About/RPG section: boss state and reward unlock in XP storage, the DOM mini-game, a printable resume panel, and the terminal/Konami secrets. The existing game shell already provides the necessary HUD and toast/confetti infrastructure.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `xp.js`, lines 1 to 16
+
+**Input:**
+
+- endLine: `16`
+- filePath: `e:\z\amahala\js\game\xp.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+
+const DEFAULT_STATE = {
+  xp: 0,
+  achievements: 0,
+  achievementTotal: 0,
+  unlockedAchievements: [],
+  claimedQuests: [],
+  visitedPages: [],
+  openedProjects: [],
+  miniGamesCompleted: [],
+  easterEggsFound: [],
+  classicView: false,
+  firstVisitAwarded: false,
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  bossDefeated: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  resumeRewardUnlocked: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  started: false,
+```
+
+@@ lines 20-20 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 21-21 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 22-22 @@
+
+```
+};
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 25-25 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 26-26 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 27-27 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 28-28 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 29-29 @@
+
+```
+  : 0;
+```
+
+@@ lines 30-30 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 31-31 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 32-32 @@
+
+```
+  : 0;
+```
+
+@@ lines 33-33 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 34-34 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 35-35 @@
+
+```
+  : [];
+```
+
+@@ lines 36-36 @@
+
+```
+for (const key of [
+```
+
+@@ lines 37-37 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 38-38 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 39-39 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 40-40 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 41-41 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 42-42 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 43-43 @@
+
+```
+]) {
+```
+
+@@ lines 44-44 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 45-45 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 46-46 @@
+
+```
+    : [];
+```
+
+@@ lines 47-47 @@
+
+```
+}
+```
+
+@@ lines 48-48 @@ (deleted)
+
+@@ lines 49-49 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 50-50 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 51-51 @@
+
+```
+}
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 54-54 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 55-55 @@
+
+```
+}
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 58-58 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 59-59 @@
+
+```
+}
+```
+
+@@ lines 60-60 @@ (deleted)
+
+@@ lines 61-61 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 62-62 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    return false;
+```
+
+@@ lines 64-64 @@
+
+```
+  }
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 67-67 @@
+
+```
+  saveState();
+```
+
+@@ lines 68-68 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 69-69 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 70-70 @@
+
+```
+  );
+```
+
+@@ lines 71-71 @@
+
+```
+  return true;
+```
+
+@@ lines 72-72 @@
+
+```
+}
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 75-75 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 76-76 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 77-77 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 78-78 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 82-82 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 83-83 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 84-84 @@
+
+```
+    ? 100
+```
+
+@@ lines 85-85 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+  return {
+```
+
+@@ lines 88-88 @@
+
+```
+    level,
+```
+
+@@ lines 89-89 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 90-90 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 91-91 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 92-92 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 93-93 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 94-94 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 95-95 @@
+
+```
+  };
+```
+
+@@ lines 96-96 @@
+
+```
+}
+```
+
+@@ lines 97-97 @@ (deleted)
+
+@@ lines 98-98 @@
+
+```
+function saveState() {
+```
+
+@@ lines 99-99 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 100-100 @@
+
+```
+}
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 103-103 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 104-104 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 105-105 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 106-106 @@
+
+```
+    }),
+```
+
+@@ lines 107-107 @@
+
+```
+  );
+```
+
+@@ lines 108-108 @@
+
+```
+}
+```
+
+@@ lines 109-109 @@ (deleted)
+
+@@ lines 110-110 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 111-111 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 112-112 @@ (deleted)
+
+@@ lines 113-113 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 114-114 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 115-115 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 116-116 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 117-117 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 118-118 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  saveState();
+```
+
+@@ lines 121-121 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 124-124 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 125-125 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 126-126 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 127-127 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 128-128 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 129-129 @@
+
+```
+        }),
+```
+
+@@ lines 130-130 @@
+
+```
+      );
+```
+
+@@ lines 131-131 @@
+
+```
+    }
+```
+
+@@ lines 132-132 @@
+
+```
+  }
+```
+
+@@ lines 133-133 @@ (deleted)
+
+@@ lines 134-134 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 135-135 @@
+
+```
+}
+```
+
+@@ lines 136-136 @@ (deleted)
+
+@@ lines 137-137 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 138-138 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 139-139 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 140-140 @@
+
+```
+  saveState();
+```
+
+@@ lines 141-141 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 142-142 @@
+
+```
+  return true;
+```
+
+@@ lines 143-143 @@
+
+```
+}
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 146-146 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 147-147 @@
+
+```
+  saveState();
+```
+
+@@ lines 148-148 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 149-149 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 150-150 @@
+
+```
+  );
+```
+
+@@ lines 151-151 @@
+
+```
+}
+```
+
+@@ lines 152-152 @@ (deleted)
+
+@@ lines 153-153 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 154-154 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 155-155 @@
+
+```
+  saveState();
+```
+
+@@ lines 156-156 @@
+
+```
+}
+```
+
+@@ lines 157-157 @@ (deleted)
+
+@@ lines 158-158 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 159-159 @@
+
+```
+  const preservedAchievementTotal = state.achievementTotal;
+```
+
+@@ lines 160-160 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 161-161 @@
+
+```
+  state = {
+```
+
+@@ lines 162-162 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 163-163 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 168-168 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 169-169 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 170-170 @@
+
+```
+    achievementTotal: preservedAchievementTotal,
+```
+
+@@ lines 171-171 @@
+
+```
+    started: true,
+```
+
+@@ lines 172-172 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 173-173 @@
+
+```
+  };
+```
+
+@@ lines 174-174 @@
+
+```
+  saveState();
+```
+
+@@ lines 175-175 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 176-176 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 177-177 @@
+
+```
+}
+```
+
+@@ lines 178-178 @@ (deleted)
+
+@@ lines 179-179 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 180-180 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 181-181 @@
+
+```
+}
+```
+
+@@ lines 182-182 @@ (deleted)
+
+@@ lines 183-183 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 184-184 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 185-185 @@
+
+```
+}
+```
+
+@@ lines 186-186 @@ (deleted)
+
+@@ lines 187-187 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 188-188 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 189-189 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 190-190 @@ (deleted)
+
+@@ lines 191-191 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 192-192 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 193-193 @@
+
+```
+  saveState();
+```
+
+@@ lines 194-194 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 195-195 @@
+
+```
+}
+```
+
+@@ lines 196-196 @@ (deleted)
+
+@@ lines 197-197 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 198-198 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 199-199 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 200-200 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 201-201 @@
+
+```
+  saveState();
+```
+
+@@ lines 202-202 @@
+
+```
+}
+```
+
+@@ lines 203-203 @@ (deleted)
+
+@@ lines 204-204 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 205-205 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 206-206 @@
+
+```
+}
+```
+
+@@ lines 207-207 @@ (deleted)
+
+@@ lines 208-208 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 209-209 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 210-210 @@
+
+```
+}
+```
+
+@@ lines 211-211 @@ (deleted)
+
+@@ lines 212-212 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 213-213 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 214-214 @@
+
+```
+}
+```
+
+@@ lines 215-215 @@ (deleted)
+
+@@ lines 216-216 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 217-217 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 218-218 @@
+
+```
+}
+```
+
+@@ lines 219-219 @@ (deleted)
+
+@@ lines 220-220 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 221-221 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 222-222 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 223-223 @@
+
+```
+  saveState();
+```
+
+@@ lines 224-224 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 225-225 @@
+
+```
+  return true;
+```
+
+@@ lines 226-226 @@
+
+```
+}
+```
+
+@@ lines 227-227 @@ (deleted)
+
+@@ lines 228-228 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 229-229 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 230-230 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 231-231 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 232-232 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 233-233 @@
+
+```
+  saveState();
+```
+
+@@ lines 234-234 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 235-235 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 236-236 @@
+
+```
+  }));
+```
+
+@@ lines 237-237 @@
+
+```
+  return true;
+```
+
+@@ lines 238-238 @@
+
+```
+}
+```
+
+@@ lines 239-239 @@ (deleted)
+
+@@ lines 240-240 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 241-241 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 242-242 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 243-243 @@
+
+```
+  saveState();
+```
+
+@@ lines 244-244 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 245-245 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 246-246 @@
+
+```
+  }));
+```
+
+@@ lines 247-247 @@
+
+```
+  return true;
+```
+
+@@ lines 248-248 @@
+
+```
+}
+```
+
+@@ lines 249-249 @@ (deleted)
+
+@@ lines 250-250 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 251-251 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 252-252 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 253-253 @@
+
+```
+  saveState();
+```
+
+@@ lines 254-254 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 255-255 @@
+
+```
+  return true;
+```
+
+@@ lines 256-256 @@
+
+```
+}
+```
+
+@@ lines 257-257 @@ (deleted)
+
+@@ lines 258-258 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 259-259 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 260-260 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 261-261 @@
+
+```
+  saveState();
+```
+
+@@ lines 262-262 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 263-263 @@
+
+```
+  return true;
+```
+
+@@ lines 264-264 @@
+
+```
+}
+```
+
+@@ lines 265-265 @@ (deleted)
+
+@@ lines 266-266 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 267-267 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 268-268 @@
+
+```
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 269-269 @@
+
+```
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 270-270 @@
+
+```
+  saveState();
+```
+
+@@ lines 271-271 @@
+
+```
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 272-272 @@
+
+```
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 273-273 @@
+
+```
+
+  return true;
+```
+
+@@ lines 274-274 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  bossDefeated: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  resumeRewardUnlocked: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  started: false,
+```
+
+@@ lines 20-20 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 21-21 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 22-22 @@
+
+```
+};
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 25-25 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 26-26 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 27-27 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 28-28 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 29-29 @@
+
+```
+  : 0;
+```
+
+@@ lines 30-30 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 31-31 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 32-32 @@
+
+```
+  : 0;
+```
+
+@@ lines 33-33 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 34-34 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 35-35 @@
+
+```
+  : [];
+```
+
+@@ lines 36-36 @@
+
+```
+for (const key of [
+```
+
+@@ lines 37-37 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 38-38 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 39-39 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 40-40 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 41-41 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 42-42 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 43-43 @@
+
+```
+]) {
+```
+
+@@ lines 44-44 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 45-45 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 46-46 @@
+
+```
+    : [];
+```
+
+@@ lines 47-47 @@
+
+```
+}
+```
+
+@@ lines 48-48 @@ (deleted)
+
+@@ lines 49-49 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 50-50 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 51-51 @@
+
+```
+}
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 54-54 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 55-55 @@
+
+```
+}
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 58-58 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 59-59 @@
+
+```
+}
+```
+
+@@ lines 60-60 @@ (deleted)
+
+@@ lines 61-61 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 62-62 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    return false;
+```
+
+@@ lines 64-64 @@
+
+```
+  }
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 67-67 @@
+
+```
+  saveState();
+```
+
+@@ lines 68-68 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 69-69 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 70-70 @@
+
+```
+  );
+```
+
+@@ lines 71-71 @@
+
+```
+  return true;
+```
+
+@@ lines 72-72 @@
+
+```
+}
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 75-75 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 76-76 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 77-77 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 78-78 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 82-82 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 83-83 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 84-84 @@
+
+```
+    ? 100
+```
+
+@@ lines 85-85 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+  return {
+```
+
+@@ lines 88-88 @@
+
+```
+    level,
+```
+
+@@ lines 89-89 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 90-90 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 91-91 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 92-92 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 93-93 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 94-94 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 95-95 @@
+
+```
+  };
+```
+
+@@ lines 96-96 @@
+
+```
+}
+```
+
+@@ lines 97-97 @@ (deleted)
+
+@@ lines 98-98 @@
+
+```
+function saveState() {
+```
+
+@@ lines 99-99 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 100-100 @@
+
+```
+}
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 103-103 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 104-104 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 105-105 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 106-106 @@
+
+```
+    }),
+```
+
+@@ lines 107-107 @@
+
+```
+  );
+```
+
+@@ lines 108-108 @@
+
+```
+}
+```
+
+@@ lines 109-109 @@ (deleted)
+
+@@ lines 110-110 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 111-111 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 112-112 @@ (deleted)
+
+@@ lines 113-113 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 114-114 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 115-115 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 116-116 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 117-117 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 118-118 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  saveState();
+```
+
+@@ lines 121-121 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 124-124 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 125-125 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 126-126 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 127-127 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 128-128 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 129-129 @@
+
+```
+        }),
+```
+
+@@ lines 130-130 @@
+
+```
+      );
+```
+
+@@ lines 131-131 @@
+
+```
+    }
+```
+
+@@ lines 132-132 @@
+
+```
+  }
+```
+
+@@ lines 133-133 @@ (deleted)
+
+@@ lines 134-134 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 135-135 @@
+
+```
+}
+```
+
+@@ lines 136-136 @@ (deleted)
+
+@@ lines 137-137 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 138-138 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 139-139 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 140-140 @@
+
+```
+  saveState();
+```
+
+@@ lines 141-141 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 142-142 @@
+
+```
+  return true;
+```
+
+@@ lines 143-143 @@
+
+```
+}
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 146-146 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 147-147 @@
+
+```
+  saveState();
+```
+
+@@ lines 148-148 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 149-149 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 150-150 @@
+
+```
+  );
+```
+
+@@ lines 151-151 @@
+
+```
+}
+```
+
+@@ lines 152-152 @@ (deleted)
+
+@@ lines 153-153 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 154-154 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 155-155 @@
+
+```
+  saveState();
+```
+
+@@ lines 156-156 @@
+
+```
+}
+```
+
+@@ lines 157-157 @@ (deleted)
+
+@@ lines 158-158 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 159-159 @@
+
+```
+  const preservedAchievementTotal = state.achievementTotal;
+```
+
+@@ lines 160-160 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 161-161 @@
+
+```
+  state = {
+```
+
+@@ lines 162-162 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 163-163 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 168-168 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 169-169 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 170-170 @@
+
+```
+    achievementTotal: preservedAchievementTotal,
+```
+
+@@ lines 171-171 @@
+
+```
+    started: true,
+```
+
+@@ lines 172-172 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 173-173 @@
+
+```
+  };
+```
+
+@@ lines 174-174 @@
+
+```
+  saveState();
+```
+
+@@ lines 175-175 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 176-176 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 177-177 @@
+
+```
+}
+```
+
+@@ lines 178-178 @@ (deleted)
+
+@@ lines 179-179 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 180-180 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 181-181 @@
+
+```
+}
+```
+
+@@ lines 182-182 @@ (deleted)
+
+@@ lines 183-183 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 184-184 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 185-185 @@
+
+```
+}
+```
+
+@@ lines 186-186 @@ (deleted)
+
+@@ lines 187-187 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 188-188 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 189-189 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 190-190 @@ (deleted)
+
+@@ lines 191-191 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 192-192 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 193-193 @@
+
+```
+  saveState();
+```
+
+@@ lines 194-194 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 195-195 @@
+
+```
+}
+```
+
+@@ lines 196-196 @@ (deleted)
+
+@@ lines 197-197 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 198-198 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 199-199 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 200-200 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 201-201 @@
+
+```
+  saveState();
+```
+
+@@ lines 202-202 @@
+
+```
+}
+```
+
+@@ lines 203-203 @@ (deleted)
+
+@@ lines 204-204 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 205-205 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 206-206 @@
+
+```
+}
+```
+
+@@ lines 207-207 @@ (deleted)
+
+@@ lines 208-208 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 209-209 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 210-210 @@
+
+```
+}
+```
+
+@@ lines 211-211 @@ (deleted)
+
+@@ lines 212-212 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 213-213 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 214-214 @@
+
+```
+}
+```
+
+@@ lines 215-215 @@ (deleted)
+
+@@ lines 216-216 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 217-217 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 218-218 @@
+
+```
+}
+```
+
+@@ lines 219-219 @@ (deleted)
+
+@@ lines 220-220 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 221-221 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 222-222 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 223-223 @@
+
+```
+  saveState();
+```
+
+@@ lines 224-224 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 225-225 @@
+
+```
+  return true;
+```
+
+@@ lines 226-226 @@
+
+```
+}
+```
+
+@@ lines 227-227 @@ (deleted)
+
+@@ lines 228-228 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 229-229 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 230-230 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 231-231 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 232-232 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 233-233 @@
+
+```
+  saveState();
+```
+
+@@ lines 234-234 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 235-235 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 236-236 @@
+
+```
+  }));
+```
+
+@@ lines 237-237 @@
+
+```
+  return true;
+```
+
+@@ lines 238-238 @@
+
+```
+}
+```
+
+@@ lines 239-239 @@ (deleted)
+
+@@ lines 240-240 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 241-241 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 242-242 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 243-243 @@
+
+```
+  saveState();
+```
+
+@@ lines 244-244 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 245-245 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 246-246 @@
+
+```
+  }));
+```
+
+@@ lines 247-247 @@
+
+```
+  return true;
+```
+
+@@ lines 248-248 @@
+
+```
+}
+```
+
+@@ lines 249-249 @@ (deleted)
+
+@@ lines 250-250 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 251-251 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 252-252 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 253-253 @@
+
+```
+  saveState();
+```
+
+@@ lines 254-254 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 255-255 @@
+
+```
+  return true;
+```
+
+@@ lines 256-256 @@
+
+```
+}
+```
+
+@@ lines 257-257 @@ (deleted)
+
+@@ lines 258-258 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 259-259 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 260-260 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 261-261 @@
+
+```
+  saveState();
+```
+
+@@ lines 262-262 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 263-263 @@
+
+```
+  return true;
+```
+
+@@ lines 264-264 @@
+
+```
+}
+```
+
+@@ lines 265-265 @@ (deleted)
+
+@@ lines 266-266 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 267-267 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 268-268 @@
+
+```
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 269-269 @@
+
+```
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 270-270 @@
+
+```
+  saveState();
+```
+
+@@ lines 271-271 @@
+
+```
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 272-272 @@
+
+```
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 273-273 @@
+
+```
+  return true;
+```
+
+@@ lines 274-274 @@
+
+```
+}
+```
+
+@@ lines 275-275 @@
+
+```
+
+
+```
+
+@@ lines 276-276 @@
+
+```
+
+export function isBossDefeated() {
+```
+
+@@ lines 277-277 @@
+
+```
+
+  return Boolean(state.bossDefeated);
+```
+
+@@ lines 278-278 @@
+
+```
+
+}
+```
+
+@@ lines 279-279 @@
+
+```
+
+
+```
+
+@@ lines 280-280 @@
+
+```
+
+export function isResumeRewardUnlocked() {
+```
+
+@@ lines 281-281 @@
+
+```
+
+  return Boolean(state.resumeRewardUnlocked);
+```
+
+@@ lines 282-282 @@
+
+```
+
+}
+```
+
+@@ lines 283-283 @@
+
+```
+
+
+```
+
+@@ lines 284-284 @@
+
+```
+
+export function unlockBossReward({ skipped = false } = {}) {
+```
+
+@@ lines 285-285 @@
+
+```
+
+  if (state.bossDefeated && state.resumeRewardUnlocked) return false;
+```
+
+@@ lines 286-286 @@
+
+```
+
+  state.bossDefeated = true;
+```
+
+@@ lines 287-287 @@
+
+```
+
+  state.resumeRewardUnlocked = true;
+```
+
+@@ lines 288-288 @@
+
+```
+
+  state.miniGamesCompleted = [...new Set([...state.miniGamesCompleted, "bug-hunt"])];
+```
+
+@@ lines 289-289 @@
+
+```
+
+
+```
+
+@@ lines 290-290 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 291-291 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("boss:defeated", { detail: { skipped, gameId: "bug-hunt" } }));
+```
+
+@@ lines 292-292 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId: "bug-hunt", skipped } }));
+```
+
+@@ lines 293-293 @@
+
+```
+
+  addXP(skipped ? 10 : 50, skipped ? "Boss skipped" : "Bug Slayer: Boss defeated");
+```
+
+@@ lines 294-294 @@
+
+```
+
+  return true;
+```
+
+@@ lines 295-295 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  bossDefeated: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  resumeRewardUnlocked: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  started: false,
+```
+
+@@ lines 20-20 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 21-21 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 22-22 @@
+
+```
+};
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 25-25 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 26-26 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 27-27 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 28-28 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 29-29 @@
+
+```
+  : 0;
+```
+
+@@ lines 30-30 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 31-31 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 32-32 @@
+
+```
+  : 0;
+```
+
+@@ lines 33-33 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 34-34 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 35-35 @@
+
+```
+  : [];
+```
+
+@@ lines 36-36 @@
+
+```
+for (const key of [
+```
+
+@@ lines 37-37 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 38-38 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 39-39 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 40-40 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 41-41 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 42-42 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 43-43 @@
+
+```
+]) {
+```
+
+@@ lines 44-44 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 45-45 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 46-46 @@
+
+```
+    : [];
+```
+
+@@ lines 47-47 @@
+
+```
+}
+```
+
+@@ lines 48-48 @@ (deleted)
+
+@@ lines 49-49 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 50-50 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 51-51 @@
+
+```
+}
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 54-54 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 55-55 @@
+
+```
+}
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 58-58 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 59-59 @@
+
+```
+}
+```
+
+@@ lines 60-60 @@ (deleted)
+
+@@ lines 61-61 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 62-62 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    return false;
+```
+
+@@ lines 64-64 @@
+
+```
+  }
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 67-67 @@
+
+```
+  saveState();
+```
+
+@@ lines 68-68 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 69-69 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 70-70 @@
+
+```
+  );
+```
+
+@@ lines 71-71 @@
+
+```
+  return true;
+```
+
+@@ lines 72-72 @@
+
+```
+}
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 75-75 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 76-76 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 77-77 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 78-78 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 82-82 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 83-83 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 84-84 @@
+
+```
+    ? 100
+```
+
+@@ lines 85-85 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+  return {
+```
+
+@@ lines 88-88 @@
+
+```
+    level,
+```
+
+@@ lines 89-89 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 90-90 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 91-91 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 92-92 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 93-93 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 94-94 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 95-95 @@
+
+```
+  };
+```
+
+@@ lines 96-96 @@
+
+```
+}
+```
+
+@@ lines 97-97 @@ (deleted)
+
+@@ lines 98-98 @@
+
+```
+function saveState() {
+```
+
+@@ lines 99-99 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 100-100 @@
+
+```
+}
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 103-103 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 104-104 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 105-105 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 106-106 @@
+
+```
+    }),
+```
+
+@@ lines 107-107 @@
+
+```
+  );
+```
+
+@@ lines 108-108 @@
+
+```
+}
+```
+
+@@ lines 109-109 @@ (deleted)
+
+@@ lines 110-110 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 111-111 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 112-112 @@ (deleted)
+
+@@ lines 113-113 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 114-114 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 115-115 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 116-116 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 117-117 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 118-118 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  saveState();
+```
+
+@@ lines 121-121 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 124-124 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 125-125 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 126-126 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 127-127 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 128-128 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 129-129 @@
+
+```
+        }),
+```
+
+@@ lines 130-130 @@
+
+```
+      );
+```
+
+@@ lines 131-131 @@
+
+```
+    }
+```
+
+@@ lines 132-132 @@
+
+```
+  }
+```
+
+@@ lines 133-133 @@ (deleted)
+
+@@ lines 134-134 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 135-135 @@
+
+```
+}
+```
+
+@@ lines 136-136 @@ (deleted)
+
+@@ lines 137-137 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 138-138 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 139-139 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 140-140 @@
+
+```
+  saveState();
+```
+
+@@ lines 141-141 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 142-142 @@
+
+```
+  return true;
+```
+
+@@ lines 143-143 @@
+
+```
+}
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 146-146 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 147-147 @@
+
+```
+  saveState();
+```
+
+@@ lines 148-148 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 149-149 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 150-150 @@
+
+```
+  );
+```
+
+@@ lines 151-151 @@
+
+```
+}
+```
+
+@@ lines 152-152 @@ (deleted)
+
+@@ lines 153-153 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 154-154 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 155-155 @@
+
+```
+  saveState();
+```
+
+@@ lines 156-156 @@
+
+```
+}
+```
+
+@@ lines 157-157 @@ (deleted)
+
+@@ lines 158-158 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 159-159 @@
+
+```
+  const preservedAchievementTotal = state.achievementTotal;
+```
+
+@@ lines 160-160 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 161-161 @@
+
+```
+  state = {
+```
+
+@@ lines 162-162 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 163-163 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 168-168 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 169-169 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 170-170 @@
+
+```
+    bossDefeated: false,
+```
+
+@@ lines 171-171 @@
+
+```
+    resumeRewardUnlocked: false,
+```
+
+@@ lines 172-172 @@
+
+```
+    achievementTotal: preservedAchievementTotal,
+```
+
+@@ lines 173-173 @@
+
+```
+    started: true,
+```
+
+@@ lines 174-174 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 175-175 @@
+
+```
+  };
+```
+
+@@ lines 176-176 @@
+
+```
+  saveState();
+```
+
+@@ lines 177-177 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 178-178 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 179-179 @@
+
+```
+}
+```
+
+@@ lines 180-180 @@ (deleted)
+
+@@ lines 181-181 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 182-182 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 183-183 @@
+
+```
+}
+```
+
+@@ lines 184-184 @@ (deleted)
+
+@@ lines 185-185 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 186-186 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 187-187 @@
+
+```
+}
+```
+
+@@ lines 188-188 @@ (deleted)
+
+@@ lines 189-189 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 190-190 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 191-191 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 194-194 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 195-195 @@
+
+```
+  saveState();
+```
+
+@@ lines 196-196 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 197-197 @@
+
+```
+}
+```
+
+@@ lines 198-198 @@ (deleted)
+
+@@ lines 199-199 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 200-200 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 201-201 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 202-202 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 203-203 @@
+
+```
+  saveState();
+```
+
+@@ lines 204-204 @@
+
+```
+}
+```
+
+@@ lines 205-205 @@ (deleted)
+
+@@ lines 206-206 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 207-207 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 208-208 @@
+
+```
+}
+```
+
+@@ lines 209-209 @@ (deleted)
+
+@@ lines 210-210 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 211-211 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 212-212 @@
+
+```
+}
+```
+
+@@ lines 213-213 @@ (deleted)
+
+@@ lines 214-214 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 215-215 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 216-216 @@
+
+```
+}
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 219-219 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 220-220 @@
+
+```
+}
+```
+
+@@ lines 221-221 @@ (deleted)
+
+@@ lines 222-222 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 223-223 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 224-224 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 225-225 @@
+
+```
+  saveState();
+```
+
+@@ lines 226-226 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 227-227 @@
+
+```
+  return true;
+```
+
+@@ lines 228-228 @@
+
+```
+}
+```
+
+@@ lines 229-229 @@ (deleted)
+
+@@ lines 230-230 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 231-231 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 232-232 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 233-233 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 234-234 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 235-235 @@
+
+```
+  saveState();
+```
+
+@@ lines 236-236 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 237-237 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 238-238 @@
+
+```
+  }));
+```
+
+@@ lines 239-239 @@
+
+```
+  return true;
+```
+
+@@ lines 240-240 @@
+
+```
+}
+```
+
+@@ lines 241-241 @@ (deleted)
+
+@@ lines 242-242 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 243-243 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 244-244 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 245-245 @@
+
+```
+  saveState();
+```
+
+@@ lines 246-246 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 247-247 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 248-248 @@
+
+```
+  }));
+```
+
+@@ lines 249-249 @@
+
+```
+  return true;
+```
+
+@@ lines 250-250 @@
+
+```
+}
+```
+
+@@ lines 251-251 @@ (deleted)
+
+@@ lines 252-252 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 253-253 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 254-254 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 255-255 @@
+
+```
+  saveState();
+```
+
+@@ lines 256-256 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 257-257 @@
+
+```
+  return true;
+```
+
+@@ lines 258-258 @@
+
+```
+}
+```
+
+@@ lines 259-259 @@ (deleted)
+
+@@ lines 260-260 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 261-261 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 262-262 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 263-263 @@
+
+```
+  saveState();
+```
+
+@@ lines 264-264 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 265-265 @@
+
+```
+  return true;
+```
+
+@@ lines 266-266 @@
+
+```
+}
+```
+
+@@ lines 267-267 @@ (deleted)
+
+@@ lines 268-268 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 269-269 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 270-270 @@
+
+```
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 271-271 @@
+
+```
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 272-272 @@
+
+```
+  saveState();
+```
+
+@@ lines 273-273 @@
+
+```
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 274-274 @@
+
+```
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 275-275 @@
+
+```
+  return true;
+```
+
+@@ lines 276-276 @@
+
+```
+}
+```
+
+@@ lines 277-277 @@ (deleted)
+
+@@ lines 278-278 @@
+
+```
+export function isBossDefeated() {
+```
+
+@@ lines 279-279 @@
+
+```
+  return Boolean(state.bossDefeated);
+```
+
+@@ lines 280-280 @@
+
+```
+}
+```
+
+@@ lines 281-281 @@ (deleted)
+
+@@ lines 282-282 @@
+
+```
+export function isResumeRewardUnlocked() {
+```
+
+@@ lines 283-283 @@
+
+```
+  return Boolean(state.resumeRewardUnlocked);
+```
+
+@@ lines 284-284 @@
+
+```
+}
+```
+
+@@ lines 285-285 @@ (deleted)
+
+@@ lines 286-286 @@
+
+```
+export function unlockBossReward({ skipped = false } = {}) {
+```
+
+@@ lines 287-287 @@
+
+```
+  if (state.bossDefeated && state.resumeRewardUnlocked) return false;
+```
+
+@@ lines 288-288 @@
+
+```
+  state.bossDefeated = true;
+```
+
+@@ lines 289-289 @@
+
+```
+  state.resumeRewardUnlocked = true;
+```
+
+@@ lines 290-290 @@
+
+```
+  state.miniGamesCompleted = [...new Set([...state.miniGamesCompleted, "bug-hunt"])];
+```
+
+@@ lines 291-291 @@ (deleted)
+
+@@ lines 292-292 @@
+
+```
+  saveState();
+```
+
+@@ lines 293-293 @@
+
+```
+  window.dispatchEvent(new CustomEvent("boss:defeated", { detail: { skipped, gameId: "bug-hunt" } }));
+```
+
+@@ lines 294-294 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId: "bug-hunt", skipped } }));
+```
+
+@@ lines 295-295 @@
+
+```
+  addXP(skipped ? 10 : 50, skipped ? "Boss skipped" : "Bug Slayer: Boss defeated");
+```
+
+@@ lines 296-296 @@
+
+```
+
+  return true;
+```
+
+@@ lines 297-297 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `achievements.js`, lines 54 to 66
+
+**Input:**
+
+- endLine: `100`
+- filePath: `e:\z\amahala\js\data\achievements.js`
+- startLine: `54`
+
+**Result:**
+
+```
+    hint: "Complete a mini-game.",
+    icon: "PG",
+    xpReward: 20,
+  },
+  {
+    id: "secret-seeker",
+    title: "Secret Seeker",
+    hint: "Find a hidden easter egg.",
+    icon: "?",
+    xpReward: 25,
+  },
+];
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  bossDefeated: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  resumeRewardUnlocked: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  started: false,
+```
+
+@@ lines 20-20 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 21-21 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 22-22 @@
+
+```
+};
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 25-25 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 26-26 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 27-27 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 28-28 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 29-29 @@
+
+```
+  : 0;
+```
+
+@@ lines 30-30 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 31-31 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 32-32 @@
+
+```
+  : 0;
+```
+
+@@ lines 33-33 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 34-34 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 35-35 @@
+
+```
+  : [];
+```
+
+@@ lines 36-36 @@
+
+```
+for (const key of [
+```
+
+@@ lines 37-37 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 38-38 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 39-39 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 40-40 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 41-41 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 42-42 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 43-43 @@
+
+```
+]) {
+```
+
+@@ lines 44-44 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 45-45 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 46-46 @@
+
+```
+    : [];
+```
+
+@@ lines 47-47 @@
+
+```
+}
+```
+
+@@ lines 48-48 @@ (deleted)
+
+@@ lines 49-49 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 50-50 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 51-51 @@
+
+```
+}
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 54-54 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 55-55 @@
+
+```
+}
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 58-58 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 59-59 @@
+
+```
+}
+```
+
+@@ lines 60-60 @@ (deleted)
+
+@@ lines 61-61 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 62-62 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    return false;
+```
+
+@@ lines 64-64 @@
+
+```
+  }
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 67-67 @@
+
+```
+  saveState();
+```
+
+@@ lines 68-68 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 69-69 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 70-70 @@
+
+```
+  );
+```
+
+@@ lines 71-71 @@
+
+```
+  return true;
+```
+
+@@ lines 72-72 @@
+
+```
+}
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 75-75 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 76-76 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 77-77 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 78-78 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 82-82 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 83-83 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 84-84 @@
+
+```
+    ? 100
+```
+
+@@ lines 85-85 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+  return {
+```
+
+@@ lines 88-88 @@
+
+```
+    level,
+```
+
+@@ lines 89-89 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 90-90 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 91-91 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 92-92 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 93-93 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 94-94 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 95-95 @@
+
+```
+  };
+```
+
+@@ lines 96-96 @@
+
+```
+}
+```
+
+@@ lines 97-97 @@ (deleted)
+
+@@ lines 98-98 @@
+
+```
+function saveState() {
+```
+
+@@ lines 99-99 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 100-100 @@
+
+```
+}
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 103-103 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 104-104 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 105-105 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 106-106 @@
+
+```
+    }),
+```
+
+@@ lines 107-107 @@
+
+```
+  );
+```
+
+@@ lines 108-108 @@
+
+```
+}
+```
+
+@@ lines 109-109 @@ (deleted)
+
+@@ lines 110-110 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 111-111 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 112-112 @@ (deleted)
+
+@@ lines 113-113 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 114-114 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 115-115 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 116-116 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 117-117 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 118-118 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  saveState();
+```
+
+@@ lines 121-121 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 124-124 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 125-125 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 126-126 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 127-127 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 128-128 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 129-129 @@
+
+```
+        }),
+```
+
+@@ lines 130-130 @@
+
+```
+      );
+```
+
+@@ lines 131-131 @@
+
+```
+    }
+```
+
+@@ lines 132-132 @@
+
+```
+  }
+```
+
+@@ lines 133-133 @@ (deleted)
+
+@@ lines 134-134 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 135-135 @@
+
+```
+}
+```
+
+@@ lines 136-136 @@ (deleted)
+
+@@ lines 137-137 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 138-138 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 139-139 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 140-140 @@
+
+```
+  saveState();
+```
+
+@@ lines 141-141 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 142-142 @@
+
+```
+  return true;
+```
+
+@@ lines 143-143 @@
+
+```
+}
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 146-146 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 147-147 @@
+
+```
+  saveState();
+```
+
+@@ lines 148-148 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 149-149 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 150-150 @@
+
+```
+  );
+```
+
+@@ lines 151-151 @@
+
+```
+}
+```
+
+@@ lines 152-152 @@ (deleted)
+
+@@ lines 153-153 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 154-154 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 155-155 @@
+
+```
+  saveState();
+```
+
+@@ lines 156-156 @@
+
+```
+}
+```
+
+@@ lines 157-157 @@ (deleted)
+
+@@ lines 158-158 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 159-159 @@
+
+```
+  const preservedAchievementTotal = state.achievementTotal;
+```
+
+@@ lines 160-160 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 161-161 @@
+
+```
+  state = {
+```
+
+@@ lines 162-162 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 163-163 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 168-168 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 169-169 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 170-170 @@
+
+```
+    achievementTotal: preservedAchievementTotal,
+```
+
+@@ lines 171-171 @@
+
+```
+    started: true,
+```
+
+@@ lines 172-172 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 173-173 @@
+
+```
+  };
+```
+
+@@ lines 174-174 @@
+
+```
+  saveState();
+```
+
+@@ lines 175-175 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 176-176 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 177-177 @@
+
+```
+}
+```
+
+@@ lines 178-178 @@ (deleted)
+
+@@ lines 179-179 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 180-180 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 181-181 @@
+
+```
+}
+```
+
+@@ lines 182-182 @@ (deleted)
+
+@@ lines 183-183 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 184-184 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 185-185 @@
+
+```
+}
+```
+
+@@ lines 186-186 @@ (deleted)
+
+@@ lines 187-187 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 188-188 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 189-189 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 190-190 @@ (deleted)
+
+@@ lines 191-191 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 192-192 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 193-193 @@
+
+```
+  saveState();
+```
+
+@@ lines 194-194 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 195-195 @@
+
+```
+}
+```
+
+@@ lines 196-196 @@ (deleted)
+
+@@ lines 197-197 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 198-198 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 199-199 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 200-200 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 201-201 @@
+
+```
+  saveState();
+```
+
+@@ lines 202-202 @@
+
+```
+}
+```
+
+@@ lines 203-203 @@ (deleted)
+
+@@ lines 204-204 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 205-205 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 206-206 @@
+
+```
+}
+```
+
+@@ lines 207-207 @@ (deleted)
+
+@@ lines 208-208 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 209-209 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 210-210 @@
+
+```
+}
+```
+
+@@ lines 211-211 @@ (deleted)
+
+@@ lines 212-212 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 213-213 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 214-214 @@
+
+```
+}
+```
+
+@@ lines 215-215 @@ (deleted)
+
+@@ lines 216-216 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 217-217 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 218-218 @@
+
+```
+}
+```
+
+@@ lines 219-219 @@ (deleted)
+
+@@ lines 220-220 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 221-221 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 222-222 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 223-223 @@
+
+```
+  saveState();
+```
+
+@@ lines 224-224 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 225-225 @@
+
+```
+  return true;
+```
+
+@@ lines 226-226 @@
+
+```
+}
+```
+
+@@ lines 227-227 @@ (deleted)
+
+@@ lines 228-228 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 229-229 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 230-230 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 231-231 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 232-232 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 233-233 @@
+
+```
+  saveState();
+```
+
+@@ lines 234-234 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 235-235 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 236-236 @@
+
+```
+  }));
+```
+
+@@ lines 237-237 @@
+
+```
+  return true;
+```
+
+@@ lines 238-238 @@
+
+```
+}
+```
+
+@@ lines 239-239 @@ (deleted)
+
+@@ lines 240-240 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 241-241 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 242-242 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 243-243 @@
+
+```
+  saveState();
+```
+
+@@ lines 244-244 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 245-245 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 246-246 @@
+
+```
+  }));
+```
+
+@@ lines 247-247 @@
+
+```
+  return true;
+```
+
+@@ lines 248-248 @@
+
+```
+}
+```
+
+@@ lines 249-249 @@ (deleted)
+
+@@ lines 250-250 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 251-251 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 252-252 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 253-253 @@
+
+```
+  saveState();
+```
+
+@@ lines 254-254 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 255-255 @@
+
+```
+  return true;
+```
+
+@@ lines 256-256 @@
+
+```
+}
+```
+
+@@ lines 257-257 @@ (deleted)
+
+@@ lines 258-258 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 259-259 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 260-260 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 261-261 @@
+
+```
+  saveState();
+```
+
+@@ lines 262-262 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 263-263 @@
+
+```
+  return true;
+```
+
+@@ lines 264-264 @@
+
+```
+}
+```
+
+@@ lines 265-265 @@ (deleted)
+
+@@ lines 266-266 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 267-267 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 268-268 @@
+
+```
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 269-269 @@
+
+```
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 270-270 @@
+
+```
+  saveState();
+```
+
+@@ lines 271-271 @@
+
+```
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 272-272 @@
+
+```
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 273-273 @@
+
+```
+
+  return true;
+```
+
+@@ lines 274-274 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  bossDefeated: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  resumeRewardUnlocked: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  started: false,
+```
+
+@@ lines 20-20 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 21-21 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 22-22 @@
+
+```
+};
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 25-25 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 26-26 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 27-27 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 28-28 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 29-29 @@
+
+```
+  : 0;
+```
+
+@@ lines 30-30 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 31-31 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 32-32 @@
+
+```
+  : 0;
+```
+
+@@ lines 33-33 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 34-34 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 35-35 @@
+
+```
+  : [];
+```
+
+@@ lines 36-36 @@
+
+```
+for (const key of [
+```
+
+@@ lines 37-37 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 38-38 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 39-39 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 40-40 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 41-41 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 42-42 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 43-43 @@
+
+```
+]) {
+```
+
+@@ lines 44-44 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 45-45 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 46-46 @@
+
+```
+    : [];
+```
+
+@@ lines 47-47 @@
+
+```
+}
+```
+
+@@ lines 48-48 @@ (deleted)
+
+@@ lines 49-49 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 50-50 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 51-51 @@
+
+```
+}
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 54-54 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 55-55 @@
+
+```
+}
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 58-58 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 59-59 @@
+
+```
+}
+```
+
+@@ lines 60-60 @@ (deleted)
+
+@@ lines 61-61 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 62-62 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    return false;
+```
+
+@@ lines 64-64 @@
+
+```
+  }
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 67-67 @@
+
+```
+  saveState();
+```
+
+@@ lines 68-68 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 69-69 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 70-70 @@
+
+```
+  );
+```
+
+@@ lines 71-71 @@
+
+```
+  return true;
+```
+
+@@ lines 72-72 @@
+
+```
+}
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 75-75 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 76-76 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 77-77 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 78-78 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 82-82 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 83-83 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 84-84 @@
+
+```
+    ? 100
+```
+
+@@ lines 85-85 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+  return {
+```
+
+@@ lines 88-88 @@
+
+```
+    level,
+```
+
+@@ lines 89-89 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 90-90 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 91-91 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 92-92 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 93-93 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 94-94 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 95-95 @@
+
+```
+  };
+```
+
+@@ lines 96-96 @@
+
+```
+}
+```
+
+@@ lines 97-97 @@ (deleted)
+
+@@ lines 98-98 @@
+
+```
+function saveState() {
+```
+
+@@ lines 99-99 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 100-100 @@
+
+```
+}
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 103-103 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 104-104 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 105-105 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 106-106 @@
+
+```
+    }),
+```
+
+@@ lines 107-107 @@
+
+```
+  );
+```
+
+@@ lines 108-108 @@
+
+```
+}
+```
+
+@@ lines 109-109 @@ (deleted)
+
+@@ lines 110-110 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 111-111 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 112-112 @@ (deleted)
+
+@@ lines 113-113 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 114-114 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 115-115 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 116-116 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 117-117 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 118-118 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  saveState();
+```
+
+@@ lines 121-121 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 124-124 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 125-125 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 126-126 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 127-127 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 128-128 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 129-129 @@
+
+```
+        }),
+```
+
+@@ lines 130-130 @@
+
+```
+      );
+```
+
+@@ lines 131-131 @@
+
+```
+    }
+```
+
+@@ lines 132-132 @@
+
+```
+  }
+```
+
+@@ lines 133-133 @@ (deleted)
+
+@@ lines 134-134 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 135-135 @@
+
+```
+}
+```
+
+@@ lines 136-136 @@ (deleted)
+
+@@ lines 137-137 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 138-138 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 139-139 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 140-140 @@
+
+```
+  saveState();
+```
+
+@@ lines 141-141 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 142-142 @@
+
+```
+  return true;
+```
+
+@@ lines 143-143 @@
+
+```
+}
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 146-146 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 147-147 @@
+
+```
+  saveState();
+```
+
+@@ lines 148-148 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 149-149 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 150-150 @@
+
+```
+  );
+```
+
+@@ lines 151-151 @@
+
+```
+}
+```
+
+@@ lines 152-152 @@ (deleted)
+
+@@ lines 153-153 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 154-154 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 155-155 @@
+
+```
+  saveState();
+```
+
+@@ lines 156-156 @@
+
+```
+}
+```
+
+@@ lines 157-157 @@ (deleted)
+
+@@ lines 158-158 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 159-159 @@
+
+```
+  const preservedAchievementTotal = state.achievementTotal;
+```
+
+@@ lines 160-160 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 161-161 @@
+
+```
+  state = {
+```
+
+@@ lines 162-162 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 163-163 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 168-168 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 169-169 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 170-170 @@
+
+```
+    achievementTotal: preservedAchievementTotal,
+```
+
+@@ lines 171-171 @@
+
+```
+    started: true,
+```
+
+@@ lines 172-172 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 173-173 @@
+
+```
+  };
+```
+
+@@ lines 174-174 @@
+
+```
+  saveState();
+```
+
+@@ lines 175-175 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 176-176 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 177-177 @@
+
+```
+}
+```
+
+@@ lines 178-178 @@ (deleted)
+
+@@ lines 179-179 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 180-180 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 181-181 @@
+
+```
+}
+```
+
+@@ lines 182-182 @@ (deleted)
+
+@@ lines 183-183 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 184-184 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 185-185 @@
+
+```
+}
+```
+
+@@ lines 186-186 @@ (deleted)
+
+@@ lines 187-187 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 188-188 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 189-189 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 190-190 @@ (deleted)
+
+@@ lines 191-191 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 192-192 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 193-193 @@
+
+```
+  saveState();
+```
+
+@@ lines 194-194 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 195-195 @@
+
+```
+}
+```
+
+@@ lines 196-196 @@ (deleted)
+
+@@ lines 197-197 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 198-198 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 199-199 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 200-200 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 201-201 @@
+
+```
+  saveState();
+```
+
+@@ lines 202-202 @@
+
+```
+}
+```
+
+@@ lines 203-203 @@ (deleted)
+
+@@ lines 204-204 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 205-205 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 206-206 @@
+
+```
+}
+```
+
+@@ lines 207-207 @@ (deleted)
+
+@@ lines 208-208 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 209-209 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 210-210 @@
+
+```
+}
+```
+
+@@ lines 211-211 @@ (deleted)
+
+@@ lines 212-212 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 213-213 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 214-214 @@
+
+```
+}
+```
+
+@@ lines 215-215 @@ (deleted)
+
+@@ lines 216-216 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 217-217 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 218-218 @@
+
+```
+}
+```
+
+@@ lines 219-219 @@ (deleted)
+
+@@ lines 220-220 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 221-221 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 222-222 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 223-223 @@
+
+```
+  saveState();
+```
+
+@@ lines 224-224 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 225-225 @@
+
+```
+  return true;
+```
+
+@@ lines 226-226 @@
+
+```
+}
+```
+
+@@ lines 227-227 @@ (deleted)
+
+@@ lines 228-228 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 229-229 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 230-230 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 231-231 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 232-232 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 233-233 @@
+
+```
+  saveState();
+```
+
+@@ lines 234-234 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 235-235 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 236-236 @@
+
+```
+  }));
+```
+
+@@ lines 237-237 @@
+
+```
+  return true;
+```
+
+@@ lines 238-238 @@
+
+```
+}
+```
+
+@@ lines 239-239 @@ (deleted)
+
+@@ lines 240-240 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 241-241 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 242-242 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 243-243 @@
+
+```
+  saveState();
+```
+
+@@ lines 244-244 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 245-245 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 246-246 @@
+
+```
+  }));
+```
+
+@@ lines 247-247 @@
+
+```
+  return true;
+```
+
+@@ lines 248-248 @@
+
+```
+}
+```
+
+@@ lines 249-249 @@ (deleted)
+
+@@ lines 250-250 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 251-251 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 252-252 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 253-253 @@
+
+```
+  saveState();
+```
+
+@@ lines 254-254 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 255-255 @@
+
+```
+  return true;
+```
+
+@@ lines 256-256 @@
+
+```
+}
+```
+
+@@ lines 257-257 @@ (deleted)
+
+@@ lines 258-258 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 259-259 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 260-260 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 261-261 @@
+
+```
+  saveState();
+```
+
+@@ lines 262-262 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 263-263 @@
+
+```
+  return true;
+```
+
+@@ lines 264-264 @@
+
+```
+}
+```
+
+@@ lines 265-265 @@ (deleted)
+
+@@ lines 266-266 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 267-267 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 268-268 @@
+
+```
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 269-269 @@
+
+```
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 270-270 @@
+
+```
+  saveState();
+```
+
+@@ lines 271-271 @@
+
+```
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 272-272 @@
+
+```
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 273-273 @@
+
+```
+  return true;
+```
+
+@@ lines 274-274 @@
+
+```
+}
+```
+
+@@ lines 275-275 @@
+
+```
+
+
+```
+
+@@ lines 276-276 @@
+
+```
+
+export function isBossDefeated() {
+```
+
+@@ lines 277-277 @@
+
+```
+
+  return Boolean(state.bossDefeated);
+```
+
+@@ lines 278-278 @@
+
+```
+
+}
+```
+
+@@ lines 279-279 @@
+
+```
+
+
+```
+
+@@ lines 280-280 @@
+
+```
+
+export function isResumeRewardUnlocked() {
+```
+
+@@ lines 281-281 @@
+
+```
+
+  return Boolean(state.resumeRewardUnlocked);
+```
+
+@@ lines 282-282 @@
+
+```
+
+}
+```
+
+@@ lines 283-283 @@
+
+```
+
+
+```
+
+@@ lines 284-284 @@
+
+```
+
+export function unlockBossReward({ skipped = false } = {}) {
+```
+
+@@ lines 285-285 @@
+
+```
+
+  if (state.bossDefeated && state.resumeRewardUnlocked) return false;
+```
+
+@@ lines 286-286 @@
+
+```
+
+  state.bossDefeated = true;
+```
+
+@@ lines 287-287 @@
+
+```
+
+  state.resumeRewardUnlocked = true;
+```
+
+@@ lines 288-288 @@
+
+```
+
+  state.miniGamesCompleted = [...new Set([...state.miniGamesCompleted, "bug-hunt"])];
+```
+
+@@ lines 289-289 @@
+
+```
+
+
+```
+
+@@ lines 290-290 @@
+
+```
+
+  saveState();
+```
+
+@@ lines 291-291 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("boss:defeated", { detail: { skipped, gameId: "bug-hunt" } }));
+```
+
+@@ lines 292-292 @@
+
+```
+
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId: "bug-hunt", skipped } }));
+```
+
+@@ lines 293-293 @@
+
+```
+
+  addXP(skipped ? 10 : 50, skipped ? "Boss skipped" : "Bug Slayer: Boss defeated");
+```
+
+@@ lines 294-294 @@
+
+```
+
+  return true;
+```
+
+@@ lines 295-295 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  bossDefeated: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  resumeRewardUnlocked: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  started: false,
+```
+
+@@ lines 20-20 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 21-21 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 22-22 @@
+
+```
+};
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 25-25 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 26-26 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 27-27 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 28-28 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 29-29 @@
+
+```
+  : 0;
+```
+
+@@ lines 30-30 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 31-31 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 32-32 @@
+
+```
+  : 0;
+```
+
+@@ lines 33-33 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 34-34 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 35-35 @@
+
+```
+  : [];
+```
+
+@@ lines 36-36 @@
+
+```
+for (const key of [
+```
+
+@@ lines 37-37 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 38-38 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 39-39 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 40-40 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 41-41 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 42-42 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 43-43 @@
+
+```
+]) {
+```
+
+@@ lines 44-44 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 45-45 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 46-46 @@
+
+```
+    : [];
+```
+
+@@ lines 47-47 @@
+
+```
+}
+```
+
+@@ lines 48-48 @@ (deleted)
+
+@@ lines 49-49 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 50-50 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 51-51 @@
+
+```
+}
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 54-54 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 55-55 @@
+
+```
+}
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 58-58 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 59-59 @@
+
+```
+}
+```
+
+@@ lines 60-60 @@ (deleted)
+
+@@ lines 61-61 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 62-62 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    return false;
+```
+
+@@ lines 64-64 @@
+
+```
+  }
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 67-67 @@
+
+```
+  saveState();
+```
+
+@@ lines 68-68 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 69-69 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 70-70 @@
+
+```
+  );
+```
+
+@@ lines 71-71 @@
+
+```
+  return true;
+```
+
+@@ lines 72-72 @@
+
+```
+}
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 75-75 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 76-76 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 77-77 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 78-78 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 82-82 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 83-83 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 84-84 @@
+
+```
+    ? 100
+```
+
+@@ lines 85-85 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+  return {
+```
+
+@@ lines 88-88 @@
+
+```
+    level,
+```
+
+@@ lines 89-89 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 90-90 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 91-91 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 92-92 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 93-93 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 94-94 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 95-95 @@
+
+```
+  };
+```
+
+@@ lines 96-96 @@
+
+```
+}
+```
+
+@@ lines 97-97 @@ (deleted)
+
+@@ lines 98-98 @@
+
+```
+function saveState() {
+```
+
+@@ lines 99-99 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 100-100 @@
+
+```
+}
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 103-103 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 104-104 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 105-105 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 106-106 @@
+
+```
+    }),
+```
+
+@@ lines 107-107 @@
+
+```
+  );
+```
+
+@@ lines 108-108 @@
+
+```
+}
+```
+
+@@ lines 109-109 @@ (deleted)
+
+@@ lines 110-110 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 111-111 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 112-112 @@ (deleted)
+
+@@ lines 113-113 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 114-114 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 115-115 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 116-116 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 117-117 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 118-118 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  saveState();
+```
+
+@@ lines 121-121 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 124-124 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 125-125 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 126-126 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 127-127 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 128-128 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 129-129 @@
+
+```
+        }),
+```
+
+@@ lines 130-130 @@
+
+```
+      );
+```
+
+@@ lines 131-131 @@
+
+```
+    }
+```
+
+@@ lines 132-132 @@
+
+```
+  }
+```
+
+@@ lines 133-133 @@ (deleted)
+
+@@ lines 134-134 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 135-135 @@
+
+```
+}
+```
+
+@@ lines 136-136 @@ (deleted)
+
+@@ lines 137-137 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 138-138 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 139-139 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 140-140 @@
+
+```
+  saveState();
+```
+
+@@ lines 141-141 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 142-142 @@
+
+```
+  return true;
+```
+
+@@ lines 143-143 @@
+
+```
+}
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 146-146 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 147-147 @@
+
+```
+  saveState();
+```
+
+@@ lines 148-148 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 149-149 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 150-150 @@
+
+```
+  );
+```
+
+@@ lines 151-151 @@
+
+```
+}
+```
+
+@@ lines 152-152 @@ (deleted)
+
+@@ lines 153-153 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 154-154 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 155-155 @@
+
+```
+  saveState();
+```
+
+@@ lines 156-156 @@
+
+```
+}
+```
+
+@@ lines 157-157 @@ (deleted)
+
+@@ lines 158-158 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 159-159 @@
+
+```
+  const preservedAchievementTotal = state.achievementTotal;
+```
+
+@@ lines 160-160 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 161-161 @@
+
+```
+  state = {
+```
+
+@@ lines 162-162 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 163-163 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 168-168 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 169-169 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 170-170 @@
+
+```
+    bossDefeated: false,
+```
+
+@@ lines 171-171 @@
+
+```
+    resumeRewardUnlocked: false,
+```
+
+@@ lines 172-172 @@
+
+```
+    achievementTotal: preservedAchievementTotal,
+```
+
+@@ lines 173-173 @@
+
+```
+    started: true,
+```
+
+@@ lines 174-174 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 175-175 @@
+
+```
+  };
+```
+
+@@ lines 176-176 @@
+
+```
+  saveState();
+```
+
+@@ lines 177-177 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 178-178 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 179-179 @@
+
+```
+}
+```
+
+@@ lines 180-180 @@ (deleted)
+
+@@ lines 181-181 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 182-182 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 183-183 @@
+
+```
+}
+```
+
+@@ lines 184-184 @@ (deleted)
+
+@@ lines 185-185 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 186-186 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 187-187 @@
+
+```
+}
+```
+
+@@ lines 188-188 @@ (deleted)
+
+@@ lines 189-189 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 190-190 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 191-191 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 194-194 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 195-195 @@
+
+```
+  saveState();
+```
+
+@@ lines 196-196 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 197-197 @@
+
+```
+}
+```
+
+@@ lines 198-198 @@ (deleted)
+
+@@ lines 199-199 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 200-200 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 201-201 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 202-202 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 203-203 @@
+
+```
+  saveState();
+```
+
+@@ lines 204-204 @@
+
+```
+}
+```
+
+@@ lines 205-205 @@ (deleted)
+
+@@ lines 206-206 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 207-207 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 208-208 @@
+
+```
+}
+```
+
+@@ lines 209-209 @@ (deleted)
+
+@@ lines 210-210 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 211-211 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 212-212 @@
+
+```
+}
+```
+
+@@ lines 213-213 @@ (deleted)
+
+@@ lines 214-214 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 215-215 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 216-216 @@
+
+```
+}
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 219-219 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 220-220 @@
+
+```
+}
+```
+
+@@ lines 221-221 @@ (deleted)
+
+@@ lines 222-222 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 223-223 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 224-224 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 225-225 @@
+
+```
+  saveState();
+```
+
+@@ lines 226-226 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 227-227 @@
+
+```
+  return true;
+```
+
+@@ lines 228-228 @@
+
+```
+}
+```
+
+@@ lines 229-229 @@ (deleted)
+
+@@ lines 230-230 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 231-231 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 232-232 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 233-233 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 234-234 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 235-235 @@
+
+```
+  saveState();
+```
+
+@@ lines 236-236 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 237-237 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 238-238 @@
+
+```
+  }));
+```
+
+@@ lines 239-239 @@
+
+```
+  return true;
+```
+
+@@ lines 240-240 @@
+
+```
+}
+```
+
+@@ lines 241-241 @@ (deleted)
+
+@@ lines 242-242 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 243-243 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 244-244 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 245-245 @@
+
+```
+  saveState();
+```
+
+@@ lines 246-246 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 247-247 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 248-248 @@
+
+```
+  }));
+```
+
+@@ lines 249-249 @@
+
+```
+  return true;
+```
+
+@@ lines 250-250 @@
+
+```
+}
+```
+
+@@ lines 251-251 @@ (deleted)
+
+@@ lines 252-252 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 253-253 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 254-254 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 255-255 @@
+
+```
+  saveState();
+```
+
+@@ lines 256-256 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 257-257 @@
+
+```
+  return true;
+```
+
+@@ lines 258-258 @@
+
+```
+}
+```
+
+@@ lines 259-259 @@ (deleted)
+
+@@ lines 260-260 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 261-261 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 262-262 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 263-263 @@
+
+```
+  saveState();
+```
+
+@@ lines 264-264 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 265-265 @@
+
+```
+  return true;
+```
+
+@@ lines 266-266 @@
+
+```
+}
+```
+
+@@ lines 267-267 @@ (deleted)
+
+@@ lines 268-268 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 269-269 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 270-270 @@
+
+```
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 271-271 @@
+
+```
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 272-272 @@
+
+```
+  saveState();
+```
+
+@@ lines 273-273 @@
+
+```
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 274-274 @@
+
+```
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 275-275 @@
+
+```
+  return true;
+```
+
+@@ lines 276-276 @@
+
+```
+}
+```
+
+@@ lines 277-277 @@ (deleted)
+
+@@ lines 278-278 @@
+
+```
+export function isBossDefeated() {
+```
+
+@@ lines 279-279 @@
+
+```
+  return Boolean(state.bossDefeated);
+```
+
+@@ lines 280-280 @@
+
+```
+}
+```
+
+@@ lines 281-281 @@ (deleted)
+
+@@ lines 282-282 @@
+
+```
+export function isResumeRewardUnlocked() {
+```
+
+@@ lines 283-283 @@
+
+```
+  return Boolean(state.resumeRewardUnlocked);
+```
+
+@@ lines 284-284 @@
+
+```
+}
+```
+
+@@ lines 285-285 @@ (deleted)
+
+@@ lines 286-286 @@
+
+```
+export function unlockBossReward({ skipped = false } = {}) {
+```
+
+@@ lines 287-287 @@
+
+```
+  if (state.bossDefeated && state.resumeRewardUnlocked) return false;
+```
+
+@@ lines 288-288 @@
+
+```
+  state.bossDefeated = true;
+```
+
+@@ lines 289-289 @@
+
+```
+  state.resumeRewardUnlocked = true;
+```
+
+@@ lines 290-290 @@
+
+```
+  state.miniGamesCompleted = [...new Set([...state.miniGamesCompleted, "bug-hunt"])];
+```
+
+@@ lines 291-291 @@ (deleted)
+
+@@ lines 292-292 @@
+
+```
+  saveState();
+```
+
+@@ lines 293-293 @@
+
+```
+  window.dispatchEvent(new CustomEvent("boss:defeated", { detail: { skipped, gameId: "bug-hunt" } }));
+```
+
+@@ lines 294-294 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId: "bug-hunt", skipped } }));
+```
+
+@@ lines 295-295 @@
+
+```
+  addXP(skipped ? 10 : 50, skipped ? "Boss skipped" : "Bug Slayer: Boss defeated");
+```
+
+@@ lines 296-296 @@
+
+```
+
+  return true;
+```
+
+@@ lines 297-297 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **achievements.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+export const achievements = [
+```
+
+@@ lines 2-2 @@
+
+```
+  {
+```
+
+@@ lines 3-3 @@
+
+```
+    id: "first-steps",
+```
+
+@@ lines 4-4 @@
+
+```
+    title: "First Steps",
+```
+
+@@ lines 5-5 @@
+
+```
+    hint: "Start or continue your portfolio game.",
+```
+
+@@ lines 6-6 @@
+
+```
+    icon: "01",
+```
+
+@@ lines 7-7 @@
+
+```
+    xpReward: 10,
+```
+
+@@ lines 8-8 @@
+
+```
+  },
+```
+
+@@ lines 9-9 @@
+
+```
+  {
+```
+
+@@ lines 10-10 @@
+
+```
+    id: "skill-collector",
+```
+
+@@ lines 11-11 @@
+
+```
+    title: "Skill Collector",
+```
+
+@@ lines 12-12 @@
+
+```
+    hint: "Unlock 5 skill nodes.",
+```
+
+@@ lines 13-13 @@
+
+```
+    icon: "05",
+```
+
+@@ lines 14-14 @@
+
+```
+    xpReward: 20,
+```
+
+@@ lines 15-15 @@
+
+```
+  },
+```
+
+@@ lines 16-16 @@
+
+```
+  {
+```
+
+@@ lines 17-17 @@
+
+```
+    id: "quest-reader",
+```
+
+@@ lines 18-18 @@
+
+```
+    title: "Quest Reader",
+```
+
+@@ lines 19-19 @@
+
+```
+    hint: "Open every quest in the Quest Log.",
+```
+
+@@ lines 20-20 @@
+
+```
+    icon: "QL",
+```
+
+@@ lines 21-21 @@
+
+```
+    xpReward: 25,
+```
+
+@@ lines 22-22 @@
+
+```
+  },
+```
+
+@@ lines 23-23 @@
+
+```
+  {
+```
+
+@@ lines 24-24 @@
+
+```
+    id: "explorer",
+```
+
+@@ lines 25-25 @@
+
+```
+    title: "Explorer",
+```
+
+@@ lines 26-26 @@
+
+```
+    hint: "Visit Home, About, and Projects.",
+```
+
+@@ lines 27-27 @@
+
+```
+    icon: "EX",
+```
+
+@@ lines 28-28 @@
+
+```
+    xpReward: 20,
+```
+
+@@ lines 29-29 @@
+
+```
+  },
+```
+
+@@ lines 30-30 @@
+
+```
+  {
+```
+
+@@ lines 31-31 @@
+
+```
+    id: "night-owl",
+```
+
+@@ lines 32-32 @@
+
+```
+    title: "Night Owl",
+```
+
+@@ lines 33-33 @@
+
+```
+    hint: "Visit the portfolio between 22:00 and 05:00.",
+```
+
+@@ lines 34-34 @@
+
+```
+    icon: "NO",
+```
+
+@@ lines 35-35 @@
+
+```
+    xpReward: 15,
+```
+
+@@ lines 36-36 @@
+
+```
+  },
+```
+
+@@ lines 37-37 @@
+
+```
+  {
+```
+
+@@ lines 38-38 @@
+
+```
+    id: "curious-mind",
+```
+
+@@ lines 39-39 @@
+
+```
+    title: "Curious Mind",
+```
+
+@@ lines 40-40 @@
+
+```
+    hint: "Open details for 3 projects.",
+```
+
+@@ lines 41-41 @@
+
+```
+    icon: "03",
+```
+
+@@ lines 42-42 @@
+
+```
+    xpReward: 20,
+```
+
+@@ lines 43-43 @@
+
+```
+  },
+```
+
+@@ lines 44-44 @@
+
+```
+  {
+```
+
+@@ lines 45-45 @@
+
+```
+    id: "level-two",
+```
+
+@@ lines 46-46 @@
+
+```
+    title: "Level Two",
+```
+
+@@ lines 47-47 @@
+
+```
+    hint: "Reach level 2.",
+```
+
+@@ lines 48-48 @@
+
+```
+    icon: "L2",
+```
+
+@@ lines 49-49 @@
+
+```
+    xpReward: 15,
+```
+
+@@ lines 50-50 @@
+
+```
+  },
+```
+
+@@ lines 51-51 @@
+
+```
+  {
+```
+
+@@ lines 52-52 @@
+
+```
+    id: "pathfinder",
+```
+
+@@ lines 53-53 @@
+
+```
+    title: "Pathfinder",
+```
+
+@@ lines 54-54 @@
+
+```
+    hint: "Complete a mini-game.",
+```
+
+@@ lines 55-55 @@
+
+```
+    icon: "PG",
+```
+
+@@ lines 56-56 @@
+
+```
+    xpReward: 20,
+```
+
+@@ lines 57-57 @@
+
+```
+  },
+```
+
+@@ lines 58-58 @@
+
+```
+  {
+```
+
+@@ lines 59-59 @@
+
+```
+    id: "secret-seeker",
+```
+
+@@ lines 60-60 @@
+
+```
+    title: "Secret Seeker",
+```
+
+@@ lines 61-61 @@
+
+```
+    hint: "Find a hidden easter egg.",
+```
+
+@@ lines 62-62 @@
+
+```
+    icon: "?",
+```
+
+@@ lines 63-63 @@
+
+```
+    xpReward: 25,
+```
+
+@@ lines 64-64 @@
+
+```
+  },
+```
+
+@@ lines 65-65 @@
+
+```
+  {
+```
+
+@@ lines 66-66 @@
+
+```
+    id: "bug-slayer",
+```
+
+@@ lines 67-67 @@
+
+```
+
+    title: "Bug Slayer",
+```
+
+@@ lines 68-68 @@
+
+```
+
+    hint: "Defeat the Bug Hunt boss.",
+```
+
+@@ lines 69-69 @@
+
+```
+
+    icon: "BS",
+```
+
+@@ lines 70-70 @@
+
+```
+
+    xpReward: 0,
+```
+
+@@ lines 71-71 @@
+
+```
+
+  },
+```
+
+@@ lines 72-72 @@
+
+```
+
+];
+```
+
+@@ lines 73-73 @@
+
+```
+
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `achievements.js`, lines 48 to 73
+
+**Input:**
+
+- endLine: `90`
+- filePath: `e:\z\amahala\js\data\achievements.js`
+- startLine: `48`
+
+**Result:**
+
+```
+    icon: "L2",
+    xpReward: 15,
+  },
+  {
+    id: "pathfinder",
+    title: "Pathfinder",
+    hint: "Complete a mini-game.",
+    icon: "PG",
+    xpReward: 20,
+  },
+  {
+    id: "secret-seeker",
+    title: "Secret Seeker",
+    hint: "Find a hidden easter egg.",
+    icon: "?",
+    xpReward: 25,
+  },
+  {
+    id: "bug-slayer",
+    title: "Bug Slayer",
+    hint: "Defeat the Bug Hunt boss.",
+    icon: "BS",
+    xpReward: 0,
+  },
+];
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **achievements.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { achievements } from "../data/achievements.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import {
+```
+
+@@ lines 5-5 @@
+
+```
+  getClaimedQuestIds,
+```
+
+@@ lines 6-6 @@
+
+```
+  getGameState,
+```
+
+@@ lines 7-7 @@
+
+```
+  getOpenedProjectIds,
+```
+
+@@ lines 8-8 @@
+
+```
+  getUnlockedAchievementIds,
+```
+
+@@ lines 9-9 @@
+
+```
+  getUnlockedSkillIds,
+```
+
+@@ lines 10-10 @@
+
+```
+  getVisitedPages,
+```
+
+@@ lines 11-11 @@
+
+```
+  setAchievementTotal,
+```
+
+@@ lines 12-12 @@
+
+```
+  unlockAchievement,
+```
+
+@@ lines 13-13 @@
+
+```
+} from "./xp.js";
+```
+
+@@ lines 14-14 @@
+
+```
+import { showAchievementToast } from "./toast.js";
+```
+
+@@ lines 15-15 @@ (deleted)
+
+@@ lines 16-16 @@
+
+```
+const grid = document.querySelector("[data-achievement-grid]");
+```
+
+@@ lines 17-17 @@ (deleted)
+
+@@ lines 18-18 @@
+
+```
+function unlock(id) {
+```
+
+@@ lines 19-19 @@
+
+```
+  const achievement = achievements.find((item) => item.id === id);
+```
+
+@@ lines 20-20 @@
+
+```
+  if (!achievement || !unlockAchievement(id, achievement.xpReward)) return;
+```
+
+@@ lines 21-21 @@
+
+```
+  showAchievementToast(achievement.title);
+```
+
+@@ lines 22-22 @@
+
+```
+  render();
+```
+
+@@ lines 23-23 @@
+
+```
+}
+```
+
+@@ lines 24-24 @@ (deleted)
+
+@@ lines 25-25 @@
+
+```
+function evaluate() {
+```
+
+@@ lines 26-26 @@
+
+```
+  const state = getGameState();
+```
+
+@@ lines 27-27 @@ (deleted)
+
+@@ lines 28-28 @@
+
+```
+  if (state.started || state.firstVisitAwarded) unlock("first-steps");
+```
+
+@@ lines 29-29 @@
+
+```
+  if (getUnlockedSkillIds().length >= 5) unlock("skill-collector");
+```
+
+@@ lines 30-30 @@
+
+```
+  if (getClaimedQuestIds().length >= quests.length) unlock("quest-reader");
+```
+
+@@ lines 31-31 @@ (deleted)
+
+@@ lines 32-32 @@
+
+```
+  const visited = new Set(getVisitedPages());
+```
+
+@@ lines 33-33 @@
+
+```
+  if (["index.html", "about.html", "projects.html"].every((page) => visited.has(page))) {
+```
+
+@@ lines 34-34 @@
+
+```
+    unlock("explorer");
+```
+
+@@ lines 35-35 @@
+
+```
+  }
+```
+
+@@ lines 36-36 @@ (deleted)
+
+@@ lines 37-37 @@
+
+```
+  const hour = new Date().getHours();
+```
+
+@@ lines 38-38 @@
+
+```
+  if (hour >= 22 || hour < 5) unlock("night-owl");
+```
+
+@@ lines 39-39 @@
+
+```
+  if (getOpenedProjectIds().length >= 3) unlock("curious-mind");
+```
+
+@@ lines 40-40 @@
+
+```
+  if (state.xp >= 40) unlock("level-two");
+```
+
+@@ lines 41-41 @@
+
+```
+  if (state.bossDefeated) unlock("bug-slayer");
+```
+
+@@ lines 42-42 @@
+
+```
+  if (state.easterEggsFound?.length > 0) unlock("secret-seeker");
+```
+
+@@ lines 43-43 @@
+
+```
+}
+```
+
+@@ lines 44-44 @@ (deleted)
+
+@@ lines 45-45 @@
+
+```
+export function render() {
+```
+
+@@ lines 46-46 @@
+
+```
+  if (!grid) return;
+```
+
+@@ lines 47-47 @@
+
+```
+  const unlocked = new Set(getUnlockedAchievementIds());
+```
+
+@@ lines 48-48 @@
+
+```
+  grid.replaceChildren();
+```
+
+@@ lines 49-49 @@ (deleted)
+
+@@ lines 50-50 @@
+
+```
+  for (const achievement of achievements) {
+```
+
+@@ lines 51-51 @@
+
+```
+    const card = document.createElement("article");
+```
+
+@@ lines 52-52 @@
+
+```
+    card.className = `achievement-badge ${unlocked.has(achievement.id) ? "is-unlocked" : "is-locked"}`;
+```
+
+@@ lines 53-53 @@ (deleted)
+
+@@ lines 54-54 @@
+
+```
+    const icon = document.createElement("div");
+```
+
+@@ lines 55-55 @@
+
+```
+    icon.className = "achievement-icon";
+```
+
+@@ lines 56-56 @@
+
+```
+    icon.setAttribute("aria-hidden", "true");
+```
+
+@@ lines 57-57 @@
+
+```
+    icon.textContent = unlocked.has(achievement.id) ? achievement.icon : "?";
+```
+
+@@ lines 58-58 @@ (deleted)
+
+@@ lines 59-59 @@
+
+```
+    const title = document.createElement("h3");
+```
+
+@@ lines 60-60 @@
+
+```
+    title.textContent = unlocked.has(achievement.id) ? achievement.title : "Locked";
+```
+
+@@ lines 61-61 @@ (deleted)
+
+@@ lines 62-62 @@
+
+```
+    const hint = document.createElement("p");
+```
+
+@@ lines 63-63 @@
+
+```
+    hint.textContent = unlocked.has(achievement.id)
+```
+
+@@ lines 64-64 @@
+
+```
+      ? `${achievement.title} · +${achievement.xpReward} XP`
+```
+
+@@ lines 65-65 @@
+
+```
+      : achievement.hint;
+```
+
+@@ lines 66-66 @@ (deleted)
+
+@@ lines 67-67 @@
+
+```
+    card.append(icon, title, hint);
+```
+
+@@ lines 68-68 @@
+
+```
+    grid.append(card);
+```
+
+@@ lines 69-69 @@
+
+```
+  }
+```
+
+@@ lines 70-70 @@
+
+```
+}
+```
+
+@@ lines 71-71 @@ (deleted)
+
+@@ lines 72-72 @@
+
+```
+export function initAchievements() {
+```
+
+@@ lines 73-73 @@
+
+```
+  if (!grid) return;
+```
+
+@@ lines 74-74 @@
+
+```
+  setAchievementTotal(achievements.length);
+```
+
+@@ lines 75-75 @@
+
+```
+  render();
+```
+
+@@ lines 76-76 @@
+
+```
+  evaluate();
+```
+
+@@ lines 77-77 @@
+
+```
+  render();
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+  window.addEventListener("xp:change", evaluate);
+```
+
+@@ lines 80-80 @@
+
+```
+  window.addEventListener("level:up", evaluate);
+```
+
+@@ lines 81-81 @@
+
+```
+  window.addEventListener("skill:unlocked", evaluate);
+```
+
+@@ lines 82-82 @@
+
+```
+  window.addEventListener("quest:opened", evaluate);
+```
+
+@@ lines 83-83 @@
+
+```
+  window.addEventListener("project:recorded", evaluate);
+```
+
+@@ lines 84-84 @@
+
+```
+  window.addEventListener("page:visited", evaluate);
+```
+
+@@ lines 85-85 @@
+
+```
+  window.addEventListener("minigame:completed", evaluate);
+```
+
+@@ lines 86-86 @@
+
+```
+  window.addEventListener("easteregg:found", evaluate);
+```
+
+@@ lines 87-87 @@
+
+```
+  window.addEventListener("game:unlocked", () => {
+```
+
+@@ lines 88-88 @@
+
+```
+    for (const achievement of achievements) unlockAchievement(achievement.id, 0);
+```
+
+@@ lines 89-89 @@
+
+```
+    render();
+```
+
+@@ lines 90-90 @@
+
+```
+  });
+```
+
+@@ lines 91-91 @@
+
+```
+
+}
+```
+
+@@ lines 92-92 @@
+
+```
+
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="create_file"><details>
+<summary>Tool use: **create_file**</summary>
+
+Created `minigame.js`
+
+**Input:**
+
+- content:
+
+```
+import { profile } from "../data/profile.js";
+import { skills } from "../data/skills.js";
+import { quests } from "../data/quests.js";
+import {
+  addXP,
+  isBossDefeated,
+  isResumeRewardUnlocked,
+  unlockBossReward,
+  unlockAchievement,
+} from "./xp.js";
+import { launchConfetti } from "./confetti.js";
+import { showAchievementToast, showToast } from "./toast.js";
+
+const TARGET_SCORE = 20;
+let running = false;
+let ended = false;
+let score = 0;
+let seconds = 30;
+let spawnTimer = null;
+let countdownTimer = null;
+let spawnInterval = 650;
+
+function createResumeReward(container) {
+  container.replaceChildren();
+  container.className = "resume-reward";
+
+  const heading = document.createElement("div");
+  heading.className = "resume-reward-heading";
+  const title = document.createElement("h3");
+  title.textContent = "Resume Reward";
+  const download = document.createElement("a");
+  download.className = "button";
+  download.href = "assets/docs/resume.pdf";
+  download.download = "Maharram-Verdiyev-Resume.pdf";
+  download.textContent = "Download PDF";
+  heading.append(title, download);
+
+  const print = document.createElement("article");
+  print.className = "print-resume";
+  print.setAttribute("aria-label", "Printable resume summary");
+
+  const identity = document.createElement("header");
+  identity.className = "print-resume-header";
+  const name = document.createElement("h2");
+  name.textContent = profile.name;
+  const tagline = document.createElement("p");
+  tagline.textContent = profile.tagline;
+  identity.append(name, tagline);
+
+  const education = document.createElement("section");
+  const educationTitle = document.createElement("h3");
+  educationTitle.textContent = "Education";
+  const educationText = document.createElement("p");
+  educationText.textContent = `${profile.education.status}: ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`;
+  education.append(educationTitle, educationText);
+
+  const skillsSection = document.createElement("section");
+  const skillsTitle = document.createElement("h3");
+  skillsTitle.textContent = "Skills";
+  const skillsText = document.createElement("p");
+  skillsText.textContent = [...skills.areas, ...skills.tools].join(" · ");
+  skillsSection.append(skillsTitle, skillsText);
+
+  const languages = document.createElement("section");
+  const languagesTitle = document.createElement("h3");
+  languagesTitle.textContent = "Languages";
+  const languagesText = document.createElement("p");
+  languagesText.textContent = skills.languages.map((item) => `${item.name} ${item.level}`).join(" · ");
+  languages.append(languagesTitle, languagesText);
+
+  const activities = document.createElement("section");
+  const activitiesTitle = document.createElement("h3");
+  activitiesTitle.textContent = "Activities";
+  const activityList = document.createElement("ul");
+  for (const quest of quests) {
+    const item = document.createElement("li");
+    item.textContent = `${quest.title} — ${quest.period}; ${quest.description}`;
+    activityList.append(item);
+  }
+  activities.append(activitiesTitle, activityList);
+
+  const links = document.createElement("section");
+  const linksTitle = document.createElement("h3");
+  linksTitle.textContent = "Links";
+  const linksList = document.createElement("ul");
+  for (const [label, url] of Object.entries(profile.links)) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = `${label === "github" ? "GitHub" : "LinkedIn"}: ${url}`;
+    item.append(link);
+    linksList.append(item);
+  }
+  links.append(linksList);
+  links.prepend(linksTitle);
+
+  print.append(identity, education, skillsSection, languages, activities, links);
+  container.append(heading, print);
+}
+
+function defeatBoss(arena, status, reward, skipped = false) {
+  running = false;
+  ended = true;
+  window.clearInterval(spawnTimer);
+  window.clearInterval(countdownTimer);
+  arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+  unlockBossReward({ skipped });
+  unlockAchievement("bug-slayer", 0);
+  showAchievementToast("Bug Slayer");
+  launchConfetti();
+  status.textContent = skipped ? "Boss skipped — reward unlocked." : "Boss defeated!";
+  arena.classList.add("is-defeated");
+  reward.hidden = false;
+  createResumeReward(reward);
+}
+
+export function initMiniGame() {
+  const boss = document.querySelector("[data-boss-fight]");
+  if (!boss) return;
+
+  boss.className = "boss-fight";
+  const intro = document.createElement("div");
+  intro.className = "boss-intro";
+  const title = document.createElement("h3");
+  title.textContent = "BUG HUNT";
+  const instructions = document.createElement("p");
+  instructions.textContent = `Squash bugs for +1. Avoid feature decals: they subtract 2. Reach ${TARGET_SCORE} before time expires.`;
+  intro.append(title, instructions);
+
+  const hud = document.createElement("div");
+  hud.className = "boss-hud";
+  const scoreLabel = document.createElement("strong");
+  scoreLabel.textContent = "Score: 0";
+  const timerLabel = document.createElement("strong");
+  timerLabel.textContent = "Time: 30";
+  const status = document.createElement("p");
+  status.className = "boss-status";
+  status.setAttribute("aria-live", "polite");
+  hud.append(scoreLabel, timerLabel);
+
+  const arena = document.createElement("div");
+  arena.className = "bug-arena";
+  arena.setAttribute("role", "group");
+  arena.setAttribute("aria-label", "Bug Hunt game arena");
+
+  const controls = document.createElement("div");
+  controls.className = "boss-controls";
+  const start = document.createElement("button");
+  start.type = "button";
+  start.className = "button";
+  start.textContent = "Start";
+  const skip = document.createElement("button");
+  skip.type = "button";
+  skip.className = "boss-skip";
+  skip.textContent = "Skip boss and unlock reward";
+  controls.append(start, skip);
+
+  const reward = document.createElement("div");
+  reward.dataset.resumeReward = "";
+  reward.hidden = true;
+
+  boss.append(intro, hud, status, arena, controls, reward);
+
+  function stopTimers() {
+    window.clearInterval(spawnTimer);
+    window.clearInterval(countdownTimer);
+  }
+
+  function spawnTarget() {
+    if (!running || document.hidden) return;
+    const target = document.createElement("button");
+    const decoy = Math.random() < 0.28;
+    target.type = "button";
+    target.className = `bug-target ${decoy ? "is-feature" : "is-bug"}`;
+    target.textContent = decoy ? "FEATURE" : "BUG";
+    target.setAttribute("aria-label", decoy ? "Feature decoy, subtract 2 points" : "Squash bug, add 1 point");
+
+    const inset = 8;
+    target.style.left = `${inset + Math.random() * 84}%`;
+    target.style.top = `${inset + Math.random() * 74}%`;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.style.setProperty("--bug-duration", reducedMotion ? "7000ms" : "2800ms");
+
+    target.addEventListener("click", () => {
+      if (!running) return;
+      score = Math.max(0, score + (decoy ? -2 : 1));
+      scoreLabel.textContent = `Score: ${score}`;
+      target.remove();
+      if (score >= TARGET_SCORE) defeatBoss(arena, status, reward, false);
+    });
+
+    arena.append(target);
+    window.setTimeout(() => target.remove(), reducedMotion ? 7000 : 2800);
+  }
+
+  function startGame() {
+    stopTimers();
+    arena.replaceChildren();
+    arena.classList.remove("is-defeated");
+    running = true;
+    ended = false;
+    score = 0;
+    seconds = 30;
+    scoreLabel.textContent = "Score: 0";
+    timerLabel.textContent = "Time: 30";
+    status.textContent = "Hunt started.";
+    start.textContent = "Retry";
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    spawnInterval = reducedMotion ? 950 : 650;
+    spawnTarget();
+    spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+    countdownTimer = window.setInterval(() => {
+      if (document.hidden) return;
+      seconds -= 1;
+      timerLabel.textContent = `Time: ${seconds}`;
+      if (seconds <= 0) {
+        running = false;
+        stopTimers();
+        arena.queryments?.();
+        arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+        status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+        start.textContent = "Retry";
+      }
+    }, 1000);
+  }
+
+  start.addEventListener("click", startGame);
+  skip.addEventListener("click", () => defeatBoss(arena, status, reward, true));
+  document.addEventListener("visibilitychange", () => {
+    if (!running) return;
+    if (document.hidden) {
+      stopTimers();
+      status.textContent = "Paused while tab is hidden.";
+    } else {
+      status.textContent = "Resumed.";
+      spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+      countdownTimer = window.setInterval(() => {
+        if (document.hidden) return;
+        seconds -= 1;
+        timerLabel.textContent = `Time: ${seconds}`;
+        if (seconds <= 0) {
+          running = false;
+          stopTimers();
+          arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+          status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+        }
+      }, 1000);
+    }
+  });
+
+  if (isBossDefeated() || isResumeRewardUnlocked()) {
+    arena.classList.add("is-defeated");
+    status.textContent = "Boss defeated — reward unlocked.";
+    reward.hidden = false;
+    start.textContent = "Retry";
+    createResumeReward(reward);
+  }
+}
+
+```
+
+- filePath: `e:\z\amahala\js\game\minigame.js`
+
+**Result:**
+
+```
+The following files were successfully edited:
+e:\z\amahala\js\game\minigame.js
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **minigame.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+import { skills } from "../data/skills.js";
+import { quests } from "../data/quests.js";
+import {
+  addXP,
+  isBossDefeated,
+  isResumeRewardUnlocked,
+  unlockBossReward,
+  unlockAchievement,
+} from "./xp.js";
+import { launchConfetti } from "./confetti.js";
+import { showAchievementToast, showToast } from "./toast.js";
+
+const TARGET_SCORE = 20;
+let running = false;
+let ended = false;
+let score = 0;
+let seconds = 30;
+let spawnTimer = null;
+let countdownTimer = null;
+let spawnInterval = 650;
+
+function createResumeReward(container) {
+  container.replaceChildren();
+  container.className = "resume-reward";
+
+  const heading = document.createElement("div");
+  heading.className = "resume-reward-heading";
+  const title = document.createElement("h3");
+  title.textContent = "Resume Reward";
+  const download = document.createElement("a");
+  download.className = "button";
+  download.href = "assets/docs/resume.pdf";
+  download.download = "Maharram-Verdiyev-Resume.pdf";
+  download.textContent = "Download PDF";
+  heading.append(title, download);
+
+  const print = document.createElement("article");
+  print.className = "print-resume";
+  print.setAttribute("aria-label", "Printable resume summary");
+
+  const identity = document.createElement("header");
+  identity.className = "print-resume-header";
+  const name = document.createElement("h2");
+  name.textContent = profile.name;
+  const tagline = document.createElement("p");
+  tagline.textContent = profile.tagline;
+  identity.append(name, tagline);
+
+  const education = document.createElement("section");
+  const educationTitle = document.createElement("h3");
+  educationTitle.textContent = "Education";
+  const educationText = document.createElement("p");
+  educationText.textContent = `${profile.education.status}: ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`;
+  education.append(educationTitle, educationText);
+
+  const skillsSection = document.createElement("section");
+  const skillsTitle = document.createElement("h3");
+  skillsTitle.textContent = "Skills";
+  const skillsText = document.createElement("p");
+  skillsText.textContent = [...skills.areas, ...skills.tools].join(" · ");
+  skillsSection.append(skillsTitle, skillsText);
+
+  const languages = document.createElement("section");
+  const languagesTitle = document.createElement("h3");
+  languagesTitle.textContent = "Languages";
+  const languagesText = document.createElement("p");
+  languagesText.textContent = skills.languages.map((item) => `${item.name} ${item.level}`).join(" · ");
+  languages.append(languagesTitle, languagesText);
+
+  const activities = document.createElement("section");
+  const activitiesTitle = document.createElement("h3");
+  activitiesTitle.textContent = "Activities";
+  const activityList = document.createElement("ul");
+  for (const quest of quests) {
+    const item = document.createElement("li");
+    item.textContent = `${quest.title} — ${quest.period}; ${quest.description}`;
+    activityList.append(item);
+  }
+  activities.append(activitiesTitle, activityList);
+
+  const links = document.createElement("section");
+  const linksTitle = document.createElement("h3");
+  linksTitle.textContent = "Links";
+  const linksList = document.createElement("ul");
+  for (const [label, url] of Object.entries(profile.links)) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = `${label === "github" ? "GitHub" : "LinkedIn"}: ${url}`;
+    item.append(link);
+    linksList.append(item);
+  }
+  links.append(linksList);
+  links.prepend(linksTitle);
+
+  print.append(identity, education, skillsSection, languages, activities, links);
+  container.append(heading, print);
+}
+
+function defeatBoss(arena, status, reward, skipped = false) {
+  running = false;
+  ended = true;
+  window.clearInterval(spawnTimer);
+  window.clearInterval(countdownTimer);
+  arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+  unlockBossReward({ skipped });
+  unlockAchievement("bug-slayer", 0);
+  showAchievementToast("Bug Slayer");
+  launchConfetti();
+  status.textContent = skipped ? "Boss skipped — reward unlocked." : "Boss defeated!";
+  arena.classList.add("is-defeated");
+  reward.hidden = false;
+  createResumeReward(reward);
+}
+
+export function initMiniGame() {
+  const boss = document.querySelector("[data-boss-fight]");
+  if (!boss) return;
+
+  boss.className = "boss-fight";
+  const intro = document.createElement("div");
+  intro.className = "boss-intro";
+  const title = document.createElement("h3");
+  title.textContent = "BUG HUNT";
+  const instructions = document.createElement("p");
+  instructions.textContent = `Squash bugs for +1. Avoid feature decals: they subtract 2. Reach ${TARGET_SCORE} before time expires.`;
+  intro.append(title, instructions);
+
+  const hud = document.createElement("div");
+  hud.className = "boss-hud";
+  const scoreLabel = document.createElement("strong");
+  scoreLabel.textContent = "Score: 0";
+  const timerLabel = document.createElement("strong");
+  timerLabel.textContent = "Time: 30";
+  const status = document.createElement("p");
+  status.className = "boss-status";
+  status.setAttribute("aria-live", "polite");
+  hud.append(scoreLabel, timerLabel);
+
+  const arena = document.createElement("div");
+  arena.className = "bug-arena";
+  arena.setAttribute("role", "group");
+  arena.setAttribute("aria-label", "Bug Hunt game arena");
+
+  const controls = document.createElement("div");
+  controls.className = "boss-controls";
+  const start = document.createElement("button");
+  start.type = "button";
+  start.className = "button";
+  start.textContent = "Start";
+  const skip = document.createElement("button");
+  skip.type = "button";
+  skip.className = "boss-skip";
+  skip.textContent = "Skip boss and unlock reward";
+  controls.append(start, skip);
+
+  const reward = document.createElement("div");
+  reward.dataset.resumeReward = "";
+  reward.hidden = true;
+
+  boss.append(intro, hud, status, arena, controls, reward);
+
+  function stopTimers() {
+    window.clearInterval(spawnTimer);
+    window.clearInterval(countdownTimer);
+  }
+
+  function spawnTarget() {
+    if (!running || document.hidden) return;
+    const target = document.createElement("button");
+    const decoy = Math.random() < 0.28;
+    target.type = "button";
+    target.className = `bug-target ${decoy ? "is-feature" : "is-bug"}`;
+    target.textContent = decoy ? "FEATURE" : "BUG";
+    target.setAttribute("aria-label", decoy ? "Feature decoy, subtract 2 points" : "Squash bug, add 1 point");
+
+    const inset = 8;
+    target.style.left = `${inset + Math.random() * 84}%`;
+    target.style.top = `${inset + Math.random() * 74}%`;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.style.setProperty("--bug-duration", reducedMotion ? "7000ms" : "2800ms");
+
+    target.addEventListener("click", () => {
+      if (!running) return;
+      score = Math.max(0, score + (decoy ? -2 : 1));
+      scoreLabel.textContent = `Score: ${score}`;
+      target.remove();
+      if (score >= TARGET_SCORE) defeatBoss(arena, status, reward, false);
+    });
+
+    arena.append(target);
+    window.setTimeout(() => target.remove(), reducedMotion ? 7000 : 2800);
+  }
+
+  function startGame() {
+    stopTimers();
+    arena.replaceChildren();
+    arena.classList.remove("is-defeated");
+    running = true;
+    ended = false;
+    score = 0;
+    seconds = 30;
+    scoreLabel.textContent = "Score: 0";
+    timerLabel.textContent = "Time: 30";
+    status.textContent = "Hunt started.";
+    start.textContent = "Retry";
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    spawnInterval = reducedMotion ? 950 : 650;
+    spawnTarget();
+    spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+    countdownTimer = window.setInterval(() => {
+      if (document.hidden) return;
+      seconds -= 1;
+      timerLabel.textContent = `Time: ${seconds}`;
+      if (seconds <= 0) {
+        running = false;
+        stopTimers();
+        arena.queryments?.();
+        arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+        status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+        start.textContent = "Retry";
+      }
+    }, 1000);
+  }
+
+  start.addEventListener("click", startGame);
+  skip.addEventListener("click", () => defeatBoss(arena, status, reward, true));
+  document.addEventListener("visibilitychange", () => {
+    if (!running) return;
+    if (document.hidden) {
+      stopTimers();
+      status.textContent = "Paused while tab is hidden.";
+    } else {
+      status.textContent = "Resumed.";
+      spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+      countdownTimer = window.setInterval(() => {
+        if (document.hidden) return;
+        seconds -= 1;
+        timerLabel.textContent = `Time: ${seconds}`;
+        if (seconds <= 0) {
+          running = false;
+          stopTimers();
+          arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+          status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+        }
+      }, 1000);
+    }
+  });
+
+  if (isBossDefeated() || isResumeRewardUnlocked()) {
+    arena.classList.add("is-defeated");
+    status.textContent = "Boss defeated — reward unlocked.";
+    reward.hidden = false;
+    start.textContent = "Retry";
+    createResumeReward(reward);
+  }
+}
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Before browser validation, I’m correcting a small timeout branch in the game module, then wiring it into the existing Boss section.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `minigame.js`, lines 220 to 260
+
+**Input:**
+
+- endLine: `280`
+- filePath: `e:\z\amahala\js\game\minigame.js`
+- startLine: `220`
+
+**Result:**
+
+```
+        arena.queryments?.();
+        arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+        status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+        start.textContent = "Retry";
+      }
+    }, 1000);
+  }
+
+  start.addEventListener("click", startGame);
+  skip.addEventListener("click", () => defeatBoss(arena, status, reward, true));
+  document.addEventListener("visibilitychange", () => {
+    if (!running) return;
+    if (document.hidden) {
+      stopTimers();
+      status.textContent = "Paused while tab is hidden.";
+    } else {
+      status.textContent = "Resumed.";
+      spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+      countdownTimer = window.setInterval(() => {
+        if (document.hidden) return;
+        seconds -= 1;
+        timerLabel.textContent = `Time: ${seconds}`;
+        if (seconds <= 0) {
+          running = false;
+          stopTimers();
+          arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+          status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+        }
+      }, 1000);
+    }
+  });
+
+  if (isBossDefeated() || isResumeRewardUnlocked()) {
+    arena.classList.add("is-defeated");
+    status.textContent = "Boss defeated — reward unlocked.";
+    reward.hidden = false;
+    start.textContent = "Retry";
+    createResumeReward(reward);
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **minigame.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import {
+```
+
+@@ lines 5-5 @@
+
+```
+  addXP,
+```
+
+@@ lines 6-6 @@
+
+```
+  isBossDefeated,
+```
+
+@@ lines 7-7 @@
+
+```
+  isResumeRewardUnlocked,
+```
+
+@@ lines 8-8 @@
+
+```
+  unlockBossReward,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockAchievement,
+```
+
+@@ lines 10-10 @@
+
+```
+} from "./xp.js";
+```
+
+@@ lines 11-11 @@
+
+```
+import { launchConfetti } from "./confetti.js";
+```
+
+@@ lines 12-12 @@
+
+```
+import { showAchievementToast, showToast } from "./toast.js";
+```
+
+@@ lines 13-13 @@ (deleted)
+
+@@ lines 14-14 @@
+
+```
+const TARGET_SCORE = 20;
+```
+
+@@ lines 15-15 @@
+
+```
+let running = false;
+```
+
+@@ lines 16-16 @@
+
+```
+let ended = false;
+```
+
+@@ lines 17-17 @@
+
+```
+let score = 0;
+```
+
+@@ lines 18-18 @@
+
+```
+let seconds = 30;
+```
+
+@@ lines 19-19 @@
+
+```
+let spawnTimer = null;
+```
+
+@@ lines 20-20 @@
+
+```
+let countdownTimer = null;
+```
+
+@@ lines 21-21 @@
+
+```
+let spawnInterval = 650;
+```
+
+@@ lines 22-22 @@ (deleted)
+
+@@ lines 23-23 @@
+
+```
+function createResumeReward(container) {
+```
+
+@@ lines 24-24 @@
+
+```
+  container.replaceChildren();
+```
+
+@@ lines 25-25 @@
+
+```
+  container.className = "resume-reward";
+```
+
+@@ lines 26-26 @@ (deleted)
+
+@@ lines 27-27 @@
+
+```
+  const heading = document.createElement("div");
+```
+
+@@ lines 28-28 @@
+
+```
+  heading.className = "resume-reward-heading";
+```
+
+@@ lines 29-29 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 30-30 @@
+
+```
+  title.textContent = "Resume Reward";
+```
+
+@@ lines 31-31 @@
+
+```
+  const download = document.createElement("a");
+```
+
+@@ lines 32-32 @@
+
+```
+  download.className = "button";
+```
+
+@@ lines 33-33 @@
+
+```
+  download.href = "assets/docs/resume.pdf";
+```
+
+@@ lines 34-34 @@
+
+```
+  download.download = "Maharram-Verdiyev-Resume.pdf";
+```
+
+@@ lines 35-35 @@
+
+```
+  download.textContent = "Download PDF";
+```
+
+@@ lines 36-36 @@
+
+```
+  heading.append(title, download);
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+  const print = document.createElement("article");
+```
+
+@@ lines 39-39 @@
+
+```
+  print.className = "print-resume";
+```
+
+@@ lines 40-40 @@
+
+```
+  print.setAttribute("aria-label", "Printable resume summary");
+```
+
+@@ lines 41-41 @@ (deleted)
+
+@@ lines 42-42 @@
+
+```
+  const identity = document.createElement("header");
+```
+
+@@ lines 43-43 @@
+
+```
+  identity.className = "print-resume-header";
+```
+
+@@ lines 44-44 @@
+
+```
+  const name = document.createElement("h2");
+```
+
+@@ lines 45-45 @@
+
+```
+  name.textContent = profile.name;
+```
+
+@@ lines 46-46 @@
+
+```
+  const tagline = document.createElement("p");
+```
+
+@@ lines 47-47 @@
+
+```
+  tagline.textContent = profile.tagline;
+```
+
+@@ lines 48-48 @@
+
+```
+  identity.append(name, tagline);
+```
+
+@@ lines 49-49 @@ (deleted)
+
+@@ lines 50-50 @@
+
+```
+  const education = document.createElement("section");
+```
+
+@@ lines 51-51 @@
+
+```
+  const educationTitle = document.createElement("h3");
+```
+
+@@ lines 52-52 @@
+
+```
+  educationTitle.textContent = "Education";
+```
+
+@@ lines 53-53 @@
+
+```
+  const educationText = document.createElement("p");
+```
+
+@@ lines 54-54 @@
+
+```
+  educationText.textContent = `${profile.education.status}: ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`;
+```
+
+@@ lines 55-55 @@
+
+```
+  education.append(educationTitle, educationText);
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+  const skillsSection = document.createElement("section");
+```
+
+@@ lines 58-58 @@
+
+```
+  const skillsTitle = document.createElement("h3");
+```
+
+@@ lines 59-59 @@
+
+```
+  skillsTitle.textContent = "Skills";
+```
+
+@@ lines 60-60 @@
+
+```
+  const skillsText = document.createElement("p");
+```
+
+@@ lines 61-61 @@
+
+```
+  skillsText.textContent = [...skills.areas, ...skills.tools].join(" · ");
+```
+
+@@ lines 62-62 @@
+
+```
+  skillsSection.append(skillsTitle, skillsText);
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  const languages = document.createElement("section");
+```
+
+@@ lines 65-65 @@
+
+```
+  const languagesTitle = document.createElement("h3");
+```
+
+@@ lines 66-66 @@
+
+```
+  languagesTitle.textContent = "Languages";
+```
+
+@@ lines 67-67 @@
+
+```
+  const languagesText = document.createElement("p");
+```
+
+@@ lines 68-68 @@
+
+```
+  languagesText.textContent = skills.languages.map((item) => `${item.name} ${item.level}`).join(" · ");
+```
+
+@@ lines 69-69 @@
+
+```
+  languages.append(languagesTitle, languagesText);
+```
+
+@@ lines 70-70 @@ (deleted)
+
+@@ lines 71-71 @@
+
+```
+  const activities = document.createElement("section");
+```
+
+@@ lines 72-72 @@
+
+```
+  const activitiesTitle = document.createElement("h3");
+```
+
+@@ lines 73-73 @@
+
+```
+  activitiesTitle.textContent = "Activities";
+```
+
+@@ lines 74-74 @@
+
+```
+  const activityList = document.createElement("ul");
+```
+
+@@ lines 75-75 @@
+
+```
+  for (const quest of quests) {
+```
+
+@@ lines 76-76 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 77-77 @@
+
+```
+    item.textContent = `${quest.title} — ${quest.period}; ${quest.description}`;
+```
+
+@@ lines 78-78 @@
+
+```
+    activityList.append(item);
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@
+
+```
+  activities.append(activitiesTitle, activityList);
+```
+
+@@ lines 81-81 @@ (deleted)
+
+@@ lines 82-82 @@
+
+```
+  const links = document.createElement("section");
+```
+
+@@ lines 83-83 @@
+
+```
+  const linksTitle = document.createElement("h3");
+```
+
+@@ lines 84-84 @@
+
+```
+  linksTitle.textContent = "Links";
+```
+
+@@ lines 85-85 @@
+
+```
+  const linksList = document.createElement("ul");
+```
+
+@@ lines 86-86 @@
+
+```
+  for (const [label, url] of Object.entries(profile.links)) {
+```
+
+@@ lines 87-87 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 88-88 @@
+
+```
+    const link = document.createElement("a");
+```
+
+@@ lines 89-89 @@
+
+```
+    link.href = url;
+```
+
+@@ lines 90-90 @@
+
+```
+    link.textContent = `${label === "github" ? "GitHub" : "LinkedIn"}: ${url}`;
+```
+
+@@ lines 91-91 @@
+
+```
+    item.append(link);
+```
+
+@@ lines 92-92 @@
+
+```
+    linksList.append(item);
+```
+
+@@ lines 93-93 @@
+
+```
+  }
+```
+
+@@ lines 94-94 @@
+
+```
+  links.append(linksList);
+```
+
+@@ lines 95-95 @@
+
+```
+  links.prepend(linksTitle);
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+  print.append(identity, education, skillsSection, languages, activities, links);
+```
+
+@@ lines 98-98 @@
+
+```
+  container.append(heading, print);
+```
+
+@@ lines 99-99 @@
+
+```
+}
+```
+
+@@ lines 100-100 @@ (deleted)
+
+@@ lines 101-101 @@
+
+```
+function defeatBoss(arena, status, reward, skipped = false) {
+```
+
+@@ lines 102-102 @@
+
+```
+  running = false;
+```
+
+@@ lines 103-103 @@
+
+```
+  ended = true;
+```
+
+@@ lines 104-104 @@
+
+```
+  window.clearInterval(spawnTimer);
+```
+
+@@ lines 105-105 @@
+
+```
+  window.clearInterval(countdownTimer);
+```
+
+@@ lines 106-106 @@
+
+```
+  arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+```
+
+@@ lines 107-107 @@
+
+```
+  unlockBossReward({ skipped });
+```
+
+@@ lines 108-108 @@
+
+```
+  unlockAchievement("bug-slayer", 0);
+```
+
+@@ lines 109-109 @@
+
+```
+  showAchievementToast("Bug Slayer");
+```
+
+@@ lines 110-110 @@
+
+```
+  launchConfetti();
+```
+
+@@ lines 111-111 @@
+
+```
+  status.textContent = skipped ? "Boss skipped — reward unlocked." : "Boss defeated!";
+```
+
+@@ lines 112-112 @@
+
+```
+  arena.classList.add("is-defeated");
+```
+
+@@ lines 113-113 @@
+
+```
+  reward.hidden = false;
+```
+
+@@ lines 114-114 @@
+
+```
+  createResumeReward(reward);
+```
+
+@@ lines 115-115 @@
+
+```
+}
+```
+
+@@ lines 116-116 @@ (deleted)
+
+@@ lines 117-117 @@
+
+```
+export function initMiniGame() {
+```
+
+@@ lines 118-118 @@
+
+```
+  const boss = document.querySelector("[data-boss-fight]");
+```
+
+@@ lines 119-119 @@
+
+```
+  if (!boss) return;
+```
+
+@@ lines 120-120 @@ (deleted)
+
+@@ lines 121-121 @@
+
+```
+  boss.className = "boss-fight";
+```
+
+@@ lines 122-122 @@
+
+```
+  const intro = document.createElement("div");
+```
+
+@@ lines 123-123 @@
+
+```
+  intro.className = "boss-intro";
+```
+
+@@ lines 124-124 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 125-125 @@
+
+```
+  title.textContent = "BUG HUNT";
+```
+
+@@ lines 126-126 @@
+
+```
+  const instructions = document.createElement("p");
+```
+
+@@ lines 127-127 @@
+
+```
+  instructions.textContent = `Squash bugs for +1. Avoid feature decals: they subtract 2. Reach ${TARGET_SCORE} before time expires.`;
+```
+
+@@ lines 128-128 @@
+
+```
+  intro.append(title, instructions);
+```
+
+@@ lines 129-129 @@ (deleted)
+
+@@ lines 130-130 @@
+
+```
+  const hud = document.createElement("div");
+```
+
+@@ lines 131-131 @@
+
+```
+  hud.className = "boss-hud";
+```
+
+@@ lines 132-132 @@
+
+```
+  const scoreLabel = document.createElement("strong");
+```
+
+@@ lines 133-133 @@
+
+```
+  scoreLabel.textContent = "Score: 0";
+```
+
+@@ lines 134-134 @@
+
+```
+  const timerLabel = document.createElement("strong");
+```
+
+@@ lines 135-135 @@
+
+```
+  timerLabel.textContent = "Time: 30";
+```
+
+@@ lines 136-136 @@
+
+```
+  const status = document.createElement("p");
+```
+
+@@ lines 137-137 @@
+
+```
+  status.className = "boss-status";
+```
+
+@@ lines 138-138 @@
+
+```
+  status.setAttribute("aria-live", "polite");
+```
+
+@@ lines 139-139 @@
+
+```
+  hud.append(scoreLabel, timerLabel);
+```
+
+@@ lines 140-140 @@ (deleted)
+
+@@ lines 141-141 @@
+
+```
+  const arena = document.createElement("div");
+```
+
+@@ lines 142-142 @@
+
+```
+  arena.className = "bug-arena";
+```
+
+@@ lines 143-143 @@
+
+```
+  arena.setAttribute("role", "group");
+```
+
+@@ lines 144-144 @@
+
+```
+  arena.setAttribute("aria-label", "Bug Hunt game arena");
+```
+
+@@ lines 145-145 @@ (deleted)
+
+@@ lines 146-146 @@
+
+```
+  const controls = document.createElement("div");
+```
+
+@@ lines 147-147 @@
+
+```
+  controls.className = "boss-controls";
+```
+
+@@ lines 148-148 @@
+
+```
+  const start = document.createElement("button");
+```
+
+@@ lines 149-149 @@
+
+```
+  start.type = "button";
+```
+
+@@ lines 150-150 @@
+
+```
+  start.className = "button";
+```
+
+@@ lines 151-151 @@
+
+```
+  start.textContent = "Start";
+```
+
+@@ lines 152-152 @@
+
+```
+  const skip = document.createElement("button");
+```
+
+@@ lines 153-153 @@
+
+```
+  skip.type = "button";
+```
+
+@@ lines 154-154 @@
+
+```
+  skip.className = "boss-skip";
+```
+
+@@ lines 155-155 @@
+
+```
+  skip.textContent = "Skip boss and unlock reward";
+```
+
+@@ lines 156-156 @@
+
+```
+  controls.append(start, skip);
+```
+
+@@ lines 157-157 @@ (deleted)
+
+@@ lines 158-158 @@
+
+```
+  const reward = document.createElement("div");
+```
+
+@@ lines 159-159 @@
+
+```
+  reward.dataset.resumeReward = "";
+```
+
+@@ lines 160-160 @@
+
+```
+  reward.hidden = true;
+```
+
+@@ lines 161-161 @@ (deleted)
+
+@@ lines 162-162 @@
+
+```
+  boss.append(intro, hud, status, arena, controls, reward);
+```
+
+@@ lines 163-163 @@ (deleted)
+
+@@ lines 164-164 @@
+
+```
+  function stopTimers() {
+```
+
+@@ lines 165-165 @@
+
+```
+    window.clearInterval(spawnTimer);
+```
+
+@@ lines 166-166 @@
+
+```
+    window.clearInterval(countdownTimer);
+```
+
+@@ lines 167-167 @@
+
+```
+  }
+```
+
+@@ lines 168-168 @@ (deleted)
+
+@@ lines 169-169 @@
+
+```
+  function spawnTarget() {
+```
+
+@@ lines 170-170 @@
+
+```
+    if (!running || document.hidden) return;
+```
+
+@@ lines 171-171 @@
+
+```
+    const target = document.createElement("button");
+```
+
+@@ lines 172-172 @@
+
+```
+    const decoy = Math.random() < 0.28;
+```
+
+@@ lines 173-173 @@
+
+```
+    target.type = "button";
+```
+
+@@ lines 174-174 @@
+
+```
+    target.className = `bug-target ${decoy ? "is-feature" : "is-bug"}`;
+```
+
+@@ lines 175-175 @@
+
+```
+    target.textContent = decoy ? "FEATURE" : "BUG";
+```
+
+@@ lines 176-176 @@
+
+```
+    target.setAttribute("aria-label", decoy ? "Feature decoy, subtract 2 points" : "Squash bug, add 1 point");
+```
+
+@@ lines 177-177 @@ (deleted)
+
+@@ lines 178-178 @@
+
+```
+    const inset = 8;
+```
+
+@@ lines 179-179 @@
+
+```
+    target.style.left = `${inset + Math.random() * 84}%`;
+```
+
+@@ lines 180-180 @@
+
+```
+    target.style.top = `${inset + Math.random() * 74}%`;
+```
+
+@@ lines 181-181 @@
+
+```
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 182-182 @@
+
+```
+    target.style.setProperty("--bug-duration", reducedMotion ? "7000ms" : "2800ms");
+```
+
+@@ lines 183-183 @@ (deleted)
+
+@@ lines 184-184 @@
+
+```
+    target.addEventListener("click", () => {
+```
+
+@@ lines 185-185 @@
+
+```
+      if (!running) return;
+```
+
+@@ lines 186-186 @@
+
+```
+      score = Math.max(0, score + (decoy ? -2 : 1));
+```
+
+@@ lines 187-187 @@
+
+```
+      scoreLabel.textContent = `Score: ${score}`;
+```
+
+@@ lines 188-188 @@
+
+```
+      target.remove();
+```
+
+@@ lines 189-189 @@
+
+```
+      if (score >= TARGET_SCORE) defeatBoss(arena, status, reward, false);
+```
+
+@@ lines 190-190 @@
+
+```
+    });
+```
+
+@@ lines 191-191 @@ (deleted)
+
+@@ lines 192-192 @@
+
+```
+    arena.append(target);
+```
+
+@@ lines 193-193 @@
+
+```
+    window.setTimeout(() => target.remove(), reducedMotion ? 7000 : 2800);
+```
+
+@@ lines 194-194 @@
+
+```
+  }
+```
+
+@@ lines 195-195 @@ (deleted)
+
+@@ lines 196-196 @@
+
+```
+  function startGame() {
+```
+
+@@ lines 197-197 @@
+
+```
+    stopTimers();
+```
+
+@@ lines 198-198 @@
+
+```
+    arena.replaceChildren();
+```
+
+@@ lines 199-199 @@
+
+```
+    arena.classList.remove("is-defeated");
+```
+
+@@ lines 200-200 @@
+
+```
+    running = true;
+```
+
+@@ lines 201-201 @@
+
+```
+    ended = false;
+```
+
+@@ lines 202-202 @@
+
+```
+    score = 0;
+```
+
+@@ lines 203-203 @@
+
+```
+    seconds = 30;
+```
+
+@@ lines 204-204 @@
+
+```
+    scoreLabel.textContent = "Score: 0";
+```
+
+@@ lines 205-205 @@
+
+```
+    timerLabel.textContent = "Time: 30";
+```
+
+@@ lines 206-206 @@
+
+```
+    status.textContent = "Hunt started.";
+```
+
+@@ lines 207-207 @@
+
+```
+    start.textContent = "Retry";
+```
+
+@@ lines 208-208 @@ (deleted)
+
+@@ lines 209-209 @@
+
+```
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 210-210 @@
+
+```
+    spawnInterval = reducedMotion ? 950 : 650;
+```
+
+@@ lines 211-211 @@
+
+```
+    spawnTarget();
+```
+
+@@ lines 212-212 @@
+
+```
+    spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+```
+
+@@ lines 213-213 @@
+
+```
+    countdownTimer = window.setInterval(() => {
+```
+
+@@ lines 214-214 @@
+
+```
+      if (document.hidden) return;
+```
+
+@@ lines 215-215 @@
+
+```
+      seconds -= 1;
+```
+
+@@ lines 216-216 @@
+
+```
+      timerLabel.textContent = `Time: ${seconds}`;
+```
+
+@@ lines 217-217 @@
+
+```
+      if (seconds <= 0) {
+```
+
+@@ lines 218-218 @@
+
+```
+        running = false;
+```
+
+@@ lines 219-219 @@
+
+```
+        stopTimers();
+```
+
+@@ lines 220-220 @@
+
+```
+        status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+```
+
+@@ lines 221-221 @@
+
+```
+        start.textContent = "Retry";
+```
+
+@@ lines 222-222 @@
+
+```
+      }
+```
+
+@@ lines 223-223 @@
+
+```
+    }, 1000);
+```
+
+@@ lines 224-224 @@
+
+```
+  }
+```
+
+@@ lines 225-225 @@ (deleted)
+
+@@ lines 226-226 @@
+
+```
+  start.addEventListener("click", startGame);
+```
+
+@@ lines 227-227 @@
+
+```
+  skip.addEventListener("click", () => defeatBoss(arena, status, reward, true));
+```
+
+@@ lines 228-228 @@
+
+```
+  document.addEventListener("visibilitychange", () => {
+```
+
+@@ lines 229-229 @@
+
+```
+    if (!running) return;
+```
+
+@@ lines 230-230 @@
+
+```
+    if (document.hidden) {
+```
+
+@@ lines 231-231 @@
+
+```
+      stopTimers();
+```
+
+@@ lines 232-232 @@
+
+```
+      status.textContent = "Paused while tab is hidden.";
+```
+
+@@ lines 233-233 @@
+
+```
+    } else {
+```
+
+@@ lines 234-234 @@
+
+```
+      status.textContent = "Resumed.";
+```
+
+@@ lines 235-235 @@
+
+```
+      spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+```
+
+@@ lines 236-236 @@
+
+```
+      countdownTimer = window.setInterval(() => {
+```
+
+@@ lines 237-237 @@
+
+```
+        if (document.hidden) return;
+```
+
+@@ lines 238-238 @@
+
+```
+        seconds -= 1;
+```
+
+@@ lines 239-239 @@
+
+```
+        timerLabel.textContent = `Time: ${seconds}`;
+```
+
+@@ lines 240-240 @@
+
+```
+        if (seconds <= 0) {
+```
+
+@@ lines 241-241 @@
+
+```
+          running = false;
+```
+
+@@ lines 242-242 @@
+
+```
+          stopTimers();
+```
+
+@@ lines 243-243 @@
+
+```
+          status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+```
+
+@@ lines 244-244 @@
+
+```
+        }
+```
+
+@@ lines 245-245 @@
+
+```
+      }, 1000);
+```
+
+@@ lines 246-246 @@
+
+```
+    }
+```
+
+@@ lines 247-247 @@
+
+```
+  });
+```
+
+@@ lines 248-248 @@ (deleted)
+
+@@ lines 249-249 @@
+
+```
+  if (isBossDefeated() || isResumeRewardUnlocked()) {
+```
+
+@@ lines 250-250 @@
+
+```
+    arena.classList.add("is-defeated");
+```
+
+@@ lines 251-251 @@
+
+```
+    status.textContent = "Boss defeated — reward unlocked.";
+```
+
+@@ lines 252-252 @@
+
+```
+    reward.hidden = false;
+```
+
+@@ lines 253-253 @@
+
+```
+    start.textContent = "Retry";
+```
+
+@@ lines 254-254 @@
+
+```
+    createResumeReward(reward);
+```
+
+@@ lines 255-255 @@
+
+```
+  }
+```
+
+@@ lines 256-256 @@
+
+```
+}
+```
+
+@@ lines 257-257 @@ (deleted)
+
+@@ lines 257-261 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **achievements.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { achievements } from "../data/achievements.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import {
+```
+
+@@ lines 5-5 @@
+
+```
+  getClaimedQuestIds,
+```
+
+@@ lines 6-6 @@
+
+```
+  getGameState,
+```
+
+@@ lines 7-7 @@
+
+```
+  getOpenedProjectIds,
+```
+
+@@ lines 8-8 @@
+
+```
+  getUnlockedAchievementIds,
+```
+
+@@ lines 9-9 @@
+
+```
+  getUnlockedSkillIds,
+```
+
+@@ lines 10-10 @@
+
+```
+  getVisitedPages,
+```
+
+@@ lines 11-11 @@
+
+```
+  setAchievementTotal,
+```
+
+@@ lines 12-12 @@
+
+```
+  unlockAchievement,
+```
+
+@@ lines 13-13 @@
+
+```
+} from "./xp.js";
+```
+
+@@ lines 14-14 @@
+
+```
+import { showAchievementToast } from "./toast.js";
+```
+
+@@ lines 15-15 @@ (deleted)
+
+@@ lines 16-16 @@
+
+```
+const grid = document.querySelector("[data-achievement-grid]");
+```
+
+@@ lines 17-17 @@ (deleted)
+
+@@ lines 18-18 @@
+
+```
+function unlock(id) {
+```
+
+@@ lines 19-19 @@
+
+```
+  const achievement = achievements.find((item) => item.id === id);
+```
+
+@@ lines 20-20 @@
+
+```
+  if (!achievement || !unlockAchievement(id, achievement.xpReward)) return;
+```
+
+@@ lines 21-21 @@
+
+```
+  showAchievementToast(achievement.title);
+```
+
+@@ lines 22-22 @@
+
+```
+  render();
+```
+
+@@ lines 23-23 @@
+
+```
+}
+```
+
+@@ lines 24-24 @@ (deleted)
+
+@@ lines 25-25 @@
+
+```
+function evaluate() {
+```
+
+@@ lines 26-26 @@
+
+```
+  const state = getGameState();
+```
+
+@@ lines 27-27 @@ (deleted)
+
+@@ lines 28-28 @@
+
+```
+  if (state.started || state.firstVisitAwarded) unlock("first-steps");
+```
+
+@@ lines 29-29 @@
+
+```
+  if (getUnlockedSkillIds().length >= 5) unlock("skill-collector");
+```
+
+@@ lines 30-30 @@
+
+```
+  if (getClaimedQuestIds().length >= quests.length) unlock("quest-reader");
+```
+
+@@ lines 31-31 @@ (deleted)
+
+@@ lines 32-32 @@
+
+```
+  const visited = new Set(getVisitedPages());
+```
+
+@@ lines 33-33 @@
+
+```
+  if (["index.html", "about.html", "projects.html"].every((page) => visited.has(page))) {
+```
+
+@@ lines 34-34 @@
+
+```
+    unlock("explorer");
+```
+
+@@ lines 35-35 @@
+
+```
+  }
+```
+
+@@ lines 36-36 @@ (deleted)
+
+@@ lines 37-37 @@
+
+```
+  const hour = new Date().getHours();
+```
+
+@@ lines 38-38 @@
+
+```
+  if (hour >= 22 || hour < 5) unlock("night-owl");
+```
+
+@@ lines 39-39 @@
+
+```
+  if (getOpenedProjectIds().length >= 3) unlock("curious-mind");
+```
+
+@@ lines 40-40 @@
+
+```
+  if (state.xp >= 40) unlock("level-two");
+```
+
+@@ lines 41-41 @@
+
+```
+  if (state.bossDefeated) unlock("bug-slayer");
+```
+
+@@ lines 42-42 @@
+
+```
+  if (state.easterEggsFound?.length > 0) unlock("secret-seeker");
+```
+
+@@ lines 43-43 @@
+
+```
+  if (state.miniGamesCompleted?.length > 0) unlock("pathfinder");
+```
+
+@@ lines 44-44 @@
+
+```
+}
+```
+
+@@ lines 45-45 @@ (deleted)
+
+@@ lines 46-46 @@
+
+```
+export function render() {
+```
+
+@@ lines 47-47 @@
+
+```
+  if (!grid) return;
+```
+
+@@ lines 48-48 @@
+
+```
+  const unlocked = new Set(getUnlockedAchievementIds());
+```
+
+@@ lines 49-49 @@
+
+```
+  grid.replaceChildren();
+```
+
+@@ lines 50-50 @@ (deleted)
+
+@@ lines 51-51 @@
+
+```
+  for (const achievement of achievements) {
+```
+
+@@ lines 52-52 @@
+
+```
+    const card = document.createElement("article");
+```
+
+@@ lines 53-53 @@
+
+```
+    card.className = `achievement-badge ${unlocked.has(achievement.id) ? "is-unlocked" : "is-locked"}`;
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+    const icon = document.createElement("div");
+```
+
+@@ lines 56-56 @@
+
+```
+    icon.className = "achievement-icon";
+```
+
+@@ lines 57-57 @@
+
+```
+    icon.setAttribute("aria-hidden", "true");
+```
+
+@@ lines 58-58 @@
+
+```
+    icon.textContent = unlocked.has(achievement.id) ? achievement.icon : "?";
+```
+
+@@ lines 59-59 @@ (deleted)
+
+@@ lines 60-60 @@
+
+```
+    const title = document.createElement("h3");
+```
+
+@@ lines 61-61 @@
+
+```
+    title.textContent = unlocked.has(achievement.id) ? achievement.title : "Locked";
+```
+
+@@ lines 62-62 @@ (deleted)
+
+@@ lines 63-63 @@
+
+```
+    const hint = document.createElement("p");
+```
+
+@@ lines 64-64 @@
+
+```
+    hint.textContent = unlocked.has(achievement.id)
+```
+
+@@ lines 65-65 @@
+
+```
+      ? `${achievement.title} · +${achievement.xpReward} XP`
+```
+
+@@ lines 66-66 @@
+
+```
+      : achievement.hint;
+```
+
+@@ lines 67-67 @@ (deleted)
+
+@@ lines 68-68 @@
+
+```
+    card.append(icon, title, hint);
+```
+
+@@ lines 69-69 @@
+
+```
+    grid.append(card);
+```
+
+@@ lines 70-70 @@
+
+```
+  }
+```
+
+@@ lines 71-71 @@
+
+```
+}
+```
+
+@@ lines 72-72 @@ (deleted)
+
+@@ lines 73-73 @@
+
+```
+export function initAchievements() {
+```
+
+@@ lines 74-74 @@
+
+```
+  if (!grid) return;
+```
+
+@@ lines 75-75 @@
+
+```
+  setAchievementTotal(achievements.length);
+```
+
+@@ lines 76-76 @@
+
+```
+  render();
+```
+
+@@ lines 77-77 @@
+
+```
+  evaluate();
+```
+
+@@ lines 78-78 @@
+
+```
+  render();
+```
+
+@@ lines 79-79 @@ (deleted)
+
+@@ lines 80-80 @@
+
+```
+  window.addEventListener("xp:change", evaluate);
+```
+
+@@ lines 81-81 @@
+
+```
+  window.addEventListener("level:up", evaluate);
+```
+
+@@ lines 82-82 @@
+
+```
+  window.addEventListener("skill:unlocked", evaluate);
+```
+
+@@ lines 83-83 @@
+
+```
+  window.addEventListener("quest:opened", evaluate);
+```
+
+@@ lines 84-84 @@
+
+```
+  window.addEventListener("project:recorded", evaluate);
+```
+
+@@ lines 85-85 @@
+
+```
+  window.addEventListener("page:visited", evaluate);
+```
+
+@@ lines 86-86 @@
+
+```
+  window.addEventListener("minigame:completed", evaluate);
+```
+
+@@ lines 87-87 @@
+
+```
+  window.addEventListener("easteregg:found", evaluate);
+```
+
+@@ lines 88-88 @@
+
+```
+  window.addEventListener("game:unlocked", () => {
+```
+
+@@ lines 89-89 @@
+
+```
+    for (const achievement of achievements) unlockAchievement(achievement.id, 0);
+```
+
+@@ lines 90-90 @@
+
+```
+    render();
+```
+
+@@ lines 91-91 @@
+
+```
+  });
+```
+
+@@ lines 92-92 @@
+
+```
+}
+```
+
+@@ lines 93-93 @@
+
+```
+
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **minigame.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import {
+```
+
+@@ lines 5-5 @@
+
+```
+  addXP,
+```
+
+@@ lines 6-6 @@
+
+```
+  isBossDefeated,
+```
+
+@@ lines 7-7 @@
+
+```
+  isResumeRewardUnlocked,
+```
+
+@@ lines 8-8 @@
+
+```
+  unlockBossReward,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockAchievement,
+```
+
+@@ lines 10-10 @@
+
+```
+} from "./xp.js";
+```
+
+@@ lines 11-11 @@
+
+```
+import { launchConfetti } from "./confetti.js";
+```
+
+@@ lines 12-12 @@
+
+```
+import { showAchievementToast, showToast } from "./toast.js";
+```
+
+@@ lines 13-13 @@ (deleted)
+
+@@ lines 14-14 @@
+
+```
+const TARGET_SCORE = 20;
+```
+
+@@ lines 15-15 @@
+
+```
+let running = false;
+```
+
+@@ lines 16-16 @@
+
+```
+let ended = false;
+```
+
+@@ lines 17-17 @@
+
+```
+let score = 0;
+```
+
+@@ lines 18-18 @@
+
+```
+let seconds = 30;
+```
+
+@@ lines 19-19 @@
+
+```
+let spawnTimer = null;
+```
+
+@@ lines 20-20 @@
+
+```
+let countdownTimer = null;
+```
+
+@@ lines 21-21 @@
+
+```
+let spawnInterval = 650;
+```
+
+@@ lines 22-22 @@ (deleted)
+
+@@ lines 23-23 @@
+
+```
+function createResumeReward(container) {
+```
+
+@@ lines 24-24 @@
+
+```
+  container.replaceChildren();
+```
+
+@@ lines 25-25 @@
+
+```
+  container.className = "resume-reward";
+```
+
+@@ lines 26-26 @@ (deleted)
+
+@@ lines 27-27 @@
+
+```
+  const heading = document.createElement("div");
+```
+
+@@ lines 28-28 @@
+
+```
+  heading.className = "resume-reward-heading";
+```
+
+@@ lines 29-29 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 30-30 @@
+
+```
+  title.textContent = "Resume Reward";
+```
+
+@@ lines 31-31 @@
+
+```
+  const download = document.createElement("a");
+```
+
+@@ lines 32-32 @@
+
+```
+  download.className = "button";
+```
+
+@@ lines 33-33 @@
+
+```
+  download.href = "assets/docs/resume.pdf";
+```
+
+@@ lines 34-34 @@
+
+```
+  download.download = "Maharram-Verdiyev-Resume.pdf";
+```
+
+@@ lines 35-35 @@
+
+```
+  download.textContent = "Download PDF";
+```
+
+@@ lines 36-36 @@
+
+```
+  heading.append(title, download);
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+  const print = document.createElement("article");
+```
+
+@@ lines 39-39 @@
+
+```
+  print.className = "print-resume";
+```
+
+@@ lines 40-40 @@
+
+```
+  print.setAttribute("aria-label", "Printable resume summary");
+```
+
+@@ lines 41-41 @@ (deleted)
+
+@@ lines 42-42 @@
+
+```
+  const identity = document.createElement("header");
+```
+
+@@ lines 43-43 @@
+
+```
+  identity.className = "print-resume-header";
+```
+
+@@ lines 44-44 @@
+
+```
+  const name = document.createElement("h2");
+```
+
+@@ lines 45-45 @@
+
+```
+  name.textContent = profile.name;
+```
+
+@@ lines 46-46 @@
+
+```
+  const tagline = document.createElement("p");
+```
+
+@@ lines 47-47 @@
+
+```
+  tagline.textContent = profile.tagline;
+```
+
+@@ lines 48-48 @@
+
+```
+  identity.append(name, tagline);
+```
+
+@@ lines 49-49 @@ (deleted)
+
+@@ lines 50-50 @@
+
+```
+  const education = document.createElement("section");
+```
+
+@@ lines 51-51 @@
+
+```
+  const educationTitle = document.createElement("h3");
+```
+
+@@ lines 52-52 @@
+
+```
+  educationTitle.textContent = "Education";
+```
+
+@@ lines 53-53 @@
+
+```
+  const educationText = document.createElement("p");
+```
+
+@@ lines 54-54 @@
+
+```
+  educationText.textContent = `${profile.education.status}: ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`;
+```
+
+@@ lines 55-55 @@
+
+```
+  education.append(educationTitle, educationText);
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+  const skillsSection = document.createElement("section");
+```
+
+@@ lines 58-58 @@
+
+```
+  const skillsTitle = document.createElement("h3");
+```
+
+@@ lines 59-59 @@
+
+```
+  skillsTitle.textContent = "Skills";
+```
+
+@@ lines 60-60 @@
+
+```
+  const skillsText = document.createElement("p");
+```
+
+@@ lines 61-61 @@
+
+```
+  skillsText.textContent = [...skills.areas, ...skills.tools].join(" · ");
+```
+
+@@ lines 62-62 @@
+
+```
+  skillsSection.append(skillsTitle, skillsText);
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  const languages = document.createElement("section");
+```
+
+@@ lines 65-65 @@
+
+```
+  const languagesTitle = document.createElement("h3");
+```
+
+@@ lines 66-66 @@
+
+```
+  languagesTitle.textContent = "Languages";
+```
+
+@@ lines 67-67 @@
+
+```
+  const languagesText = document.createElement("p");
+```
+
+@@ lines 68-68 @@
+
+```
+  languagesText.textContent = skills.languages.map((item) => `${item.name} ${item.level}`).join(" · ");
+```
+
+@@ lines 69-69 @@
+
+```
+  languages.append(languagesTitle, languagesText);
+```
+
+@@ lines 70-70 @@ (deleted)
+
+@@ lines 71-71 @@
+
+```
+  const activities = document.createElement("section");
+```
+
+@@ lines 72-72 @@
+
+```
+  const activitiesTitle = document.createElement("h3");
+```
+
+@@ lines 73-73 @@
+
+```
+  activitiesTitle.textContent = "Activities";
+```
+
+@@ lines 74-74 @@
+
+```
+  const activityList = document.createElement("ul");
+```
+
+@@ lines 75-75 @@
+
+```
+  for (const quest of quests) {
+```
+
+@@ lines 76-76 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 77-77 @@
+
+```
+    item.textContent = `${quest.title} — ${quest.period}; ${quest.description}`;
+```
+
+@@ lines 78-78 @@
+
+```
+    activityList.append(item);
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@
+
+```
+  activities.append(activitiesTitle, activityList);
+```
+
+@@ lines 81-81 @@ (deleted)
+
+@@ lines 82-82 @@
+
+```
+  const links = document.createElement("section");
+```
+
+@@ lines 83-83 @@
+
+```
+  const linksTitle = document.createElement("h3");
+```
+
+@@ lines 84-84 @@
+
+```
+  linksTitle.textContent = "Links";
+```
+
+@@ lines 85-85 @@
+
+```
+  const linksList = document.createElement("ul");
+```
+
+@@ lines 86-86 @@
+
+```
+  for (const [label, url] of Object.entries(profile.links)) {
+```
+
+@@ lines 87-87 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 88-88 @@
+
+```
+    const link = document.createElement("a");
+```
+
+@@ lines 89-89 @@
+
+```
+    link.href = url;
+```
+
+@@ lines 90-90 @@
+
+```
+    link.textContent = `${label === "github" ? "GitHub" : "LinkedIn"}: ${url}`;
+```
+
+@@ lines 91-91 @@
+
+```
+    item.append(link);
+```
+
+@@ lines 92-92 @@
+
+```
+    linksList.append(item);
+```
+
+@@ lines 93-93 @@
+
+```
+  }
+```
+
+@@ lines 94-94 @@
+
+```
+  links.append(linksList);
+```
+
+@@ lines 95-95 @@
+
+```
+  links.prepend(linksTitle);
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+  print.append(identity, education, skillsSection, languages, activities, links);
+```
+
+@@ lines 98-98 @@
+
+```
+  container.append(heading, print);
+```
+
+@@ lines 99-99 @@
+
+```
+}
+```
+
+@@ lines 100-100 @@ (deleted)
+
+@@ lines 101-101 @@
+
+```
+function defeatBoss(arena, status, reward, skipped = false) {
+```
+
+@@ lines 102-102 @@
+
+```
+  running = false;
+```
+
+@@ lines 103-103 @@
+
+```
+  ended = true;
+```
+
+@@ lines 104-104 @@
+
+```
+  window.clearInterval(spawnTimer);
+```
+
+@@ lines 105-105 @@
+
+```
+  window.clearInterval(countdownTimer);
+```
+
+@@ lines 106-106 @@
+
+```
+  arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+```
+
+@@ lines 107-107 @@
+
+```
+  unlockBossReward({ skipped });
+```
+
+@@ lines 108-108 @@
+
+```
+  unlockAchievement("bug-slayer", 0);
+```
+
+@@ lines 109-109 @@
+
+```
+  showAchievementToast("Bug Slayer");
+```
+
+@@ lines 110-110 @@
+
+```
+  launchConfetti();
+```
+
+@@ lines 111-111 @@
+
+```
+  status.textContent = skipped ? "Boss skipped — reward unlocked." : "Boss defeated!";
+```
+
+@@ lines 112-112 @@
+
+```
+  arena.classList.add("is-defeated");
+```
+
+@@ lines 113-113 @@
+
+```
+  reward.hidden = false;
+```
+
+@@ lines 114-114 @@
+
+```
+  createResumeReward(reward);
+```
+
+@@ lines 115-115 @@
+
+```
+}
+```
+
+@@ lines 116-116 @@ (deleted)
+
+@@ lines 117-117 @@
+
+```
+export function initMiniGame() {
+```
+
+@@ lines 118-118 @@
+
+```
+  const boss = document.querySelector("[data-boss-fight]");
+```
+
+@@ lines 119-119 @@
+
+```
+  if (!boss) return;
+```
+
+@@ lines 120-120 @@ (deleted)
+
+@@ lines 121-121 @@
+
+```
+  boss.className = "boss-fight";
+```
+
+@@ lines 122-122 @@
+
+```
+  const intro = document.createElement("div");
+```
+
+@@ lines 123-123 @@
+
+```
+  intro.className = "boss-intro";
+```
+
+@@ lines 124-124 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 125-125 @@
+
+```
+  title.textContent = "BUG HUNT";
+```
+
+@@ lines 126-126 @@
+
+```
+  const instructions = document.createElement("p");
+```
+
+@@ lines 127-127 @@
+
+```
+  instructions.textContent = `Squash bugs for +1. Avoid feature decals: they subtract 2. Reach ${TARGET_SCORE} before time expires.`;
+```
+
+@@ lines 128-128 @@
+
+```
+  intro.append(title, instructions);
+```
+
+@@ lines 129-129 @@ (deleted)
+
+@@ lines 130-130 @@
+
+```
+  const hud = document.createElement("div");
+```
+
+@@ lines 131-131 @@
+
+```
+  hud.className = "boss-hud";
+```
+
+@@ lines 132-132 @@
+
+```
+  const scoreLabel = document.createElement("strong");
+```
+
+@@ lines 133-133 @@
+
+```
+  scoreLabel.textContent = "Score: 0";
+```
+
+@@ lines 134-134 @@
+
+```
+  const timerLabel = document.createElement("strong");
+```
+
+@@ lines 135-135 @@
+
+```
+  timerLabel.textContent = "Time: 30";
+```
+
+@@ lines 136-136 @@
+
+```
+  const status = document.createElement("p");
+```
+
+@@ lines 137-137 @@
+
+```
+  status.className = "boss-status";
+```
+
+@@ lines 138-138 @@
+
+```
+  status.setAttribute("aria-live", "polite");
+```
+
+@@ lines 139-139 @@
+
+```
+  hud.append(scoreLabel, timerLabel);
+```
+
+@@ lines 140-140 @@ (deleted)
+
+@@ lines 141-141 @@
+
+```
+  const arena = document.createElement("div");
+```
+
+@@ lines 142-142 @@
+
+```
+  arena.className = "bug-arena";
+```
+
+@@ lines 143-143 @@
+
+```
+  arena.setAttribute("role", "group");
+```
+
+@@ lines 144-144 @@
+
+```
+  arena.setAttribute("aria-label", "Bug Hunt game arena");
+```
+
+@@ lines 145-145 @@ (deleted)
+
+@@ lines 146-146 @@
+
+```
+  const controls = document.createElement("div");
+```
+
+@@ lines 147-147 @@
+
+```
+  controls.className = "boss-controls";
+```
+
+@@ lines 148-148 @@
+
+```
+  const start = document.createElement("button");
+```
+
+@@ lines 149-149 @@
+
+```
+  start.type = "button";
+```
+
+@@ lines 150-150 @@
+
+```
+  start.className = "button";
+```
+
+@@ lines 151-151 @@
+
+```
+  start.textContent = "Start";
+```
+
+@@ lines 152-152 @@
+
+```
+  const skip = document.createElement("button");
+```
+
+@@ lines 153-153 @@
+
+```
+  skip.type = "button";
+```
+
+@@ lines 154-154 @@
+
+```
+  skip.className = "boss-skip";
+```
+
+@@ lines 155-155 @@
+
+```
+  skip.textContent = "Skip boss and unlock reward";
+```
+
+@@ lines 156-156 @@
+
+```
+  controls.append(start, skip);
+```
+
+@@ lines 157-157 @@ (deleted)
+
+@@ lines 158-158 @@
+
+```
+  const reward = document.createElement("div");
+```
+
+@@ lines 159-159 @@
+
+```
+  reward.dataset.resumeReward = "";
+```
+
+@@ lines 160-160 @@
+
+```
+  reward.hidden = true;
+```
+
+@@ lines 161-161 @@ (deleted)
+
+@@ lines 162-162 @@
+
+```
+  boss.append(intro, hud, status, arena, controls, reward);
+```
+
+@@ lines 163-163 @@ (deleted)
+
+@@ lines 164-164 @@
+
+```
+  function stopTimers() {
+```
+
+@@ lines 165-165 @@
+
+```
+    window.clearInterval(spawnTimer);
+```
+
+@@ lines 166-166 @@
+
+```
+    window.clearInterval(countdownTimer);
+```
+
+@@ lines 167-167 @@
+
+```
+  }
+```
+
+@@ lines 168-168 @@ (deleted)
+
+@@ lines 169-169 @@
+
+```
+  function spawnTarget() {
+```
+
+@@ lines 170-170 @@
+
+```
+    if (!running || document.hidden) return;
+```
+
+@@ lines 171-171 @@
+
+```
+    const target = document.createElement("button");
+```
+
+@@ lines 172-172 @@
+
+```
+    const decoy = Math.random() < 0.28;
+```
+
+@@ lines 173-173 @@
+
+```
+    target.type = "button";
+```
+
+@@ lines 174-174 @@
+
+```
+    target.className = `bug-target ${decoy ? "is-feature" : "is-bug"}`;
+```
+
+@@ lines 175-175 @@
+
+```
+    target.textContent = decoy ? "FEATURE" : "BUG";
+```
+
+@@ lines 176-176 @@
+
+```
+    target.setAttribute("aria-label", decoy ? "Feature decoy, subtract 2 points" : "Squash bug, add 1 point");
+```
+
+@@ lines 177-177 @@ (deleted)
+
+@@ lines 178-178 @@
+
+```
+    const inset = 8;
+```
+
+@@ lines 179-179 @@
+
+```
+    target.style.left = `${inset + Math.random() * 84}%`;
+```
+
+@@ lines 180-180 @@
+
+```
+    target.style.top = `${inset + Math.random() * 74}%`;
+```
+
+@@ lines 181-181 @@
+
+```
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 182-182 @@
+
+```
+    target.style.setProperty("--bug-duration", reducedMotion ? "7000ms" : "2800ms");
+```
+
+@@ lines 183-183 @@ (deleted)
+
+@@ lines 184-184 @@
+
+```
+    target.addEventListener("click", () => {
+```
+
+@@ lines 185-185 @@
+
+```
+      if (!running) return;
+```
+
+@@ lines 186-186 @@
+
+```
+      score = Math.max(0, score + (decoy ? -2 : 1));
+```
+
+@@ lines 187-187 @@
+
+```
+      scoreLabel.textContent = `Score: ${score}`;
+```
+
+@@ lines 188-188 @@
+
+```
+      target.remove();
+```
+
+@@ lines 189-189 @@
+
+```
+      if (score >= TARGET_SCORE) defeatBoss(arena, status, reward, false);
+```
+
+@@ lines 190-190 @@
+
+```
+    });
+```
+
+@@ lines 191-191 @@ (deleted)
+
+@@ lines 192-192 @@
+
+```
+    arena.append(target);
+```
+
+@@ lines 193-193 @@
+
+```
+    window.setTimeout(() => target.remove(), reducedMotion ? 7000 : 2800);
+```
+
+@@ lines 194-194 @@
+
+```
+  }
+```
+
+@@ lines 195-195 @@ (deleted)
+
+@@ lines 196-196 @@
+
+```
+  function startGame() {
+```
+
+@@ lines 197-197 @@
+
+```
+    stopTimers();
+```
+
+@@ lines 198-198 @@
+
+```
+    arena.replaceChildren();
+```
+
+@@ lines 199-199 @@
+
+```
+    arena.classList.remove("is-defeated");
+```
+
+@@ lines 200-200 @@
+
+```
+    running = true;
+```
+
+@@ lines 201-201 @@
+
+```
+    ended = false;
+```
+
+@@ lines 202-202 @@
+
+```
+    score = 0;
+```
+
+@@ lines 203-203 @@
+
+```
+    seconds = 30;
+```
+
+@@ lines 204-204 @@
+
+```
+    scoreLabel.textContent = "Score: 0";
+```
+
+@@ lines 205-205 @@
+
+```
+    timerLabel.textContent = "Time: 30";
+```
+
+@@ lines 206-206 @@
+
+```
+    status.textContent = "Hunt started.";
+```
+
+@@ lines 207-207 @@
+
+```
+    start.textContent = "Retry";
+```
+
+@@ lines 208-208 @@ (deleted)
+
+@@ lines 209-209 @@
+
+```
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 210-210 @@
+
+```
+    spawnInterval = reducedMotion ? 950 : 650;
+```
+
+@@ lines 211-211 @@
+
+```
+    spawnTarget();
+```
+
+@@ lines 212-212 @@
+
+```
+    spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+```
+
+@@ lines 213-213 @@
+
+```
+    countdownTimer = window.setInterval(() => {
+```
+
+@@ lines 214-214 @@
+
+```
+      if (document.hidden) return;
+```
+
+@@ lines 215-215 @@
+
+```
+      seconds -= 1;
+```
+
+@@ lines 216-216 @@
+
+```
+      timerLabel.textContent = `Time: ${seconds}`;
+```
+
+@@ lines 217-217 @@
+
+```
+      if (seconds <= 0) {
+```
+
+@@ lines 218-218 @@
+
+```
+        running = false;
+```
+
+@@ lines 219-219 @@
+
+```
+        stopTimers();
+```
+
+@@ lines 220-220 @@
+
+```
+        status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+```
+
+@@ lines 221-221 @@
+
+```
+        start.textContent = "Retry";
+```
+
+@@ lines 222-222 @@
+
+```
+      }
+```
+
+@@ lines 223-223 @@
+
+```
+    }, 1000);
+```
+
+@@ lines 224-224 @@
+
+```
+  }
+```
+
+@@ lines 225-225 @@ (deleted)
+
+@@ lines 226-226 @@
+
+```
+  start.addEventListener("click", startGame);
+```
+
+@@ lines 227-227 @@
+
+```
+  skip.addEventListener("click", () => defeatBoss(arena, status, reward, true));
+```
+
+@@ lines 228-228 @@
+
+```
+  document.addEventListener("visibilitychange", () => {
+```
+
+@@ lines 229-229 @@
+
+```
+    if (!running) return;
+```
+
+@@ lines 230-230 @@
+
+```
+    if (document.hidden) {
+```
+
+@@ lines 231-231 @@
+
+```
+      stopTimers();
+```
+
+@@ lines 232-232 @@
+
+```
+      status.textContent = "Paused while tab is hidden.";
+```
+
+@@ lines 233-233 @@
+
+```
+    } else {
+```
+
+@@ lines 234-234 @@
+
+```
+      status.textContent = "Resumed.";
+```
+
+@@ lines 235-235 @@
+
+```
+      spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+```
+
+@@ lines 236-236 @@
+
+```
+      countdownTimer = window.setInterval(() => {
+```
+
+@@ lines 237-237 @@
+
+```
+        if (document.hidden) return;
+```
+
+@@ lines 238-238 @@
+
+```
+        seconds -= 1;
+```
+
+@@ lines 239-239 @@
+
+```
+        timerLabel.textContent = `Time: ${seconds}`;
+```
+
+@@ lines 240-240 @@
+
+```
+        if (seconds <= 0) {
+```
+
+@@ lines 241-241 @@
+
+```
+          running = false;
+```
+
+@@ lines 242-242 @@
+
+```
+          stopTimers();
+```
+
+@@ lines 243-243 @@
+
+```
+          status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+```
+
+@@ lines 244-244 @@
+
+```
+        }
+```
+
+@@ lines 245-245 @@
+
+```
+      }, 1000);
+```
+
+@@ lines 246-246 @@
+
+```
+    }
+```
+
+@@ lines 247-247 @@
+
+```
+  });
+```
+
+@@ lines 248-248 @@ (deleted)
+
+@@ lines 249-249 @@
+
+```
+  if (isBossDefeated() || isResumeRewardUnlocked()) {
+```
+
+@@ lines 250-250 @@
+
+```
+    arena.classList.add("is-defeated");
+```
+
+@@ lines 251-251 @@
+
+```
+    status.textContent = "Boss defeated — reward unlocked.";
+```
+
+@@ lines 252-252 @@
+
+```
+    reward.hidden = false;
+```
+
+@@ lines 253-253 @@
+
+```
+    start.textContent = "Retry";
+```
+
+@@ lines 254-254 @@
+
+```
+    createResumeReward(reward);
+```
+
+@@ lines 255-255 @@
+
+```
+  }
+```
+
+@@ lines 256-256 @@
+
+```
+}
+```
+
+@@ lines 257-257 @@ (deleted)
+
+@@ lines 257-261 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **achievements.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { achievements } from "../data/achievements.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import {
+```
+
+@@ lines 5-5 @@
+
+```
+  getClaimedQuestIds,
+```
+
+@@ lines 6-6 @@
+
+```
+  getGameState,
+```
+
+@@ lines 7-7 @@
+
+```
+  getOpenedProjectIds,
+```
+
+@@ lines 8-8 @@
+
+```
+  getUnlockedAchievementIds,
+```
+
+@@ lines 9-9 @@
+
+```
+  getUnlockedSkillIds,
+```
+
+@@ lines 10-10 @@
+
+```
+  getVisitedPages,
+```
+
+@@ lines 11-11 @@
+
+```
+  setAchievementTotal,
+```
+
+@@ lines 12-12 @@
+
+```
+  unlockAchievement,
+```
+
+@@ lines 13-13 @@
+
+```
+} from "./xp.js";
+```
+
+@@ lines 14-14 @@
+
+```
+import { showAchievementToast } from "./toast.js";
+```
+
+@@ lines 15-15 @@ (deleted)
+
+@@ lines 16-16 @@
+
+```
+const grid = document.querySelector("[data-achievement-grid]");
+```
+
+@@ lines 17-17 @@ (deleted)
+
+@@ lines 18-18 @@
+
+```
+function unlock(id) {
+```
+
+@@ lines 19-19 @@
+
+```
+  const achievement = achievements.find((item) => item.id === id);
+```
+
+@@ lines 20-20 @@
+
+```
+  if (!achievement || !unlockAchievement(id, achievement.xpReward)) return;
+```
+
+@@ lines 21-21 @@
+
+```
+  showAchievementToast(achievement.title);
+```
+
+@@ lines 22-22 @@
+
+```
+  render();
+```
+
+@@ lines 23-23 @@
+
+```
+}
+```
+
+@@ lines 24-24 @@ (deleted)
+
+@@ lines 25-25 @@
+
+```
+function evaluate() {
+```
+
+@@ lines 26-26 @@
+
+```
+  const state = getGameState();
+```
+
+@@ lines 27-27 @@ (deleted)
+
+@@ lines 28-28 @@
+
+```
+  if (state.started || state.firstVisitAwarded) unlock("first-steps");
+```
+
+@@ lines 29-29 @@
+
+```
+  if (getUnlockedSkillIds().length >= 5) unlock("skill-collector");
+```
+
+@@ lines 30-30 @@
+
+```
+  if (getClaimedQuestIds().length >= quests.length) unlock("quest-reader");
+```
+
+@@ lines 31-31 @@ (deleted)
+
+@@ lines 32-32 @@
+
+```
+  const visited = new Set(getVisitedPages());
+```
+
+@@ lines 33-33 @@
+
+```
+  if (["index.html", "about.html", "projects.html"].every((page) => visited.has(page))) {
+```
+
+@@ lines 34-34 @@
+
+```
+    unlock("explorer");
+```
+
+@@ lines 35-35 @@
+
+```
+  }
+```
+
+@@ lines 36-36 @@ (deleted)
+
+@@ lines 37-37 @@
+
+```
+  const hour = new Date().getHours();
+```
+
+@@ lines 38-38 @@
+
+```
+  if (hour >= 22 || hour < 5) unlock("night-owl");
+```
+
+@@ lines 39-39 @@
+
+```
+  if (getOpenedProjectIds().length >= 3) unlock("curious-mind");
+```
+
+@@ lines 40-40 @@
+
+```
+  if (state.xp >= 40) unlock("level-two");
+```
+
+@@ lines 41-41 @@
+
+```
+  if (state.bossDefeated) unlock("bug-slayer");
+```
+
+@@ lines 42-42 @@
+
+```
+  if (state.easterEggsFound?.length > 0) unlock("secret-seeker");
+```
+
+@@ lines 43-43 @@
+
+```
+  if (state.miniGamesCompleted?.length > 0) unlock("pathfinder");
+```
+
+@@ lines 44-44 @@
+
+```
+}
+```
+
+@@ lines 45-45 @@ (deleted)
+
+@@ lines 46-46 @@
+
+```
+export function render() {
+```
+
+@@ lines 47-47 @@
+
+```
+  if (!grid) return;
+```
+
+@@ lines 48-48 @@
+
+```
+  const unlocked = new Set(getUnlockedAchievementIds());
+```
+
+@@ lines 49-49 @@
+
+```
+  grid.replaceChildren();
+```
+
+@@ lines 50-50 @@ (deleted)
+
+@@ lines 51-51 @@
+
+```
+  for (const achievement of achievements) {
+```
+
+@@ lines 52-52 @@
+
+```
+    const card = document.createElement("article");
+```
+
+@@ lines 53-53 @@
+
+```
+    card.className = `achievement-badge ${unlocked.has(achievement.id) ? "is-unlocked" : "is-locked"}`;
+```
+
+@@ lines 54-54 @@ (deleted)
+
+@@ lines 55-55 @@
+
+```
+    const icon = document.createElement("div");
+```
+
+@@ lines 56-56 @@
+
+```
+    icon.className = "achievement-icon";
+```
+
+@@ lines 57-57 @@
+
+```
+    icon.setAttribute("aria-hidden", "true");
+```
+
+@@ lines 58-58 @@
+
+```
+    icon.textContent = unlocked.has(achievement.id) ? achievement.icon : "?";
+```
+
+@@ lines 59-59 @@ (deleted)
+
+@@ lines 60-60 @@
+
+```
+    const title = document.createElement("h3");
+```
+
+@@ lines 61-61 @@
+
+```
+    title.textContent = unlocked.has(achievement.id) ? achievement.title : "Locked";
+```
+
+@@ lines 62-62 @@ (deleted)
+
+@@ lines 63-63 @@
+
+```
+    const hint = document.createElement("p");
+```
+
+@@ lines 64-64 @@
+
+```
+    hint.textContent = unlocked.has(achievement.id)
+```
+
+@@ lines 65-65 @@
+
+```
+      ? `${achievement.title} · +${achievement.xpReward} XP`
+```
+
+@@ lines 66-66 @@
+
+```
+      : achievement.hint;
+```
+
+@@ lines 67-67 @@ (deleted)
+
+@@ lines 68-68 @@
+
+```
+    card.append(icon, title, hint);
+```
+
+@@ lines 69-69 @@
+
+```
+    grid.append(card);
+```
+
+@@ lines 70-70 @@
+
+```
+  }
+```
+
+@@ lines 71-71 @@
+
+```
+}
+```
+
+@@ lines 72-72 @@ (deleted)
+
+@@ lines 73-73 @@
+
+```
+export function initAchievements() {
+```
+
+@@ lines 74-74 @@
+
+```
+  if (!grid) return;
+```
+
+@@ lines 75-75 @@
+
+```
+  setAchievementTotal(achievements.length);
+```
+
+@@ lines 76-76 @@
+
+```
+  render();
+```
+
+@@ lines 77-77 @@
+
+```
+  evaluate();
+```
+
+@@ lines 78-78 @@
+
+```
+  render();
+```
+
+@@ lines 79-79 @@ (deleted)
+
+@@ lines 80-80 @@
+
+```
+  window.addEventListener("xp:change", evaluate);
+```
+
+@@ lines 81-81 @@
+
+```
+  window.addEventListener("level:up", evaluate);
+```
+
+@@ lines 82-82 @@
+
+```
+  window.addEventListener("skill:unlocked", evaluate);
+```
+
+@@ lines 83-83 @@
+
+```
+  window.addEventListener("quest:opened", evaluate);
+```
+
+@@ lines 84-84 @@
+
+```
+  window.addEventListener("project:recorded", evaluate);
+```
+
+@@ lines 85-85 @@
+
+```
+  window.addEventListener("page:visited", evaluate);
+```
+
+@@ lines 86-86 @@
+
+```
+  window.addEventListener("minigame:completed", evaluate);
+```
+
+@@ lines 87-87 @@
+
+```
+  window.addEventListener("easteregg:found", evaluate);
+```
+
+@@ lines 88-88 @@
+
+```
+  window.addEventListener("game:unlocked", () => {
+```
+
+@@ lines 89-89 @@
+
+```
+    for (const achievement of achievements) unlockAchievement(achievement.id, 0);
+```
+
+@@ lines 90-90 @@
+
+```
+    render();
+```
+
+@@ lines 91-91 @@
+
+```
+  });
+```
+
+@@ lines 92-92 @@
+
+```
+}
+```
+
+@@ lines 93-93 @@
+
+```
+
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for regex `pathfinder|bug-slayer|secret-seeker` (`**/js/game/achievements.js`), 6 results
+
+**Input:**
+
+- includePattern: `js/game/achievements.js`
+- isRegexp: `true`
+- maxResults: `20`
+- query: `pathfinder|bug-slayer|secret-seeker`
+
+**Result:**
+
+```
+Found 6 matches in 1 file for "pathfinder|bug-slayer|secret-seeker"
+
+js/game/achievements.js
+41:  if (state.bossDefeated) unlock("bug-slayer");
+41:  if (state.bossDefeated) unlock("bug-slayer");
+42:  if (state.easterEggsFound?.length > 0) unlock("secret-seeker");
+42:  if (state.easterEggsFound?.length > 0) unlock("secret-seeker");
+43:  if (state.miniGamesCompleted?.length > 0) unlock("pathfinder");
+43:  if (state.miniGamesCompleted?.length > 0) unlock("pathfinder");
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="create_file"><details>
+<summary>Tool use: **create_file**</summary>
+
+Created `terminal.js`
+
+**Input:**
+
+- content:
+
+```
+import { profile } from "../data/profile.js";
+import { projects } from "../data/projects.js";
+import { quests } from "../data/quests.js";
+import { skills } from "../data/skills.js";
+import { recordEasterEgg, unlockAchievement } from "./xp.js";
+import { launchConfetti } from "./confetti.js";
+
+const konamiSequence = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+let konamiProgress = 0;
+let sudoBuffer = "";
+
+function getFocusable(dialog) {
+  return [...dialog.querySelectorAll("button:not([disabled]), input:not([disabled]), a[href]")]
+    .filter((element) => element.getClientRects().length > 0);
+}
+
+export function initTerminal() {
+  const dialog = document.createElement("dialog");
+  dialog.className = "terminal-dialog";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "terminal-title");
+
+  const shell = document.createElement("div");
+  shell.className = "terminal-shell";
+  const header = document.createElement("header");
+  header.className = "terminal-header";
+  const title = document.createElement("h2");
+  title.id = "terminal-title";
+  title.textContent = "maharram@portfolio:~";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "terminal-close";
+  close.setAttribute("aria-label", "Close terminal");
+  close.textContent = "×";
+  header.append(title, close);
+
+  const output = document.createElement("div");
+  output.className = "terminal-output";
+  output.setAttribute("aria-live", "polite");
+  output.setAttribute("aria-label", "Terminal output");
+
+  const form = document.createElement("form");
+  form.className = "terminal-form";
+  const prompt = document.createElement("label");
+  prompt.className = "terminal-prompt";
+  prompt.htmlFor = "terminal-command";
+  prompt.textContent = "$";
+  const input = document.createElement("input");
+  input.id = "terminal-command";
+  input.name = "command";
+  input.autocomplete = "off";
+  input.autocapitalize = "off";
+  input.spellcheck = false;
+  prompt.append(input);
+  form.append(prompt);
+
+  shell.append(header, output, form);
+  dialog.append(shell);
+  document.body.append(dialog);
+
+  function print(text, kind = "") {
+    const line = document.createElement("p");
+    line.className = kind ? `terminal-line terminal-${kind}` : "terminal-line";
+    if (typeof text === "string") line.textContent = text;
+    else line.append(text);
+    output.append(line);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  function openTerminal() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.focus();
+  }
+
+  function closeTerminal() {
+    if (dialog.open) dialog.close();
+  }
+
+  close.addEventListener("click", closeTerminal);
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeTerminal();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const elements = getFocusable(dialog);
+    if (!elements.length) return;
+    const first = elements[0];
+    const last = elements.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventEvent();
+      first.focus();
+    }
+  });
+
+  function applyTheme(theme) {
+    const colors = {
+      cyan: ["#00e5ff", "#39ff14"],
+      violet: ["#a855f7", "#00e5ff"],
+      green: ["#39ff14", "#00e5ff"],
+    };
+    const selected = colors[theme];
+    if (!selected) return false;
+    document.documentElement.style.setProperty("--terminal-cyan", selected[0]);
+    document.documentElement.style.setProperty("--terminal-accent", selected[1]);
+    print(`Theme set to ${theme}.`);
+    return true;
+  }
+
+  function createLinkList(items) {
+    const list = document.createElement("ul");
+    list.className = "terminal-links";
+    for (const item of items) {
+      const li = document.createElement("li");
+      if (typeof item === "string") li.textContent = item;
+      else {
+        const link = document.createElement("a");
+        link.href = item.href;
+        link.textContent = item.label;
+        li.append(link);
+      }
+      list.append(li);
+    }
+    return list;
+  }
+
+  function runCommand(rawCommand) {
+    const command = rawCommand.trim();
+    if (!command) return;
+    print(`$ ${command}`, "command");
+
+    if (command === "help") {
+      print("Commands: help, whoami, skills, projects, quests, theme [cyan|violet|green], clear, sudo hire me");
+    } else if (command === "whoami") {
+      print(`${profile.name} — ${profile.classTitle}`);
+    } else if (command === "skills") {
+      print(createLinkList(skills.areas));
+    } else if (command === "projects") {
+      print(createLinkList(projects.map((project) => project.title)));
+    } else if (command === "quests") {
+      print(createLinkList(quests.map((quest) => `${quest.title} — ${quest.status}`)));
+    } else if (command.startsWith("theme ")) {
+      const theme = command.slice(6).trim();
+      if (!applyTheme(theme)) print("Usage: theme [cyan|violet|green]", "error");
+    } else if (command === "clear") {
+      output.replaceChildren();
+    } else if (command === "sudo hire me") {
+      print("Hire signal accepted.");
+      print(createLinkList([
+        { label: "GitHub", href: profile.links.github },
+        { label: "LinkedIn", href: profile.links.linkedin },
+      ]));
+      launchConfetti();
+    } else {
+      print(`Command not found: ${command}. Type help.`, "error");
+    }
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    runCommand(input.value);
+    input.value = "";
+  });
+
+  document.querySelector("[data-terminal-open]")?.addEventListener("click", openTerminal);
+  document.querySelector("[data-terminal-button]")?.addEventListener("click", openTerminal);
+
+  document.addEventListener("keydown", (event) => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (key === konamiSequence[konamiProgress]) {
+      konamiProgress += 1;
+      if (konamiProgress === konamiSequence.length) {
+        konamiProgress = 0;
+        recordEasterEgg("konami-code");
+        unlockAchievement("secret-seeker", 25);
+        launchConfetti();
+        print("Konami easter egg unlocked: Secret Seeker.");
+        openTerminal();
+      }
+    } else {
+      konamiProgress = key === konamiSequence[0] ? 1 : 0;
+    }
+
+    if (document.activeElement === input) return;
+    sudoBuffer = `${sudoBuffer}${event.key}`.slice(-4).toLowerCase();
+    if (sudoBuffer === "sudo") {
+      sudoBuffer = "";
+      openTerminal();
+      input.value = "";
+    }
+  });
+
+  print("Type help to list commands.", "notice");
+}
+
+```
+
+- filePath: `e:\z\amahala\js\game\terminal.js`
+
+**Result:**
+
+```
+The following files were successfully edited:
+e:\z\amahala\js\game\terminal.js
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **terminal.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+import { projects } from "../data/projects.js";
+import { quests } from "../data/quests.js";
+import { skills } from "../data/skills.js";
+import { recordEasterEgg, unlockAchievement } from "./xp.js";
+import { launchConfetti } from "./confetti.js";
+
+const konamiSequence = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+let konamiProgress = 0;
+let sudoBuffer = "";
+
+function getFocusable(dialog) {
+  return [...dialog.querySelectorAll("button:not([disabled]), input:not([disabled]), a[href]")]
+    .filter((element) => element.getClientRects().length > 0);
+}
+
+export function initTerminal() {
+  const dialog = document.createElement("dialog");
+  dialog.className = "terminal-dialog";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "terminal-title");
+
+  const shell = document.createElement("div");
+  shell.className = "terminal-shell";
+  const header = document.createElement("header");
+  header.className = "terminal-header";
+  const title = document.createElement("h2");
+  title.id = "terminal-title";
+  title.textContent = "maharram@portfolio:~";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "terminal-close";
+  close.setAttribute("aria-label", "Close terminal");
+  close.textContent = "×";
+  header.append(title, close);
+
+  const output = document.createElement("div");
+  output.className = "terminal-output";
+  output.setAttribute("aria-live", "polite");
+  output.setAttribute("aria-label", "Terminal output");
+
+  const form = document.createElement("form");
+  form.className = "terminal-form";
+  const prompt = document.createElement("label");
+  prompt.className = "terminal-prompt";
+  prompt.htmlFor = "terminal-command";
+  prompt.textContent = "$";
+  const input = document.createElement("input");
+  input.id = "terminal-command";
+  input.name = "command";
+  input.autocomplete = "off";
+  input.autocapitalize = "off";
+  input.spellcheck = false;
+  prompt.append(input);
+  form.append(prompt);
+
+  shell.append(header, output, form);
+  dialog.append(shell);
+  document.body.append(dialog);
+
+  function print(text, kind = "") {
+    const line = document.createElement("p");
+    line.className = kind ? `terminal-line terminal-${kind}` : "terminal-line";
+    if (typeof text === "string") line.textContent = text;
+    else line.append(text);
+    output.append(line);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  function openTerminal() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.focus();
+  }
+
+  function closeTerminal() {
+    if (dialog.open) dialog.close();
+  }
+
+  close.addEventListener("click", closeTerminal);
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeTerminal();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const elements = getFocusable(dialog);
+    if (!elements.length) return;
+    const first = elements[0];
+    const last = elements.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventEvent();
+      first.focus();
+    }
+  });
+
+  function applyTheme(theme) {
+    const colors = {
+      cyan: ["#00e5ff", "#39ff14"],
+      violet: ["#a855f7", "#00e5ff"],
+      green: ["#39ff14", "#00e5ff"],
+    };
+    const selected = colors[theme];
+    if (!selected) return false;
+    document.documentElement.style.setProperty("--terminal-cyan", selected[0]);
+    document.documentElement.style.setProperty("--terminal-accent", selected[1]);
+    print(`Theme set to ${theme}.`);
+    return true;
+  }
+
+  function createLinkList(items) {
+    const list = document.createElement("ul");
+    list.className = "terminal-links";
+    for (const item of items) {
+      const li = document.createElement("li");
+      if (typeof item === "string") li.textContent = item;
+      else {
+        const link = document.createElement("a");
+        link.href = item.href;
+        link.textContent = item.label;
+        li.append(link);
+      }
+      list.append(li);
+    }
+    return list;
+  }
+
+  function runCommand(rawCommand) {
+    const command = rawCommand.trim();
+    if (!command) return;
+    print(`$ ${command}`, "command");
+
+    if (command === "help") {
+      print("Commands: help, whoami, skills, projects, quests, theme [cyan|violet|green], clear, sudo hire me");
+    } else if (command === "whoami") {
+      print(`${profile.name} — ${profile.classTitle}`);
+    } else if (command === "skills") {
+      print(createLinkList(skills.areas));
+    } else if (command === "projects") {
+      print(createLinkList(projects.map((project) => project.title)));
+    } else if (command === "quests") {
+      print(createLinkList(quests.map((quest) => `${quest.title} — ${quest.status}`)));
+    } else if (command.startsWith("theme ")) {
+      const theme = command.slice(6).trim();
+      if (!applyTheme(theme)) print("Usage: theme [cyan|violet|green]", "error");
+    } else if (command === "clear") {
+      output.replaceChildren();
+    } else if (command === "sudo hire me") {
+      print("Hire signal accepted.");
+      print(createLinkList([
+        { label: "GitHub", href: profile.links.github },
+        { label: "LinkedIn", href: profile.links.linkedin },
+      ]));
+      launchConfetti();
+    } else {
+      print(`Command not found: ${command}. Type help.`, "error");
+    }
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    runCommand(input.value);
+    input.value = "";
+  });
+
+  document.querySelector("[data-terminal-open]")?.addEventListener("click", openTerminal);
+  document.querySelector("[data-terminal-button]")?.addEventListener("click", openTerminal);
+
+  document.addEventListener("keydown", (event) => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (key === konamiSequence[konamiProgress]) {
+      konamiProgress += 1;
+      if (konamiProgress === konamiSequence.length) {
+        konamiProgress = 0;
+        recordEasterEgg("konami-code");
+        unlockAchievement("secret-seeker", 25);
+        launchConfetti();
+        print("Konami easter egg unlocked: Secret Seeker.");
+        openTerminal();
+      }
+    } else {
+      konamiProgress = key === konamiSequence[0] ? 1 : 0;
+    }
+
+    if (document.activeElement === input) return;
+    sudoBuffer = `${sudoBuffer}${event.key}`.slice(-4).toLowerCase();
+    if (sudoBuffer === "sudo") {
+      sudoBuffer = "";
+      openTerminal();
+      input.value = "";
+    }
+  });
+
+  print("Type help to list commands.", "notice");
+}
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for text `preventEvent` (`**/js/game/terminal.js`), 1 result
+
+**Input:**
+
+- includePattern: `js/game/terminal.js`
+- isRegexp: `false`
+- maxResults: `10`
+- query: `preventEvent`
+
+**Result:**
+
+```
+Found 1 match in 1 file for "preventEvent"
+
+js/game/terminal.js
+97:      event.preventEvent();
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **terminal.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { projects } from "../data/projects.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 5-5 @@
+
+```
+import { recordEasterEgg, unlockAchievement } from "./xp.js";
+```
+
+@@ lines 6-6 @@
+
+```
+import { launchConfetti } from "./confetti.js";
+```
+
+@@ lines 7-7 @@ (deleted)
+
+@@ lines 8-8 @@
+
+```
+const konamiSequence = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+```
+
+@@ lines 9-9 @@
+
+```
+let konamiProgress = 0;
+```
+
+@@ lines 10-10 @@
+
+```
+let sudoBuffer = "";
+```
+
+@@ lines 11-11 @@ (deleted)
+
+@@ lines 12-12 @@
+
+```
+function getFocusable(dialog) {
+```
+
+@@ lines 13-13 @@
+
+```
+  return [...dialog.querySelectorAll("button:not([disabled]), input:not([disabled]), a[href]")]
+```
+
+@@ lines 14-14 @@
+
+```
+    .filter((element) => element.getClientRects().length > 0);
+```
+
+@@ lines 15-15 @@
+
+```
+}
+```
+
+@@ lines 16-16 @@ (deleted)
+
+@@ lines 17-17 @@
+
+```
+export function initTerminal() {
+```
+
+@@ lines 18-18 @@
+
+```
+  const dialog = document.createElement("dialog");
+```
+
+@@ lines 19-19 @@
+
+```
+  dialog.className = "terminal-dialog";
+```
+
+@@ lines 20-20 @@
+
+```
+  dialog.setAttribute("role", "dialog");
+```
+
+@@ lines 21-21 @@
+
+```
+  dialog.setAttribute("aria-modal", "true");
+```
+
+@@ lines 22-22 @@
+
+```
+  dialog.setAttribute("aria-labelledby", "terminal-title");
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+  const shell = document.createElement("div");
+```
+
+@@ lines 25-25 @@
+
+```
+  shell.className = "terminal-shell";
+```
+
+@@ lines 26-26 @@
+
+```
+  const header = document.createElement("header");
+```
+
+@@ lines 27-27 @@
+
+```
+  header.className = "terminal-header";
+```
+
+@@ lines 28-28 @@
+
+```
+  const title = document.createElement("h2");
+```
+
+@@ lines 29-29 @@
+
+```
+  title.id = "terminal-title";
+```
+
+@@ lines 30-30 @@
+
+```
+  title.textContent = "maharram@portfolio:~";
+```
+
+@@ lines 31-31 @@
+
+```
+  const close = document.createElement("button");
+```
+
+@@ lines 32-32 @@
+
+```
+  close.type = "button";
+```
+
+@@ lines 33-33 @@
+
+```
+  close.className = "terminal-close";
+```
+
+@@ lines 34-34 @@
+
+```
+  close.setAttribute("aria-label", "Close terminal");
+```
+
+@@ lines 35-35 @@
+
+```
+  close.textContent = "×";
+```
+
+@@ lines 36-36 @@
+
+```
+  header.append(title, close);
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+  const output = document.createElement("div");
+```
+
+@@ lines 39-39 @@
+
+```
+  output.className = "terminal-output";
+```
+
+@@ lines 40-40 @@
+
+```
+  output.setAttribute("aria-live", "polite");
+```
+
+@@ lines 41-41 @@
+
+```
+  output.setAttribute("aria-label", "Terminal output");
+```
+
+@@ lines 42-42 @@ (deleted)
+
+@@ lines 43-43 @@
+
+```
+  const form = document.createElement("form");
+```
+
+@@ lines 44-44 @@
+
+```
+  form.className = "terminal-form";
+```
+
+@@ lines 45-45 @@
+
+```
+  const prompt = document.createElement("label");
+```
+
+@@ lines 46-46 @@
+
+```
+  prompt.className = "terminal-prompt";
+```
+
+@@ lines 47-47 @@
+
+```
+  prompt.htmlFor = "terminal-command";
+```
+
+@@ lines 48-48 @@
+
+```
+  prompt.textContent = "$";
+```
+
+@@ lines 49-49 @@
+
+```
+  const input = document.createElement("input");
+```
+
+@@ lines 50-50 @@
+
+```
+  input.id = "terminal-command";
+```
+
+@@ lines 51-51 @@
+
+```
+  input.name = "command";
+```
+
+@@ lines 52-52 @@
+
+```
+  input.autocomplete = "off";
+```
+
+@@ lines 53-53 @@
+
+```
+  input.autocapitalize = "off";
+```
+
+@@ lines 54-54 @@
+
+```
+  input.spellcheck = false;
+```
+
+@@ lines 55-55 @@
+
+```
+  prompt.append(input);
+```
+
+@@ lines 56-56 @@
+
+```
+  form.append(prompt);
+```
+
+@@ lines 57-57 @@ (deleted)
+
+@@ lines 58-58 @@
+
+```
+  shell.append(header, output, form);
+```
+
+@@ lines 59-59 @@
+
+```
+  dialog.append(shell);
+```
+
+@@ lines 60-60 @@
+
+```
+  document.body.append(dialog);
+```
+
+@@ lines 61-61 @@ (deleted)
+
+@@ lines 62-62 @@
+
+```
+  function print(text, kind = "") {
+```
+
+@@ lines 63-63 @@
+
+```
+    const line = document.createElement("p");
+```
+
+@@ lines 64-64 @@
+
+```
+    line.className = kind ? `terminal-line terminal-${kind}` : "terminal-line";
+```
+
+@@ lines 65-65 @@
+
+```
+    if (typeof text === "string") line.textContent = text;
+```
+
+@@ lines 66-66 @@
+
+```
+    else line.append(text);
+```
+
+@@ lines 67-67 @@
+
+```
+    output.append(line);
+```
+
+@@ lines 68-68 @@
+
+```
+    output.scrollTop = output.scrollHeight;
+```
+
+@@ lines 69-69 @@
+
+```
+  }
+```
+
+@@ lines 70-70 @@ (deleted)
+
+@@ lines 71-71 @@
+
+```
+  function openTerminal() {
+```
+
+@@ lines 72-72 @@
+
+```
+    if (dialog.open) return;
+```
+
+@@ lines 73-73 @@
+
+```
+    dialog.showModal();
+```
+
+@@ lines 74-74 @@
+
+```
+    input.focus();
+```
+
+@@ lines 75-75 @@
+
+```
+  }
+```
+
+@@ lines 76-76 @@ (deleted)
+
+@@ lines 77-77 @@
+
+```
+  function closeTerminal() {
+```
+
+@@ lines 78-78 @@
+
+```
+    if (dialog.open) dialog.close();
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+  close.addEventListener("click", closeTerminal);
+```
+
+@@ lines 82-82 @@
+
+```
+  dialog.addEventListener("keydown", (event) => {
+```
+
+@@ lines 83-83 @@
+
+```
+    if (event.key === "Escape") {
+```
+
+@@ lines 84-84 @@
+
+```
+      event.preventDefault();
+```
+
+@@ lines 85-85 @@
+
+```
+      closeTerminal();
+```
+
+@@ lines 86-86 @@
+
+```
+      return;
+```
+
+@@ lines 87-87 @@
+
+```
+    }
+```
+
+@@ lines 88-88 @@
+
+```
+    if (event.key !== "Tab") return;
+```
+
+@@ lines 89-89 @@
+
+```
+    const elements = getFocusable(dialog);
+```
+
+@@ lines 90-90 @@
+
+```
+    if (!elements.length) return;
+```
+
+@@ lines 91-91 @@
+
+```
+    const first = elements[0];
+```
+
+@@ lines 92-92 @@
+
+```
+    const last = elements.at(-1);
+```
+
+@@ lines 93-93 @@
+
+```
+    if (event.shiftKey && document.activeElement === first) {
+```
+
+@@ lines 94-94 @@
+
+```
+      event.preventDefault();
+```
+
+@@ lines 95-95 @@
+
+```
+      last.focus();
+```
+
+@@ lines 96-96 @@
+
+```
+    } else if (!event.shiftKey && document.activeElement === last) {
+```
+
+@@ lines 97-97 @@
+
+```
+      event.preventDefault();
+```
+
+@@ lines 98-98 @@
+
+```
+      first.focus();
+```
+
+@@ lines 99-99 @@
+
+```
+    }
+```
+
+@@ lines 100-100 @@
+
+```
+  });
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+  function applyTheme(theme) {
+```
+
+@@ lines 103-103 @@
+
+```
+    const colors = {
+```
+
+@@ lines 104-104 @@
+
+```
+      cyan: ["#00e5ff", "#39ff14"],
+```
+
+@@ lines 105-105 @@
+
+```
+      violet: ["#a855f7", "#00e5ff"],
+```
+
+@@ lines 106-106 @@
+
+```
+      green: ["#39ff14", "#00e5ff"],
+```
+
+@@ lines 107-107 @@
+
+```
+    };
+```
+
+@@ lines 108-108 @@
+
+```
+    const selected = colors[theme];
+```
+
+@@ lines 109-109 @@
+
+```
+    if (!selected) return false;
+```
+
+@@ lines 110-110 @@
+
+```
+    document.documentElement.style.setProperty("--terminal-cyan", selected[0]);
+```
+
+@@ lines 111-111 @@
+
+```
+    document.documentElement.style.setProperty("--terminal-accent", selected[1]);
+```
+
+@@ lines 112-112 @@
+
+```
+    print(`Theme set to ${theme}.`);
+```
+
+@@ lines 113-113 @@
+
+```
+    return true;
+```
+
+@@ lines 114-114 @@
+
+```
+  }
+```
+
+@@ lines 115-115 @@ (deleted)
+
+@@ lines 116-116 @@
+
+```
+  function createLinkList(items) {
+```
+
+@@ lines 117-117 @@
+
+```
+    const list = document.createElement("ul");
+```
+
+@@ lines 118-118 @@
+
+```
+    list.className = "terminal-links";
+```
+
+@@ lines 119-119 @@
+
+```
+    for (const item of items) {
+```
+
+@@ lines 120-120 @@
+
+```
+      const li = document.createElement("li");
+```
+
+@@ lines 121-121 @@
+
+```
+      if (typeof item === "string") li.textContent = item;
+```
+
+@@ lines 122-122 @@
+
+```
+      else {
+```
+
+@@ lines 123-123 @@
+
+```
+        const link = document.createElement("a");
+```
+
+@@ lines 124-124 @@
+
+```
+        link.href = item.href;
+```
+
+@@ lines 125-125 @@
+
+```
+        link.textContent = item.label;
+```
+
+@@ lines 126-126 @@
+
+```
+        li.append(link);
+```
+
+@@ lines 127-127 @@
+
+```
+      }
+```
+
+@@ lines 128-128 @@
+
+```
+      list.append(li);
+```
+
+@@ lines 129-129 @@
+
+```
+    }
+```
+
+@@ lines 130-130 @@
+
+```
+    return list;
+```
+
+@@ lines 131-131 @@
+
+```
+  }
+```
+
+@@ lines 132-132 @@ (deleted)
+
+@@ lines 133-133 @@
+
+```
+  function runCommand(rawCommand) {
+```
+
+@@ lines 134-134 @@
+
+```
+    const command = rawCommand.trim();
+```
+
+@@ lines 135-135 @@
+
+```
+    if (!command) return;
+```
+
+@@ lines 136-136 @@
+
+```
+    print(`$ ${command}`, "command");
+```
+
+@@ lines 137-137 @@ (deleted)
+
+@@ lines 138-138 @@
+
+```
+    if (command === "help") {
+```
+
+@@ lines 139-139 @@
+
+```
+      print("Commands: help, whoami, skills, projects, quests, theme [cyan|violet|green], clear, sudo hire me");
+```
+
+@@ lines 140-140 @@
+
+```
+    } else if (command === "whoami") {
+```
+
+@@ lines 141-141 @@
+
+```
+      print(`${profile.name} — ${profile.classTitle}`);
+```
+
+@@ lines 142-142 @@
+
+```
+    } else if (command === "skills") {
+```
+
+@@ lines 143-143 @@
+
+```
+      print(createLinkList(skills.areas));
+```
+
+@@ lines 144-144 @@
+
+```
+    } else if (command === "projects") {
+```
+
+@@ lines 145-145 @@
+
+```
+      print(createLinkList(projects.map((project) => project.title)));
+```
+
+@@ lines 146-146 @@
+
+```
+    } else if (command === "quests") {
+```
+
+@@ lines 147-147 @@
+
+```
+      print(createLinkList(quests.map((quest) => `${quest.title} — ${quest.status}`)));
+```
+
+@@ lines 148-148 @@
+
+```
+    } else if (command.startsWith("theme ")) {
+```
+
+@@ lines 149-149 @@
+
+```
+      const theme = command.slice(6).trim();
+```
+
+@@ lines 150-150 @@
+
+```
+      if (!applyTheme(theme)) print("Usage: theme [cyan|violet|green]", "error");
+```
+
+@@ lines 151-151 @@
+
+```
+    } else if (command === "clear") {
+```
+
+@@ lines 152-152 @@
+
+```
+      output.replaceChildren();
+```
+
+@@ lines 153-153 @@
+
+```
+    } else if (command === "sudo hire me") {
+```
+
+@@ lines 154-154 @@
+
+```
+      print("Hire signal accepted.");
+```
+
+@@ lines 155-155 @@
+
+```
+      print(createLinkList([
+```
+
+@@ lines 156-156 @@
+
+```
+        { label: "GitHub", href: profile.links.github },
+```
+
+@@ lines 157-157 @@
+
+```
+        { label: "LinkedIn", href: profile.links.linkedin },
+```
+
+@@ lines 158-158 @@
+
+```
+      ]));
+```
+
+@@ lines 159-159 @@
+
+```
+      launchConfetti();
+```
+
+@@ lines 160-160 @@
+
+```
+    } else {
+```
+
+@@ lines 161-161 @@
+
+```
+      print(`Command not found: ${command}. Type help.`, "error");
+```
+
+@@ lines 162-162 @@
+
+```
+    }
+```
+
+@@ lines 163-163 @@
+
+```
+  }
+```
+
+@@ lines 164-164 @@ (deleted)
+
+@@ lines 165-165 @@
+
+```
+  form.addEventListener("submit", (event) => {
+```
+
+@@ lines 166-166 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 167-167 @@
+
+```
+    runCommand(input.value);
+```
+
+@@ lines 168-168 @@
+
+```
+    input.value = "";
+```
+
+@@ lines 169-169 @@
+
+```
+  });
+```
+
+@@ lines 170-170 @@ (deleted)
+
+@@ lines 171-171 @@
+
+```
+  document.querySelector("[data-terminal-open]")?.addEventListener("click", openTerminal);
+```
+
+@@ lines 172-172 @@
+
+```
+  document.querySelector("[data-terminal-button]")?.addEventListener("click", openTerminal);
+```
+
+@@ lines 173-173 @@ (deleted)
+
+@@ lines 174-174 @@
+
+```
+  document.addEventListener("keydown", (event) => {
+```
+
+@@ lines 175-175 @@
+
+```
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+```
+
+@@ lines 176-176 @@
+
+```
+    if (key === konamiSequence[konamiProgress]) {
+```
+
+@@ lines 177-177 @@
+
+```
+      konamiProgress += 1;
+```
+
+@@ lines 178-178 @@
+
+```
+      if (konamiProgress === konamiSequence.length) {
+```
+
+@@ lines 179-179 @@
+
+```
+        konamiProgress = 0;
+```
+
+@@ lines 180-180 @@
+
+```
+        recordEasterEgg("konami-code");
+```
+
+@@ lines 181-181 @@
+
+```
+        unlockAchievement("secret-seeker", 25);
+```
+
+@@ lines 182-182 @@
+
+```
+        launchConfetti();
+```
+
+@@ lines 183-183 @@
+
+```
+        print("Konami easter egg unlocked: Secret Seeker.");
+```
+
+@@ lines 184-184 @@
+
+```
+        openTerminal();
+```
+
+@@ lines 185-185 @@
+
+```
+      }
+```
+
+@@ lines 186-186 @@
+
+```
+    } else {
+```
+
+@@ lines 187-187 @@
+
+```
+      konamiProgress = key === konamiSequence[0] ? 1 : 0;
+```
+
+@@ lines 188-188 @@
+
+```
+    }
+```
+
+@@ lines 189-189 @@ (deleted)
+
+@@ lines 190-190 @@
+
+```
+    if (document.activeElement === input) return;
+```
+
+@@ lines 191-191 @@
+
+```
+    sudoBuffer = `${sudoBuffer}${event.key}`.slice(-4).toLowerCase();
+```
+
+@@ lines 192-192 @@
+
+```
+    if (sudoBuffer === "sudo") {
+```
+
+@@ lines 193-193 @@
+
+```
+      sudoBuffer = "";
+```
+
+@@ lines 194-194 @@
+
+```
+      openTerminal();
+```
+
+@@ lines 195-195 @@
+
+```
+      input.value = "";
+```
+
+@@ lines 196-196 @@
+
+```
+    }
+```
+
+@@ lines 197-197 @@
+
+```
+  });
+```
+
+@@ lines 198-198 @@ (deleted)
+
+@@ lines 199-199 @@
+
+```
+  print("Type help to list commands.", "notice");
+```
+
+@@ lines 200-200 @@
+
+```
+}
+```
+
+@@ lines 201-201 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’ve reached the final markup wiring. I’ll add the terminal trigger and Boss container, then initialize both modules from `about.js`.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.html**</summary>
+
+@@ lines 1-1 @@
+
+```
+<!doctype html>
+```
+
+@@ lines 2-2 @@
+
+```
+<html lang="en">
+```
+
+@@ lines 3-3 @@
+
+```
+  <head>
+```
+
+@@ lines 4-4 @@
+
+```
+    <meta charset="utf-8">
+```
+
+@@ lines 5-5 @@
+
+```
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+@@ lines 6-6 @@
+
+```
+    <meta name="theme-color" content="#07080d">
+```
+
+@@ lines 7-7 @@
+
+```
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+```
+
+@@ lines 8-8 @@
+
+```
+    <meta property="og:title" content="Maharram Verdiyev | About">
+```
+
+@@ lines 9-9 @@
+
+```
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+```
+
+@@ lines 10-10 @@
+
+```
+    <meta property="og:type" content="website">
+```
+
+@@ lines 11-11 @@
+
+```
+    <title>Maharram Verdiyev | About</title>
+```
+
+@@ lines 12-12 @@
+
+```
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+```
+
+@@ lines 13-13 @@
+
+```
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+```
+
+@@ lines 14-14 @@
+
+```
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+```
+
+@@ lines 15-15 @@
+
+```
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+```
+
+@@ lines 16-16 @@
+
+```
+    <link rel="stylesheet" href="css/base.css">
+```
+
+@@ lines 17-17 @@
+
+```
+    <link rel="stylesheet" href="css/layout.css">
+```
+
+@@ lines 18-18 @@
+
+```
+    <link rel="stylesheet" href="css/components.css">
+```
+
+@@ lines 19-19 @@
+
+```
+    <link rel="stylesheet" href="css/game.css">
+```
+
+@@ lines 20-20 @@
+
+```
+    <link rel="stylesheet" href="css/pages/about.css">
+```
+
+@@ lines 21-21 @@
+
+```
+    <script type="module" src="js/main.js"></script>
+```
+
+@@ lines 22-22 @@
+
+```
+    <script type="module" src="js/pages/about.js"></script>
+```
+
+@@ lines 23-23 @@
+
+```
+  </head>
+```
+
+@@ lines 24-24 @@
+
+```
+  <body>
+```
+
+@@ lines 25-25 @@
+
+```
+    <a class="skip-link" href="#main-content">Skip to content</a>
+```
+
+@@ lines 26-26 @@
+
+```
+    <header class="site-header" data-open="false">
+```
+
+@@ lines 27-27 @@
+
+```
+      <div class="container nav-inner">
+```
+
+@@ lines 28-28 @@
+
+```
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+```
+
+@@ lines 29-29 @@
+
+```
+          <span class="brand-mark" aria-hidden="true">MV</span>
+```
+
+@@ lines 30-30 @@
+
+```
+          <span class="brand-name">Maharram Verdiyev</span>
+```
+
+@@ lines 31-31 @@
+
+```
+        </a>
+```
+
+@@ lines 32-32 @@
+
+```
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+```
+
+@@ lines 33-33 @@
+
+```
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+```
+
+@@ lines 34-34 @@
+
+```
+        </button>
+```
+
+@@ lines 35-35 @@
+
+```
+        <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+```
+
+@@ lines 36-36 @@
+
+```
+          <ul>
+```
+
+@@ lines 37-37 @@
+
+```
+            <li><a href="index.html" data-page="index.html">Home</a></li>
+```
+
+@@ lines 38-38 @@
+
+```
+            <li><a href="about.html" data-page="about.html">About</a></li>
+```
+
+@@ lines 39-39 @@
+
+```
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+```
+
+@@ lines 40-40 @@
+
+```
+          </ul>
+```
+
+@@ lines 41-41 @@
+
+```
+        </nav>
+```
+
+@@ lines 42-42 @@
+
+```
+      </div>
+```
+
+@@ lines 43-43 @@
+
+```
+    </header>
+```
+
+@@ lines 44-44 @@
+
+```
+    <aside class="game-hud" aria-label="Player status" data-game-hud>
+```
+
+@@ lines 45-45 @@
+
+```
+      <div class="hud-player">
+```
+
+@@ lines 46-46 @@
+
+```
+        <span class="hud-avatar" aria-hidden="true" data-player-initials></span>
+```
+
+@@ lines 47-47 @@
+
+```
+        <span class="hud-name" data-player-name></span>
+```
+
+@@ lines 48-48 @@
+
+```
+        <span class="hud-level" data-level-label>LV 1</span>
+```
+
+@@ lines 49-49 @@
+
+```
+      </div>
+```
+
+@@ lines 50-50 @@
+
+```
+      <div class="hud-xp">
+```
+
+@@ lines 51-51 @@
+
+```
+        <div class="xp-track" role="progressbar" aria-label="Experience points" aria-valuemin="0" aria-valuemax="550" aria-valuenow="0" data-xp-bar>
+```
+
+@@ lines 52-52 @@
+
+```
+          <span class="xp-fill" data-xp-fill></span>
+```
+
+@@ lines 53-53 @@
+
+```
+        </div>
+```
+
+@@ lines 54-54 @@
+
+```
+        <span class="xp-readout" data-xp-readout>0 / 40 XP</span>
+```
+
+@@ lines 55-55 @@
+
+```
+      </div>
+```
+
+@@ lines 56-56 @@
+
+```
+      <p class="hud-achievements">Achievements <span data-achievement-count>0 / 0</span></p>
+```
+
+@@ lines 57-57 @@
+
+```
+      <div class="hud-actions">
+```
+
+@@ lines 58-58 @@
+
+```
+        <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
+```
+
+@@ lines 59-59 @@
+
+```
+        <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+```
+
+@@ lines 60-60 @@
+
+```
+        <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+```
+
+@@ lines 61-61 @@
+
+```
+        <button class="hud-button terminal-open-button" type="button" aria-label="Open command terminal" data-terminal-open>&gt;_</button>
+```
+
+@@ lines 62-62 @@
+
+```
+      </div>
+```
+
+@@ lines 63-63 @@
+
+```
+    </aside>
+```
+
+@@ lines 64-64 @@
+
+```
+    <main class="container page-content about-page" id="main-content">
+```
+
+@@ lines 65-65 @@
+
+```
+      <header class="about-heading">
+```
+
+@@ lines 66-66 @@
+
+```
+        <p class="eyebrow">PLAYER ONE</p>
+```
+
+@@ lines 67-67 @@
+
+```
+        <h1>PLAYER ONE</h1>
+```
+
+@@ lines 68-68 @@
+
+```
+      </header>
+```
+
+@@ lines 69-69 @@
+
+```
+      <div class="classic-controls" data-classic-controls hidden>
+```
+
+@@ lines 70-70 @@
+
+```
+        <button class="button button-secondary" type="button" data-return-to-game>Return to game view</button>
+```
+
+@@ lines 71-71 @@
+
+```
+      </div>
+```
+
+@@ lines 72-72 @@
+
+```
+      <div class="game-sections" data-game-content>
+```
+
+@@ lines 73-73 @@
+
+```
+        <section class="game-section" aria-labelledby="character-heading">
+```
+
+@@ lines 74-74 @@
+
+```
+          <h2 id="character-heading">Character</h2>
+```
+
+@@ lines 75-75 @@
+
+```
+          <article class="character-card game-panel" data-character-card>
+```
+
+@@ lines 76-76 @@
+
+```
+            <div class="character-intro">
+```
+
+@@ lines 77-77 @@
+
+```
+              <figure class="character-portrait">
+```
+
+@@ lines 78-78 @@
+
+```
+                <img class="character-photo" src="assets/images/profile/me.jpg" alt="" data-character-photo>
+```
+
+@@ lines 79-79 @@
+
+```
+                <div class="character-avatar" data-character-avatar hidden>
+```
+
+@@ lines 80-80 @@
+
+```
+                  <span data-character-initials aria-hidden="true"></span>
+```
+
+@@ lines 81-81 @@
+
+```
+                  <small>[TODO: Add assets/images/profile/me.jpg.]</small>
+```
+
+@@ lines 82-82 @@
+
+```
+                </div>
+```
+
+@@ lines 83-83 @@
+
+```
+              </figure>
+```
+
+@@ lines 84-84 @@
+
+```
+              <div class="character-identity">
+```
+
+@@ lines 85-85 @@
+
+```
+                <p class="eyebrow">CLASS</p>
+```
+
+@@ lines 86-86 @@
+
+```
+                <p class="character-class" data-class-title></p>
+```
+
+@@ lines 87-87 @@
+
+```
+                <h3 data-character-name></h3>
+```
+
+@@ lines 88-88 @@
+
+```
+                <p class="character-bio" data-character-bio></p>
+```
+
+@@ lines 89-89 @@
+
+```
+              </div>
+```
+
+@@ lines 90-90 @@
+
+```
+            </div>
+```
+
+@@ lines 91-91 @@
+
+```
+            <div class="character-stats">
+```
+
+@@ lines 92-92 @@
+
+```
+              <h3>Stats</h3>
+```
+
+@@ lines 93-93 @@
+
+```
+              <ul class="stat-list" data-character-stats></ul>
+```
+
+@@ lines 94-94 @@
+
+```
+            </div>
+```
+
+@@ lines 95-95 @@
+
+```
+            <div class="character-loadout">
+```
+
+@@ lines 96-96 @@
+
+```
+              <div>
+```
+
+@@ lines 97-97 @@
+
+```
+                <h3>Languages</h3>
+```
+
+@@ lines 98-98 @@
+
+```
+                <ul class="character-pills" data-character-languages></ul>
+```
+
+@@ lines 99-99 @@
+
+```
+              </div>
+```
+
+@@ lines 100-100 @@
+
+```
+              <div>
+```
+
+@@ lines 101-101 @@
+
+```
+                <h3>Equipped tools</h3>
+```
+
+@@ lines 102-102 @@
+
+```
+                <ul class="character-pills" data-character-tools></ul>
+```
+
+@@ lines 103-103 @@
+
+```
+              </div>
+```
+
+@@ lines 104-104 @@
+
+```
+            </div>
+```
+
+@@ lines 105-105 @@
+
+```
+          </article>
+```
+
+@@ lines 106-106 @@
+
+```
+        </section>
+```
+
+@@ lines 107-107 @@
+
+```
+        <section class="game-section skill-tree-section" aria-labelledby="skill-tree-heading">
+```
+
+@@ lines 108-108 @@
+
+```
+          <h2 id="skill-tree-heading">Skill Tree</h2>
+```
+
+@@ lines 109-109 @@
+
+```
+          <div class="skill-tree-layout" data-skill-tree-layout>
+```
+
+@@ lines 110-110 @@
+
+```
+            <div class="skill-graph" role="group" aria-label="Skill tree nodes" data-skill-graph></div>
+```
+
+@@ lines 111-111 @@
+
+```
+            <aside class="skill-detail-panel" aria-labelledby="skill-detail-title" data-skill-panel hidden tabindex="-1">
+```
+
+@@ lines 112-112 @@
+
+```
+              <div class="skill-panel-heading">
+```
+
+@@ lines 113-113 @@
+
+```
+                <div>
+```
+
+@@ lines 114-114 @@
+
+```
+                  <p class="eyebrow">SKILL NODE</p>
+```
+
+@@ lines 115-115 @@
+
+```
+                  <h3 id="skill-detail-title" data-skill-panel-title></h3>
+```
+
+@@ lines 116-116 @@
+
+```
+                </div>
+```
+
+@@ lines 117-117 @@
+
+```
+                <button class="skill-panel-close" type="button" aria-label="Close skill details" data-skill-panel-close>&times;</button>
+```
+
+@@ lines 118-118 @@
+
+```
+              </div>
+```
+
+@@ lines 119-119 @@
+
+```
+              <p class="skill-panel-level" data-skill-panel-level></p>
+```
+
+@@ lines 120-120 @@
+
+```
+              <h4>Evidence</h4>
+```
+
+@@ lines 121-121 @@
+
+```
+              <ul class="skill-evidence" data-skill-panel-evidence></ul>
+```
+
+@@ lines 122-122 @@
+
+```
+            </aside>
+```
+
+@@ lines 123-123 @@
+
+```
+          </div>
+```
+
+@@ lines 124-124 @@
+
+```
+        </section>
+```
+
+@@ lines 125-125 @@
+
+```
+        <section class="game-section quest-log-section" aria-labelledby="quest-log-heading">
+```
+
+@@ lines 126-126 @@
+
+```
+          <h2 id="quest-log-heading">Quest Log</h2>
+```
+
+@@ lines 127-127 @@
+
+```
+          <div data-quest-log></div>
+```
+
+@@ lines 128-128 @@
+
+```
+        </section>
+```
+
+@@ lines 129-129 @@
+
+```
+        <section class="game-section achievements-section" aria-labelledby="achievements-heading">
+```
+
+@@ lines 130-130 @@
+
+```
+          <h2 id="achievements-heading">Achievements</h2>
+```
+
+@@ lines 131-131 @@
+
+```
+          <div class="achievement-grid" data-achievement-grid></div>
+```
+
+@@ lines 132-132 @@
+
+```
+        </section>
+```
+
+@@ lines 133-133 @@
+
+```
+        <section class="game-section" aria-labelledby="boss-fight-heading">
+```
+
+@@ lines 134-134 @@
+
+```
+          <h2 id="boss-fight-heading">Boss Fight</h2>
+```
+
+@@ lines 135-135 @@
+
+```
+        </section>
+```
+
+@@ lines 136-136 @@
+
+```
+      </div>
+```
+
+@@ lines 137-137 @@
+
+```
+      <div class="classic-resume" data-classic-resume hidden>
+```
+
+@@ lines 138-138 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-character-heading">
+```
+
+@@ lines 139-139 @@
+
+```
+          <h2 id="classic-character-heading">Character</h2>
+```
+
+@@ lines 140-140 @@
+
+```
+          <div class="resume-content" data-classic-character></div>
+```
+
+@@ lines 141-141 @@
+
+```
+        </section>
+```
+
+@@ lines 142-142 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-skills-heading">
+```
+
+@@ lines 143-143 @@
+
+```
+          <h2 id="classic-skills-heading">Skill Tree</h2>
+```
+
+@@ lines 144-144 @@
+
+```
+          <div class="resume-content" data-classic-skills></div>
+```
+
+@@ lines 145-145 @@
+
+```
+        </section>
+```
+
+@@ lines 146-146 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-quests-heading">
+```
+
+@@ lines 147-147 @@
+
+```
+          <h2 id="classic-quests-heading">Quest Log</h2>
+```
+
+@@ lines 148-148 @@
+
+```
+          <div class="resume-content" data-classic-quests></div>
+```
+
+@@ lines 149-149 @@
+
+```
+        </section>
+```
+
+@@ lines 150-150 @@
+
+```
+      </div>
+```
+
+@@ lines 151-151 @@
+
+```
+    </main>
+```
+
+@@ lines 152-152 @@
+
+```
+    <dialog class="start-screen" aria-labelledby="start-screen-title" data-start-screen>
+```
+
+@@ lines 153-153 @@
+
+```
+      <div class="start-screen-content">
+```
+
+@@ lines 154-154 @@
+
+```
+        <p class="eyebrow">PORTFOLIO RPG</p>
+```
+
+@@ lines 155-155 @@
+
+```
+        <h2 id="start-screen-title">PLAYER ONE</h2>
+```
+
+@@ lines 156-156 @@
+
+```
+        <div class="start-screen-actions">
+```
+
+@@ lines 157-157 @@
+
+```
+          <button class="button" type="button" data-new-game>New game</button>
+```
+
+@@ lines 158-158 @@
+
+```
+          <button class="button button-secondary" type="button" data-continue-game hidden>Continue</button>
+```
+
+@@ lines 159-159 @@
+
+```
+          <button class="start-classic" type="button" data-start-classic>Classic view</button>
+```
+
+@@ lines 160-160 @@
+
+```
+        </div>
+```
+
+@@ lines 161-161 @@
+
+```
+      </div>
+```
+
+@@ lines 162-162 @@
+
+```
+    </dialog>
+```
+
+@@ lines 163-163 @@
+
+```
+    <footer class="site-footer">
+```
+
+@@ lines 164-164 @@
+
+```
+      <div class="container footer-inner">
+```
+
+@@ lines 165-165 @@
+
+```
+        <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>
+```
+
+@@ lines 166-166 @@
+
+```
+        <p class="footer-note">Built with HTML, CSS, JS and AI assistance</p>
+```
+
+@@ lines 167-167 @@
+
+```
+        <ul class="social-links" aria-label="Social links">
+```
+
+@@ lines 168-168 @@
+
+```
+          <li>
+```
+
+@@ lines 169-169 @@
+
+```
+            <a href="https://github.com/meqione/amahala" aria-label="GitHub repository">
+```
+
+@@ lines 170-170 @@
+
+```
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+```
+
+@@ lines 171-171 @@
+
+```
+            </a>
+```
+
+@@ lines 172-172 @@
+
+```
+          </li>
+```
+
+@@ lines 173-173 @@
+
+```
+          <li>
+```
+
+@@ lines 174-174 @@
+
+```
+            <a href="https://az.linkedin.com/in/maharram-verdiyev-018414382" aria-label="LinkedIn profile">
+```
+
+@@ lines 175-175 @@
+
+```
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z"/></svg>
+```
+
+@@ lines 176-176 @@
+
+```
+            </a>
+```
+
+@@ lines 177-177 @@
+
+```
+          </li>
+```
+
+@@ lines 178-178 @@
+
+```
+        </ul>
+```
+
+@@ lines 179-179 @@
+
+```
+      </div>
+```
+
+@@ lines 180-180 @@
+
+```
+    </footer>
+```
+
+@@ lines 181-181 @@
+
+```
+  </body>
+```
+
+@@ lines 182-182 @@
+
+```
+
+</html>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.html`, lines 38 to 62
+
+**Input:**
+
+- endLine: `62`
+- filePath: `e:\z\amahala\about.html`
+- startLine: `38`
+
+**Result:**
+
+```
+            <li><a href="about.html" data-page="about.html">About</a></li>
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <aside class="game-hud" aria-label="Player status" data-game-hud>
+      <div class="hud-player">
+        <span class="hud-avatar" aria-hidden="true" data-player-initials></span>
+        <span class="hud-name" data-player-name></span>
+        <span class="hud-level" data-level-label>LV 1</span>
+      </div>
+      <div class="hud-xp">
+        <div class="xp-track" role="progressbar" aria-label="Experience points" aria-valuemin="0" aria-valuemax="550" aria-valuenow="0" data-xp-bar>
+          <span class="xp-fill" data-xp-fill></span>
+        </div>
+        <span class="xp-readout" data-xp-readout>0 / 40 XP</span>
+      </div>
+      <p class="hud-achievements">Achievements <span data-achievement-count>0 / 0</span></p>
+      <div class="hud-actions">
+        <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
+        <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+        <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+        <button class="hud-button terminal-open-button" type="button" aria-label="Open command terminal" data-terminal-open>&gt;_</button>
+      </div>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.html**</summary>
+
+@@ lines 1-1 @@
+
+```
+<!doctype html>
+```
+
+@@ lines 2-2 @@
+
+```
+<html lang="en">
+```
+
+@@ lines 3-3 @@
+
+```
+  <head>
+```
+
+@@ lines 4-4 @@
+
+```
+    <meta charset="utf-8">
+```
+
+@@ lines 5-5 @@
+
+```
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+@@ lines 6-6 @@
+
+```
+    <meta name="theme-color" content="#07080d">
+```
+
+@@ lines 7-7 @@
+
+```
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+```
+
+@@ lines 8-8 @@
+
+```
+    <meta property="og:title" content="Maharram Verdiyev | About">
+```
+
+@@ lines 9-9 @@
+
+```
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+```
+
+@@ lines 10-10 @@
+
+```
+    <meta property="og:type" content="website">
+```
+
+@@ lines 11-11 @@
+
+```
+    <title>Maharram Verdiyev | About</title>
+```
+
+@@ lines 12-12 @@
+
+```
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+```
+
+@@ lines 13-13 @@
+
+```
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+```
+
+@@ lines 14-14 @@
+
+```
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+```
+
+@@ lines 15-15 @@
+
+```
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+```
+
+@@ lines 16-16 @@
+
+```
+    <link rel="stylesheet" href="css/base.css">
+```
+
+@@ lines 17-17 @@
+
+```
+    <link rel="stylesheet" href="css/layout.css">
+```
+
+@@ lines 18-18 @@
+
+```
+    <link rel="stylesheet" href="css/components.css">
+```
+
+@@ lines 19-19 @@
+
+```
+    <link rel="stylesheet" href="css/game.css">
+```
+
+@@ lines 20-20 @@
+
+```
+    <link rel="stylesheet" href="css/pages/about.css">
+```
+
+@@ lines 21-21 @@
+
+```
+    <script type="module" src="js/main.js"></script>
+```
+
+@@ lines 22-22 @@
+
+```
+    <script type="module" src="js/pages/about.js"></script>
+```
+
+@@ lines 23-23 @@
+
+```
+  </head>
+```
+
+@@ lines 24-24 @@
+
+```
+  <body>
+```
+
+@@ lines 25-25 @@
+
+```
+    <a class="skip-link" href="#main-content">Skip to content</a>
+```
+
+@@ lines 26-26 @@
+
+```
+    <header class="site-header" data-open="false">
+```
+
+@@ lines 27-27 @@
+
+```
+      <div class="container nav-inner">
+```
+
+@@ lines 28-28 @@
+
+```
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+```
+
+@@ lines 29-29 @@
+
+```
+          <span class="brand-mark" aria-hidden="true">MV</span>
+```
+
+@@ lines 30-30 @@
+
+```
+          <span class="brand-name">Maharram Verdiyev</span>
+```
+
+@@ lines 31-31 @@
+
+```
+        </a>
+```
+
+@@ lines 32-32 @@
+
+```
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+```
+
+@@ lines 33-33 @@
+
+```
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+```
+
+@@ lines 34-34 @@
+
+```
+        </button>
+```
+
+@@ lines 35-35 @@
+
+```
+        <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+```
+
+@@ lines 36-36 @@
+
+```
+          <ul>
+```
+
+@@ lines 37-37 @@
+
+```
+            <li><a href="index.html" data-page="index.html">Home</a></li>
+```
+
+@@ lines 38-38 @@
+
+```
+            <li><a href="about.html" data-page="about.html">About</a></li>
+```
+
+@@ lines 39-39 @@
+
+```
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+```
+
+@@ lines 40-40 @@
+
+```
+          </ul>
+```
+
+@@ lines 41-41 @@
+
+```
+        </nav>
+```
+
+@@ lines 42-42 @@
+
+```
+      </div>
+```
+
+@@ lines 43-43 @@
+
+```
+    </header>
+```
+
+@@ lines 44-44 @@
+
+```
+    <aside class="game-hud" aria-label="Player status" data-game-hud>
+```
+
+@@ lines 45-45 @@
+
+```
+      <div class="hud-player">
+```
+
+@@ lines 46-46 @@
+
+```
+        <span class="hud-avatar" aria-hidden="true" data-player-initials></span>
+```
+
+@@ lines 47-47 @@
+
+```
+        <span class="hud-name" data-player-name></span>
+```
+
+@@ lines 48-48 @@
+
+```
+        <span class="hud-level" data-level-label>LV 1</span>
+```
+
+@@ lines 49-49 @@
+
+```
+      </div>
+```
+
+@@ lines 50-50 @@
+
+```
+      <div class="hud-xp">
+```
+
+@@ lines 51-51 @@
+
+```
+        <div class="xp-track" role="progressbar" aria-label="Experience points" aria-valuemin="0" aria-valuemax="550" aria-valuenow="0" data-xp-bar>
+```
+
+@@ lines 52-52 @@
+
+```
+          <span class="xp-fill" data-xp-fill></span>
+```
+
+@@ lines 53-53 @@
+
+```
+        </div>
+```
+
+@@ lines 54-54 @@
+
+```
+        <span class="xp-readout" data-xp-readout>0 / 40 XP</span>
+```
+
+@@ lines 55-55 @@
+
+```
+      </div>
+```
+
+@@ lines 56-56 @@
+
+```
+      <p class="hud-achievements">Achievements <span data-achievement-count>0 / 0</span></p>
+```
+
+@@ lines 57-57 @@
+
+```
+      <div class="hud-actions">
+```
+
+@@ lines 58-58 @@
+
+```
+        <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
+```
+
+@@ lines 59-59 @@
+
+```
+        <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+```
+
+@@ lines 60-60 @@
+
+```
+        <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+```
+
+@@ lines 61-61 @@
+
+```
+        <button class="hud-button terminal-open-button" type="button" aria-label="Open command terminal" data-terminal-open>&gt;_</button>
+```
+
+@@ lines 62-62 @@
+
+```
+      </div>
+```
+
+@@ lines 63-63 @@
+
+```
+    </aside>
+```
+
+@@ lines 64-64 @@
+
+```
+    <main class="container page-content about-page" id="main-content">
+```
+
+@@ lines 65-65 @@
+
+```
+      <header class="about-heading">
+```
+
+@@ lines 66-66 @@
+
+```
+        <p class="eyebrow">PLAYER ONE</p>
+```
+
+@@ lines 67-67 @@
+
+```
+        <h1>PLAYER ONE</h1>
+```
+
+@@ lines 68-68 @@
+
+```
+      </header>
+```
+
+@@ lines 69-69 @@
+
+```
+      <div class="classic-controls" data-classic-controls hidden>
+```
+
+@@ lines 70-70 @@
+
+```
+        <button class="button button-secondary" type="button" data-return-to-game>Return to game view</button>
+```
+
+@@ lines 71-71 @@
+
+```
+      </div>
+```
+
+@@ lines 72-72 @@
+
+```
+      <div class="game-sections" data-game-content>
+```
+
+@@ lines 73-73 @@
+
+```
+        <section class="game-section" aria-labelledby="character-heading">
+```
+
+@@ lines 74-74 @@
+
+```
+          <h2 id="character-heading">Character</h2>
+```
+
+@@ lines 75-75 @@
+
+```
+          <article class="character-card game-panel" data-character-card>
+```
+
+@@ lines 76-76 @@
+
+```
+            <div class="character-intro">
+```
+
+@@ lines 77-77 @@
+
+```
+              <figure class="character-portrait">
+```
+
+@@ lines 78-78 @@
+
+```
+                <img class="character-photo" src="assets/images/profile/me.jpg" alt="" data-character-photo>
+```
+
+@@ lines 79-79 @@
+
+```
+                <div class="character-avatar" data-character-avatar hidden>
+```
+
+@@ lines 80-80 @@
+
+```
+                  <span data-character-initials aria-hidden="true"></span>
+```
+
+@@ lines 81-81 @@
+
+```
+                  <small>[TODO: Add assets/images/profile/me.jpg.]</small>
+```
+
+@@ lines 82-82 @@
+
+```
+                </div>
+```
+
+@@ lines 83-83 @@
+
+```
+              </figure>
+```
+
+@@ lines 84-84 @@
+
+```
+              <div class="character-identity">
+```
+
+@@ lines 85-85 @@
+
+```
+                <p class="eyebrow">CLASS</p>
+```
+
+@@ lines 86-86 @@
+
+```
+                <p class="character-class" data-class-title></p>
+```
+
+@@ lines 87-87 @@
+
+```
+                <h3 data-character-name></h3>
+```
+
+@@ lines 88-88 @@
+
+```
+                <p class="character-bio" data-character-bio></p>
+```
+
+@@ lines 89-89 @@
+
+```
+              </div>
+```
+
+@@ lines 90-90 @@
+
+```
+            </div>
+```
+
+@@ lines 91-91 @@
+
+```
+            <div class="character-stats">
+```
+
+@@ lines 92-92 @@
+
+```
+              <h3>Stats</h3>
+```
+
+@@ lines 93-93 @@
+
+```
+              <ul class="stat-list" data-character-stats></ul>
+```
+
+@@ lines 94-94 @@
+
+```
+            </div>
+```
+
+@@ lines 95-95 @@
+
+```
+            <div class="character-loadout">
+```
+
+@@ lines 96-96 @@
+
+```
+              <div>
+```
+
+@@ lines 97-97 @@
+
+```
+                <h3>Languages</h3>
+```
+
+@@ lines 98-98 @@
+
+```
+                <ul class="character-pills" data-character-languages></ul>
+```
+
+@@ lines 99-99 @@
+
+```
+              </div>
+```
+
+@@ lines 100-100 @@
+
+```
+              <div>
+```
+
+@@ lines 101-101 @@
+
+```
+                <h3>Equipped tools</h3>
+```
+
+@@ lines 102-102 @@
+
+```
+                <ul class="character-pills" data-character-tools></ul>
+```
+
+@@ lines 103-103 @@
+
+```
+              </div>
+```
+
+@@ lines 104-104 @@
+
+```
+            </div>
+```
+
+@@ lines 105-105 @@
+
+```
+          </article>
+```
+
+@@ lines 106-106 @@
+
+```
+        </section>
+```
+
+@@ lines 107-107 @@
+
+```
+        <section class="game-section skill-tree-section" aria-labelledby="skill-tree-heading">
+```
+
+@@ lines 108-108 @@
+
+```
+          <h2 id="skill-tree-heading">Skill Tree</h2>
+```
+
+@@ lines 109-109 @@
+
+```
+          <div class="skill-tree-layout" data-skill-tree-layout>
+```
+
+@@ lines 110-110 @@
+
+```
+            <div class="skill-graph" role="group" aria-label="Skill tree nodes" data-skill-graph></div>
+```
+
+@@ lines 111-111 @@
+
+```
+            <aside class="skill-detail-panel" aria-labelledby="skill-detail-title" data-skill-panel hidden tabindex="-1">
+```
+
+@@ lines 112-112 @@
+
+```
+              <div class="skill-panel-heading">
+```
+
+@@ lines 113-113 @@
+
+```
+                <div>
+```
+
+@@ lines 114-114 @@
+
+```
+                  <p class="eyebrow">SKILL NODE</p>
+```
+
+@@ lines 115-115 @@
+
+```
+                  <h3 id="skill-detail-title" data-skill-panel-title></h3>
+```
+
+@@ lines 116-116 @@
+
+```
+                </div>
+```
+
+@@ lines 117-117 @@
+
+```
+                <button class="skill-panel-close" type="button" aria-label="Close skill details" data-skill-panel-close>&times;</button>
+```
+
+@@ lines 118-118 @@
+
+```
+              </div>
+```
+
+@@ lines 119-119 @@
+
+```
+              <p class="skill-panel-level" data-skill-panel-level></p>
+```
+
+@@ lines 120-120 @@
+
+```
+              <h4>Evidence</h4>
+```
+
+@@ lines 121-121 @@
+
+```
+              <ul class="skill-evidence" data-skill-panel-evidence></ul>
+```
+
+@@ lines 122-122 @@
+
+```
+            </aside>
+```
+
+@@ lines 123-123 @@
+
+```
+          </div>
+```
+
+@@ lines 124-124 @@
+
+```
+        </section>
+```
+
+@@ lines 125-125 @@
+
+```
+        <section class="game-section quest-log-section" aria-labelledby="quest-log-heading">
+```
+
+@@ lines 126-126 @@
+
+```
+          <h2 id="quest-log-heading">Quest Log</h2>
+```
+
+@@ lines 127-127 @@
+
+```
+          <div data-quest-log></div>
+```
+
+@@ lines 128-128 @@
+
+```
+        </section>
+```
+
+@@ lines 129-129 @@
+
+```
+        <section class="game-section achievements-section" aria-labelledby="achievements-heading">
+```
+
+@@ lines 130-130 @@
+
+```
+          <h2 id="achievements-heading">Achievements</h2>
+```
+
+@@ lines 131-131 @@
+
+```
+          <div class="achievement-grid" data-achievement-grid></div>
+```
+
+@@ lines 132-132 @@
+
+```
+        </section>
+```
+
+@@ lines 133-133 @@
+
+```
+        <section class="game-section boss-fight-section" aria-labelledby="boss-fight-heading">
+```
+
+@@ lines 134-134 @@
+
+```
+          <h2 id="boss-fight-heading">Boss Fight</h2>
+```
+
+@@ lines 135-135 @@
+
+```
+          <div data-boss-fight></div>
+```
+
+@@ lines 136-136 @@
+
+```
+        </section>
+```
+
+@@ lines 137-137 @@
+
+```
+      </div>
+```
+
+@@ lines 138-138 @@
+
+```
+      <div class="classic-resume" data-classic-resume hidden>
+```
+
+@@ lines 139-139 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-character-heading">
+```
+
+@@ lines 140-140 @@
+
+```
+          <h2 id="classic-character-heading">Character</h2>
+```
+
+@@ lines 141-141 @@
+
+```
+          <div class="resume-content" data-classic-character></div>
+```
+
+@@ lines 142-142 @@
+
+```
+        </section>
+```
+
+@@ lines 143-143 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-skills-heading">
+```
+
+@@ lines 144-144 @@
+
+```
+          <h2 id="classic-skills-heading">Skill Tree</h2>
+```
+
+@@ lines 145-145 @@
+
+```
+          <div class="resume-content" data-classic-skills></div>
+```
+
+@@ lines 146-146 @@
+
+```
+        </section>
+```
+
+@@ lines 147-147 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-quests-heading">
+```
+
+@@ lines 148-148 @@
+
+```
+          <h2 id="classic-quests-heading">Quest Log</h2>
+```
+
+@@ lines 149-149 @@
+
+```
+          <div class="resume-content" data-classic-quests></div>
+```
+
+@@ lines 150-150 @@
+
+```
+        </section>
+```
+
+@@ lines 151-151 @@
+
+```
+      </div>
+```
+
+@@ lines 152-152 @@
+
+```
+    </main>
+```
+
+@@ lines 153-153 @@
+
+```
+    <dialog class="start-screen" aria-labelledby="start-screen-title" data-start-screen>
+```
+
+@@ lines 154-154 @@
+
+```
+      <div class="start-screen-content">
+```
+
+@@ lines 155-155 @@
+
+```
+        <p class="eyebrow">PORTFOLIO RPG</p>
+```
+
+@@ lines 156-156 @@
+
+```
+        <h2 id="start-screen-title">PLAYER ONE</h2>
+```
+
+@@ lines 157-157 @@
+
+```
+        <div class="start-screen-actions">
+```
+
+@@ lines 158-158 @@
+
+```
+          <button class="button" type="button" data-new-game>New game</button>
+```
+
+@@ lines 159-159 @@
+
+```
+          <button class="button button-secondary" type="button" data-continue-game hidden>Continue</button>
+```
+
+@@ lines 160-160 @@
+
+```
+          <button class="start-classic" type="button" data-start-classic>Classic view</button>
+```
+
+@@ lines 161-161 @@
+
+```
+        </div>
+```
+
+@@ lines 162-162 @@
+
+```
+      </div>
+```
+
+@@ lines 163-163 @@
+
+```
+    </dialog>
+```
+
+@@ lines 164-164 @@
+
+```
+    <footer class="site-footer">
+```
+
+@@ lines 165-165 @@
+
+```
+      <div class="container footer-inner">
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.html**</summary>
+
+@@ lines 1-1 @@
+
+```
+<!doctype html>
+```
+
+@@ lines 2-2 @@
+
+```
+<html lang="en">
+```
+
+@@ lines 3-3 @@
+
+```
+  <head>
+```
+
+@@ lines 4-4 @@
+
+```
+    <meta charset="utf-8">
+```
+
+@@ lines 5-5 @@
+
+```
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+@@ lines 6-6 @@
+
+```
+    <meta name="theme-color" content="#07080d">
+```
+
+@@ lines 7-7 @@
+
+```
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+```
+
+@@ lines 8-8 @@
+
+```
+    <meta property="og:title" content="Maharram Verdiyev | About">
+```
+
+@@ lines 9-9 @@
+
+```
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+```
+
+@@ lines 10-10 @@
+
+```
+    <meta property="og:type" content="website">
+```
+
+@@ lines 11-11 @@
+
+```
+    <title>Maharram Verdiyev | About</title>
+```
+
+@@ lines 12-12 @@
+
+```
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+```
+
+@@ lines 13-13 @@
+
+```
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+```
+
+@@ lines 14-14 @@
+
+```
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+```
+
+@@ lines 15-15 @@
+
+```
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+```
+
+@@ lines 16-16 @@
+
+```
+    <link rel="stylesheet" href="css/base.css">
+```
+
+@@ lines 17-17 @@
+
+```
+    <link rel="stylesheet" href="css/layout.css">
+```
+
+@@ lines 18-18 @@
+
+```
+    <link rel="stylesheet" href="css/components.css">
+```
+
+@@ lines 19-19 @@
+
+```
+    <link rel="stylesheet" href="css/game.css">
+```
+
+@@ lines 20-20 @@
+
+```
+    <link rel="stylesheet" href="css/pages/about.css">
+```
+
+@@ lines 21-21 @@
+
+```
+    <script type="module" src="js/main.js"></script>
+```
+
+@@ lines 22-22 @@
+
+```
+    <script type="module" src="js/pages/about.js"></script>
+```
+
+@@ lines 23-23 @@
+
+```
+  </head>
+```
+
+@@ lines 24-24 @@
+
+```
+  <body>
+```
+
+@@ lines 25-25 @@
+
+```
+    <a class="skip-link" href="#main-content">Skip to content</a>
+```
+
+@@ lines 26-26 @@
+
+```
+    <header class="site-header" data-open="false">
+```
+
+@@ lines 27-27 @@
+
+```
+      <div class="container nav-inner">
+```
+
+@@ lines 28-28 @@
+
+```
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+```
+
+@@ lines 29-29 @@
+
+```
+          <span class="brand-mark" aria-hidden="true">MV</span>
+```
+
+@@ lines 30-30 @@
+
+```
+          <span class="brand-name">Maharram Verdiyev</span>
+```
+
+@@ lines 31-31 @@
+
+```
+        </a>
+```
+
+@@ lines 32-32 @@
+
+```
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+```
+
+@@ lines 33-33 @@
+
+```
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+```
+
+@@ lines 34-34 @@
+
+```
+        </button>
+```
+
+@@ lines 35-35 @@
+
+```
+        <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+```
+
+@@ lines 36-36 @@
+
+```
+          <ul>
+```
+
+@@ lines 37-37 @@
+
+```
+            <li><a href="index.html" data-page="index.html">Home</a></li>
+```
+
+@@ lines 38-38 @@
+
+```
+            <li><a href="about.html" data-page="about.html">About</a></li>
+```
+
+@@ lines 39-39 @@
+
+```
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+```
+
+@@ lines 40-40 @@
+
+```
+          </ul>
+```
+
+@@ lines 41-41 @@
+
+```
+        </nav>
+```
+
+@@ lines 42-42 @@
+
+```
+      </div>
+```
+
+@@ lines 43-43 @@
+
+```
+    </header>
+```
+
+@@ lines 44-44 @@
+
+```
+    <aside class="game-hud" aria-label="Player status" data-game-hud>
+```
+
+@@ lines 45-45 @@
+
+```
+      <div class="hud-player">
+```
+
+@@ lines 46-46 @@
+
+```
+        <span class="hud-avatar" aria-hidden="true" data-player-initials></span>
+```
+
+@@ lines 47-47 @@
+
+```
+        <span class="hud-name" data-player-name></span>
+```
+
+@@ lines 48-48 @@
+
+```
+        <span class="hud-level" data-level-label>LV 1</span>
+```
+
+@@ lines 49-49 @@
+
+```
+      </div>
+```
+
+@@ lines 50-50 @@
+
+```
+      <div class="hud-xp">
+```
+
+@@ lines 51-51 @@
+
+```
+        <div class="xp-track" role="progressbar" aria-label="Experience points" aria-valuemin="0" aria-valuemax="550" aria-valuenow="0" data-xp-bar>
+```
+
+@@ lines 52-52 @@
+
+```
+          <span class="xp-fill" data-xp-fill></span>
+```
+
+@@ lines 53-53 @@
+
+```
+        </div>
+```
+
+@@ lines 54-54 @@
+
+```
+        <span class="xp-readout" data-xp-readout>0 / 40 XP</span>
+```
+
+@@ lines 55-55 @@
+
+```
+      </div>
+```
+
+@@ lines 56-56 @@
+
+```
+      <p class="hud-achievements">Achievements <span data-achievement-count>0 / 0</span></p>
+```
+
+@@ lines 57-57 @@
+
+```
+      <div class="hud-actions">
+```
+
+@@ lines 58-58 @@
+
+```
+        <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
+```
+
+@@ lines 59-59 @@
+
+```
+        <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+```
+
+@@ lines 60-60 @@
+
+```
+        <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+```
+
+@@ lines 61-61 @@
+
+```
+        <button class="hud-button terminal-open-button" type="button" aria-label="Open command terminal" data-terminal-open>&gt;_</button>
+```
+
+@@ lines 62-62 @@
+
+```
+      </div>
+```
+
+@@ lines 63-63 @@
+
+```
+    </aside>
+```
+
+@@ lines 64-64 @@
+
+```
+    <main class="container page-content about-page" id="main-content">
+```
+
+@@ lines 65-65 @@
+
+```
+      <header class="about-heading">
+```
+
+@@ lines 66-66 @@
+
+```
+        <p class="eyebrow">PLAYER ONE</p>
+```
+
+@@ lines 67-67 @@
+
+```
+        <h1>PLAYER ONE</h1>
+```
+
+@@ lines 68-68 @@
+
+```
+      </header>
+```
+
+@@ lines 69-69 @@
+
+```
+      <div class="classic-controls" data-classic-controls hidden>
+```
+
+@@ lines 70-70 @@
+
+```
+        <button class="button button-secondary" type="button" data-return-to-game>Return to game view</button>
+```
+
+@@ lines 71-71 @@
+
+```
+      </div>
+```
+
+@@ lines 72-72 @@
+
+```
+      <div class="game-sections" data-game-content>
+```
+
+@@ lines 73-73 @@
+
+```
+        <section class="game-section" aria-labelledby="character-heading">
+```
+
+@@ lines 74-74 @@
+
+```
+          <h2 id="character-heading">Character</h2>
+```
+
+@@ lines 75-75 @@
+
+```
+          <article class="character-card game-panel" data-character-card>
+```
+
+@@ lines 76-76 @@
+
+```
+            <div class="character-intro">
+```
+
+@@ lines 77-77 @@
+
+```
+              <figure class="character-portrait">
+```
+
+@@ lines 78-78 @@
+
+```
+                <img class="character-photo" src="assets/images/profile/me.jpg" alt="" data-character-photo>
+```
+
+@@ lines 79-79 @@
+
+```
+                <div class="character-avatar" data-character-avatar hidden>
+```
+
+@@ lines 80-80 @@
+
+```
+                  <span data-character-initials aria-hidden="true"></span>
+```
+
+@@ lines 81-81 @@
+
+```
+                  <small>[TODO: Add assets/images/profile/me.jpg.]</small>
+```
+
+@@ lines 82-82 @@
+
+```
+                </div>
+```
+
+@@ lines 83-83 @@
+
+```
+              </figure>
+```
+
+@@ lines 84-84 @@
+
+```
+              <div class="character-identity">
+```
+
+@@ lines 85-85 @@
+
+```
+                <p class="eyebrow">CLASS</p>
+```
+
+@@ lines 86-86 @@
+
+```
+                <p class="character-class" data-class-title></p>
+```
+
+@@ lines 87-87 @@
+
+```
+                <h3 data-character-name></h3>
+```
+
+@@ lines 88-88 @@
+
+```
+                <p class="character-bio" data-character-bio></p>
+```
+
+@@ lines 89-89 @@
+
+```
+              </div>
+```
+
+@@ lines 90-90 @@
+
+```
+            </div>
+```
+
+@@ lines 91-91 @@
+
+```
+            <div class="character-stats">
+```
+
+@@ lines 92-92 @@
+
+```
+              <h3>Stats</h3>
+```
+
+@@ lines 93-93 @@
+
+```
+              <ul class="stat-list" data-character-stats></ul>
+```
+
+@@ lines 94-94 @@
+
+```
+            </div>
+```
+
+@@ lines 95-95 @@
+
+```
+            <div class="character-loadout">
+```
+
+@@ lines 96-96 @@
+
+```
+              <div>
+```
+
+@@ lines 97-97 @@
+
+```
+                <h3>Languages</h3>
+```
+
+@@ lines 98-98 @@
+
+```
+                <ul class="character-pills" data-character-languages></ul>
+```
+
+@@ lines 99-99 @@
+
+```
+              </div>
+```
+
+@@ lines 100-100 @@
+
+```
+              <div>
+```
+
+@@ lines 101-101 @@
+
+```
+                <h3>Equipped tools</h3>
+```
+
+@@ lines 102-102 @@
+
+```
+                <ul class="character-pills" data-character-tools></ul>
+```
+
+@@ lines 103-103 @@
+
+```
+              </div>
+```
+
+@@ lines 104-104 @@
+
+```
+            </div>
+```
+
+@@ lines 105-105 @@
+
+```
+          </article>
+```
+
+@@ lines 106-106 @@
+
+```
+        </section>
+```
+
+@@ lines 107-107 @@
+
+```
+        <section class="game-section skill-tree-section" aria-labelledby="skill-tree-heading">
+```
+
+@@ lines 108-108 @@
+
+```
+          <h2 id="skill-tree-heading">Skill Tree</h2>
+```
+
+@@ lines 109-109 @@
+
+```
+          <div class="skill-tree-layout" data-skill-tree-layout>
+```
+
+@@ lines 110-110 @@
+
+```
+            <div class="skill-graph" role="group" aria-label="Skill tree nodes" data-skill-graph></div>
+```
+
+@@ lines 111-111 @@
+
+```
+            <aside class="skill-detail-panel" aria-labelledby="skill-detail-title" data-skill-panel hidden tabindex="-1">
+```
+
+@@ lines 112-112 @@
+
+```
+              <div class="skill-panel-heading">
+```
+
+@@ lines 113-113 @@
+
+```
+                <div>
+```
+
+@@ lines 114-114 @@
+
+```
+                  <p class="eyebrow">SKILL NODE</p>
+```
+
+@@ lines 115-115 @@
+
+```
+                  <h3 id="skill-detail-title" data-skill-panel-title></h3>
+```
+
+@@ lines 116-116 @@
+
+```
+                </div>
+```
+
+@@ lines 117-117 @@
+
+```
+                <button class="skill-panel-close" type="button" aria-label="Close skill details" data-skill-panel-close>&times;</button>
+```
+
+@@ lines 118-118 @@
+
+```
+              </div>
+```
+
+@@ lines 119-119 @@
+
+```
+              <p class="skill-panel-level" data-skill-panel-level></p>
+```
+
+@@ lines 120-120 @@
+
+```
+              <h4>Evidence</h4>
+```
+
+@@ lines 121-121 @@
+
+```
+              <ul class="skill-evidence" data-skill-panel-evidence></ul>
+```
+
+@@ lines 122-122 @@
+
+```
+            </aside>
+```
+
+@@ lines 123-123 @@
+
+```
+          </div>
+```
+
+@@ lines 124-124 @@
+
+```
+        </section>
+```
+
+@@ lines 125-125 @@
+
+```
+        <section class="game-section quest-log-section" aria-labelledby="quest-log-heading">
+```
+
+@@ lines 126-126 @@
+
+```
+          <h2 id="quest-log-heading">Quest Log</h2>
+```
+
+@@ lines 127-127 @@
+
+```
+          <div data-quest-log></div>
+```
+
+@@ lines 128-128 @@
+
+```
+        </section>
+```
+
+@@ lines 129-129 @@
+
+```
+        <section class="game-section achievements-section" aria-labelledby="achievements-heading">
+```
+
+@@ lines 130-130 @@
+
+```
+          <h2 id="achievements-heading">Achievements</h2>
+```
+
+@@ lines 131-131 @@
+
+```
+          <div class="achievement-grid" data-achievement-grid></div>
+```
+
+@@ lines 132-132 @@
+
+```
+        </section>
+```
+
+@@ lines 133-133 @@
+
+```
+        <section class="game-section boss-fight-section" aria-labelledby="boss-fight-heading">
+```
+
+@@ lines 134-134 @@
+
+```
+          <h2 id="boss-fight-heading">Boss Fight</h2>
+```
+
+@@ lines 135-135 @@
+
+```
+          <div data-boss-fight></div>
+```
+
+@@ lines 136-136 @@
+
+```
+        </section>
+```
+
+@@ lines 137-137 @@
+
+```
+      </div>
+```
+
+@@ lines 138-138 @@
+
+```
+      <div class="classic-resume" data-classic-resume hidden>
+```
+
+@@ lines 139-139 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-character-heading">
+```
+
+@@ lines 140-140 @@
+
+```
+          <h2 id="classic-character-heading">Character</h2>
+```
+
+@@ lines 141-141 @@
+
+```
+          <div class="resume-content" data-classic-character></div>
+```
+
+@@ lines 142-142 @@
+
+```
+        </section>
+```
+
+@@ lines 143-143 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-skills-heading">
+```
+
+@@ lines 144-144 @@
+
+```
+          <h2 id="classic-skills-heading">Skill Tree</h2>
+```
+
+@@ lines 145-145 @@
+
+```
+          <div class="resume-content" data-classic-skills></div>
+```
+
+@@ lines 146-146 @@
+
+```
+        </section>
+```
+
+@@ lines 147-147 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-quests-heading">
+```
+
+@@ lines 148-148 @@
+
+```
+          <h2 id="classic-quests-heading">Quest Log</h2>
+```
+
+@@ lines 149-149 @@
+
+```
+          <div class="resume-content" data-classic-quests></div>
+```
+
+@@ lines 150-150 @@
+
+```
+        </section>
+```
+
+@@ lines 151-151 @@
+
+```
+      </div>
+```
+
+@@ lines 152-152 @@
+
+```
+    </main>
+```
+
+@@ lines 153-153 @@
+
+```
+    <dialog class="start-screen" aria-labelledby="start-screen-title" data-start-screen>
+```
+
+@@ lines 154-154 @@
+
+```
+      <div class="start-screen-content">
+```
+
+@@ lines 155-155 @@
+
+```
+        <p class="eyebrow">PORTFOLIO RPG</p>
+```
+
+@@ lines 156-156 @@
+
+```
+        <h2 id="start-screen-title">PLAYER ONE</h2>
+```
+
+@@ lines 157-157 @@
+
+```
+        <div class="start-screen-actions">
+```
+
+@@ lines 158-158 @@
+
+```
+          <button class="button" type="button" data-new-game>New game</button>
+```
+
+@@ lines 159-159 @@
+
+```
+          <button class="button button-secondary" type="button" data-continue-game hidden>Continue</button>
+```
+
+@@ lines 160-160 @@
+
+```
+          <button class="start-classic" type="button" data-start-classic>Classic view</button>
+```
+
+@@ lines 161-161 @@
+
+```
+        </div>
+```
+
+@@ lines 162-162 @@
+
+```
+      </div>
+```
+
+@@ lines 163-163 @@
+
+```
+    </dialog>
+```
+
+@@ lines 164-164 @@
+
+```
+    <footer class="site-footer">
+```
+
+@@ lines 165-165 @@
+
+```
+      <div class="container footer-inner">
+```
+
+@@ lines 166-166 @@
+
+```
+        <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>
+```
+
+@@ lines 167-167 @@
+
+```
+        <p class="footer-note">Built with HTML, CSS, JS and AI assistance</p>
+```
+
+@@ lines 168-168 @@
+
+```
+        <ul class="social-links" aria-label="Social links">
+```
+
+@@ lines 169-169 @@
+
+```
+          <li>
+```
+
+@@ lines 170-170 @@
+
+```
+            <a href="https://github.com/meqione/amahala" aria-label="GitHub repository">
+```
+
+@@ lines 171-171 @@
+
+```
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+```
+
+@@ lines 172-172 @@
+
+```
+            </a>
+```
+
+@@ lines 173-173 @@
+
+```
+          </li>
+```
+
+@@ lines 174-174 @@
+
+```
+          <li>
+```
+
+@@ lines 175-175 @@
+
+```
+            <a href="https://az.linkedin.com/in/maharram-verdiyev-018414382" aria-label="LinkedIn profile">
+```
+
+@@ lines 176-176 @@
+
+```
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z"/></svg>
+```
+
+@@ lines 177-177 @@
+
+```
+            </a>
+```
+
+@@ lines 178-178 @@
+
+```
+          </li>
+```
+
+@@ lines 179-179 @@
+
+```
+        </ul>
+```
+
+@@ lines 180-180 @@
+
+```
+      </div>
+```
+
+@@ lines 181-181 @@
+
+```
+    </footer>
+```
+
+@@ lines 182-182 @@
+
+```
+  </body>
+```
+
+@@ lines 183-183 @@
+
+```
+
+</html>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import { initHUD } from "../game/hud.js";
+```
+
+@@ lines 5-5 @@
+
+```
+import { initSkillTree } from "../game/skilltree.js";
+```
+
+@@ lines 6-6 @@
+
+```
+import { initQuestLog } from "../game/quests.js";
+```
+
+@@ lines 7-7 @@
+
+```
+import { initAchievements } from "../game/achievements.js";
+```
+
+@@ lines 8-8 @@
+
+```
+import { initMiniGame } from "../game/minigame.js";
+```
+
+@@ lines 9-9 @@
+
+```
+import { initTerminal } from "../game/terminal.js";
+```
+
+@@ lines 10-10 @@
+
+```
+import {
+```
+
+@@ lines 11-11 @@
+
+```
+  awardFirstVisitXP,
+```
+
+@@ lines 12-12 @@
+
+```
+  getGameState,
+```
+
+@@ lines 13-13 @@
+
+```
+  hasSavedProgressOnLoad,
+```
+
+@@ lines 14-14 @@
+
+```
+  markGameStarted,
+```
+
+@@ lines 15-15 @@
+
+```
+  setClassicView,
+```
+
+@@ lines 16-16 @@
+
+```
+  startNewGame,
+```
+
+@@ lines 17-17 @@
+
+```
+} from "../game/xp.js";
+```
+
+@@ lines 18-18 @@ (deleted)
+
+@@ lines 19-19 @@
+
+```
+const startScreen = document.querySelector("[data-start-screen]");
+```
+
+@@ lines 20-20 @@
+
+```
+const continueButton = document.querySelector("[data-continue-game]");
+```
+
+@@ lines 21-21 @@
+
+```
+const gameHUD = document.querySelector("[data-game-hud]");
+```
+
+@@ lines 22-22 @@
+
+```
+const gameContent = document.querySelector("[data-game-content]");
+```
+
+@@ lines 23-23 @@
+
+```
+const classicResume = document.querySelector("[data-classic-resume]");
+```
+
+@@ lines 24-24 @@
+
+```
+const classicControls = document.querySelector("[data-classic-controls]");
+```
+
+@@ lines 25-25 @@ (deleted)
+
+@@ lines 26-26 @@
+
+```
+function appendElement(parent, tagName, text, className = "") {
+```
+
+@@ lines 27-27 @@
+
+```
+  const element = document.createElement(tagName);
+```
+
+@@ lines 28-28 @@
+
+```
+  element.textContent = text;
+```
+
+@@ lines 29-29 @@
+
+```
+  if (className) element.className = className;
+```
+
+@@ lines 30-30 @@
+
+```
+  parent.append(element);
+```
+
+@@ lines 31-31 @@
+
+```
+  return element;
+```
+
+@@ lines 32-32 @@
+
+```
+}
+```
+
+@@ lines 33-33 @@ (deleted)
+
+@@ lines 34-34 @@
+
+```
+function appendList(parent, items) {
+```
+
+@@ lines 35-35 @@
+
+```
+  const list = document.createElement("ul");
+```
+
+@@ lines 36-36 @@
+
+```
+  for (const item of items) appendElement(list, "li", item);
+```
+
+@@ lines 37-37 @@
+
+```
+  parent.append(list);
+```
+
+@@ lines 38-38 @@
+
+```
+}
+```
+
+@@ lines 39-39 @@ (deleted)
+
+@@ lines 40-40 @@
+
+```
+function renderCharacter() {
+```
+
+@@ lines 41-41 @@
+
+```
+  const character = document.querySelector("[data-classic-character]");
+```
+
+@@ lines 42-42 @@
+
+```
+  character.replaceChildren();
+```
+
+@@ lines 43-43 @@
+
+```
+  appendElement(character, "h3", profile.name);
+```
+
+@@ lines 44-44 @@
+
+```
+  appendElement(character, "p", profile.tagline, "resume-tagline");
+```
+
+@@ lines 45-45 @@
+
+```
+  for (const sentence of profile.about) appendElement(character, "p", sentence);
+```
+
+@@ lines 46-46 @@ (deleted)
+
+@@ lines 47-47 @@
+
+```
+  appendElement(character, "h3", "Currently");
+```
+
+@@ lines 48-48 @@
+
+```
+  appendElement(character, "p", profile.currently);
+```
+
+@@ lines 49-49 @@ (deleted)
+
+@@ lines 50-50 @@
+
+```
+  appendElement(character, "h3", "Education");
+```
+
+@@ lines 51-51 @@
+
+```
+  appendElement(
+```
+
+@@ lines 52-52 @@
+
+```
+    character,
+```
+
+@@ lines 53-53 @@
+
+```
+    "p",
+```
+
+@@ lines 54-54 @@
+
+```
+    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
+```
+
+@@ lines 55-55 @@
+
+```
+  );
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+  appendElement(character, "h3", "Interests");
+```
+
+@@ lines 58-58 @@
+
+```
+  appendElement(character, "p", profile.interests);
+```
+
+@@ lines 59-59 @@
+
+```
+  appendElement(character, "h3", "Fun facts");
+```
+
+@@ lines 60-60 @@
+
+```
+  appendList(character, profile.funFacts);
+```
+
+@@ lines 61-61 @@ (deleted)
+
+@@ lines 62-62 @@
+
+```
+  const links = document.createElement("ul");
+```
+
+@@ lines 63-63 @@
+
+```
+  links.className = "resume-links";
+```
+
+@@ lines 64-64 @@
+
+```
+  for (const [label, url] of Object.entries(profile.links)) {
+```
+
+@@ lines 65-65 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 66-66 @@
+
+```
+    const link = document.createElement("a");
+```
+
+@@ lines 67-67 @@
+
+```
+    link.href = url;
+```
+
+@@ lines 68-68 @@
+
+```
+    link.textContent = label === "github" ? "GitHub" : "LinkedIn";
+```
+
+@@ lines 69-69 @@
+
+```
+    item.append(link);
+```
+
+@@ lines 70-70 @@
+
+```
+    links.append(item);
+```
+
+@@ lines 71-71 @@
+
+```
+  }
+```
+
+@@ lines 72-72 @@
+
+```
+  character.append(links);
+```
+
+@@ lines 73-73 @@
+
+```
+}
+```
+
+@@ lines 74-74 @@ (deleted)
+
+@@ lines 75-75 @@
+
+```
+function renderSkills() {
+```
+
+@@ lines 76-76 @@
+
+```
+  const skillContent = document.querySelector("[data-classic-skills]");
+```
+
+@@ lines 77-77 @@
+
+```
+  skillContent.replaceChildren();
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+  appendElement(skillContent, "h3", "Languages");
+```
+
+@@ lines 80-80 @@
+
+```
+  appendList(skillContent, skills.languages.map(({ name, level }) => `${name} ${level}`));
+```
+
+@@ lines 81-81 @@
+
+```
+  appendElement(skillContent, "h3", "Areas");
+```
+
+@@ lines 82-82 @@
+
+```
+  appendList(skillContent, skills.areas);
+```
+
+@@ lines 83-83 @@
+
+```
+  appendElement(skillContent, "h3", "Tools");
+```
+
+@@ lines 84-84 @@
+
+```
+  appendList(skillContent, skills.tools);
+```
+
+@@ lines 85-85 @@
+
+```
+}
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+function renderQuests() {
+```
+
+@@ lines 88-88 @@
+
+```
+  const questContent = document.querySelector("[data-classic-quests]");
+```
+
+@@ lines 89-89 @@
+
+```
+  questContent.replaceChildren();
+```
+
+@@ lines 90-90 @@ (deleted)
+
+@@ lines 91-91 @@
+
+```
+  for (const quest of quests) {
+```
+
+@@ lines 92-92 @@
+
+```
+    appendElement(questContent, "h3", quest.title);
+```
+
+@@ lines 93-93 @@
+
+```
+    appendElement(questContent, "p", quest.period, "quest-period");
+```
+
+@@ lines 94-94 @@
+
+```
+    appendElement(questContent, "p", quest.description);
+```
+
+@@ lines 95-95 @@
+
+```
+    appendElement(questContent, "h4", "Loot: what I learned");
+```
+
+@@ lines 96-96 @@
+
+```
+    appendElement(questContent, "p", quest.loot);
+```
+
+@@ lines 97-97 @@
+
+```
+  }
+```
+
+@@ lines 98-98 @@
+
+```
+}
+```
+
+@@ lines 99-99 @@ (deleted)
+
+@@ lines 100-100 @@
+
+```
+function renderClassicResume() {
+```
+
+@@ lines 101-101 @@
+
+```
+  renderCharacter();
+```
+
+@@ lines 102-102 @@
+
+```
+  renderSkills();
+```
+
+@@ lines 103-103 @@
+
+```
+  renderQuests();
+```
+
+@@ lines 104-104 @@
+
+```
+}
+```
+
+@@ lines 105-105 @@ (deleted)
+
+@@ lines 106-106 @@
+
+```
+function getInitials(name) {
+```
+
+@@ lines 107-107 @@
+
+```
+  return name
+```
+
+@@ lines 108-108 @@
+
+```
+    .split(/\s+/)
+```
+
+@@ lines 109-109 @@
+
+```
+    .map((part) => part.charAt(0))
+```
+
+@@ lines 110-110 @@
+
+```
+    .join("")
+```
+
+@@ lines 111-111 @@
+
+```
+    .slice(0, 2)
+```
+
+@@ lines 112-112 @@
+
+```
+    .toUpperCase();
+```
+
+@@ lines 113-113 @@
+
+```
+}
+```
+
+@@ lines 114-114 @@ (deleted)
+
+@@ lines 115-115 @@
+
+```
+function renderCharacterCard() {
+```
+
+@@ lines 116-116 @@
+
+```
+  document.querySelector("[data-class-title]").textContent = profile.classTitle;
+```
+
+@@ lines 117-117 @@
+
+```
+  document.querySelector("[data-character-name]").textContent = profile.name;
+```
+
+@@ lines 118-118 @@
+
+```
+  document.querySelector("[data-character-bio]").textContent =
+```
+
+@@ lines 119-119 @@
+
+```
+    profile.about.find((sentence) => !sentence.startsWith("[TODO:")) ??
+```
+
+@@ lines 120-120 @@
+
+```
+    "[TODO: Add a short bio.]";
+```
+
+@@ lines 121-121 @@ (deleted)
+
+@@ lines 122-122 @@
+
+```
+  const photo = document.querySelector("[data-character-photo]");
+```
+
+@@ lines 123-123 @@
+
+```
+  const avatar = document.querySelector("[data-character-avatar]");
+```
+
+@@ lines 124-124 @@
+
+```
+  photo.alt = `${profile.name} profile photo`;
+```
+
+@@ lines 125-125 @@
+
+```
+  document.querySelector("[data-character-initials]").textContent = getInitials(profile.name);
+```
+
+@@ lines 126-126 @@ (deleted)
+
+@@ lines 127-127 @@
+
+```
+  function showPhotoFallback() {
+```
+
+@@ lines 128-128 @@
+
+```
+    photo.hidden = true;
+```
+
+@@ lines 129-129 @@
+
+```
+    avatar.hidden = false;
+```
+
+@@ lines 130-130 @@
+
+```
+  }
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  photo.addEventListener("error", showPhotoFallback, { once: true });
+```
+
+@@ lines 133-133 @@
+
+```
+  if (photo.complete && photo.naturalWidth === 0) showPhotoFallback();
+```
+
+@@ lines 134-134 @@ (deleted)
+
+@@ lines 135-135 @@
+
+```
+  const rootSkills = skills.tree.filter((skill) => skill.requires.length === 0).slice(0, 5);
+```
+
+@@ lines 136-136 @@
+
+```
+  const statList = document.querySelector("[data-character-stats]");
+```
+
+@@ lines 137-137 @@
+
+```
+  for (const skill of rootSkills) {
+```
+
+@@ lines 138-138 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 139-139 @@
+
+```
+    item.className = "stat-item";
+```
+
+@@ lines 140-140 @@ (deleted)
+
+@@ lines 141-141 @@
+
+```
+    const labels = document.createElement("div");
+```
+
+@@ lines 142-142 @@
+
+```
+    labels.className = "stat-labels";
+```
+
+@@ lines 143-143 @@
+
+```
+    appendElement(labels, "span", skill.label);
+```
+
+@@ lines 144-144 @@
+
+```
+    appendElement(labels, "span", `LV ${skill.level}/5`);
+```
+
+@@ lines 145-145 @@ (deleted)
+
+@@ lines 146-146 @@
+
+```
+    const track = document.createElement("div");
+```
+
+@@ lines 147-147 @@
+
+```
+    track.className = "stat-track";
+```
+
+@@ lines 148-148 @@
+
+```
+    track.setAttribute("role", "progressbar");
+```
+
+@@ lines 149-149 @@
+
+```
+    track.setAttribute("aria-label", `${skill.label} game rank`);
+```
+
+@@ lines 150-150 @@
+
+```
+    track.setAttribute("aria-valuemin", "0");
+```
+
+@@ lines 151-151 @@
+
+```
+    track.setAttribute("aria-valuemax", "5");
+```
+
+@@ lines 152-152 @@
+
+```
+    track.setAttribute("aria-valuenow", String(skill.level));
+```
+
+@@ lines 153-153 @@ (deleted)
+
+@@ lines 154-154 @@
+
+```
+    const fill = document.createElement("span");
+```
+
+@@ lines 155-155 @@
+
+```
+    fill.className = "stat-fill";
+```
+
+@@ lines 156-156 @@
+
+```
+    fill.style.setProperty("--stat-width", `${(skill.level / 5) * 100}%`);
+```
+
+@@ lines 157-157 @@
+
+```
+    track.append(fill);
+```
+
+@@ lines 158-158 @@
+
+```
+    item.append(labels, track);
+```
+
+@@ lines 159-159 @@
+
+```
+    statList.append(item);
+```
+
+@@ lines 160-160 @@
+
+```
+  }
+```
+
+@@ lines 161-161 @@ (deleted)
+
+@@ lines 162-162 @@
+
+```
+  const languageList = document.querySelector("[data-character-languages]");
+```
+
+@@ lines 163-163 @@
+
+```
+  for (const language of skills.languages) {
+```
+
+@@ lines 164-164 @@
+
+```
+    const pill = document.createElement("li");
+```
+
+@@ lines 165-165 @@
+
+```
+    pill.className = "chip";
+```
+
+@@ lines 166-166 @@
+
+```
+    pill.textContent = `${language.name} ${language.level}`;
+```
+
+@@ lines 167-167 @@
+
+```
+    languageList.append(pill);
+```
+
+@@ lines 168-168 @@
+
+```
+  }
+```
+
+@@ lines 169-169 @@ (deleted)
+
+@@ lines 170-170 @@
+
+```
+  const toolList = document.querySelector("[data-character-tools]");
+```
+
+@@ lines 171-171 @@
+
+```
+  for (const tool of skills.tools) {
+```
+
+@@ lines 172-172 @@
+
+```
+    const chip = document.createElement("li");
+```
+
+@@ lines 173-173 @@
+
+```
+    chip.className = "chip";
+```
+
+@@ lines 174-174 @@
+
+```
+    chip.textContent = tool;
+```
+
+@@ lines 175-175 @@
+
+```
+    toolList.append(chip);
+```
+
+@@ lines 176-176 @@
+
+```
+  }
+```
+
+@@ lines 177-177 @@ (deleted)
+
+@@ lines 178-178 @@
+
+```
+  const statsContainer = document.querySelector(".character-stats");
+```
+
+@@ lines 179-179 @@
+
+```
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 180-180 @@
+
+```
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+```
+
+@@ lines 181-181 @@
+
+```
+    statsContainer.classList.add("is-visible");
+```
+
+@@ lines 182-182 @@
+
+```
+  } else {
+```
+
+@@ lines 183-183 @@
+
+```
+    const statsObserver = new IntersectionObserver(
+```
+
+@@ lines 184-184 @@
+
+```
+      (entries, observer) => {
+```
+
+@@ lines 185-185 @@
+
+```
+        if (entries.some((entry) => entry.isIntersecting)) {
+```
+
+@@ lines 186-186 @@
+
+```
+          statsContainer.classList.add("is-visible");
+```
+
+@@ lines 187-187 @@
+
+```
+          observer.disconnect();
+```
+
+@@ lines 188-188 @@
+
+```
+        }
+```
+
+@@ lines 189-189 @@
+
+```
+      },
+```
+
+@@ lines 190-190 @@
+
+```
+      { threshold: 0.2 },
+```
+
+@@ lines 191-191 @@
+
+```
+    );
+```
+
+@@ lines 192-192 @@
+
+```
+    statsObserver.observe(statsContainer);
+```
+
+@@ lines 193-193 @@
+
+```
+  }
+```
+
+@@ lines 194-194 @@
+
+```
+}
+```
+
+@@ lines 195-195 @@ (deleted)
+
+@@ lines 196-196 @@
+
+```
+function applyViewMode(classicView) {
+```
+
+@@ lines 197-197 @@
+
+```
+  document.body.classList.toggle("classic-view", classicView);
+```
+
+@@ lines 198-198 @@
+
+```
+  gameHUD.hidden = classicView;
+```
+
+@@ lines 199-199 @@
+
+```
+  gameContent.hidden = classicView;
+```
+
+@@ lines 200-200 @@
+
+```
+  classicResume.hidden = !classicView;
+```
+
+@@ lines 201-201 @@
+
+```
+  classicControls.hidden = !classicView;
+```
+
+@@ lines 202-202 @@
+
+```
+  if (classicView) renderClassicResume();
+```
+
+@@ lines 203-203 @@
+
+```
+}
+```
+
+@@ lines 204-204 @@ (deleted)
+
+@@ lines 205-205 @@
+
+```
+renderCharacterCard();
+```
+
+@@ lines 206-206 @@
+
+```
+initSkillTree();
+```
+
+@@ lines 207-207 @@
+
+```
+initQuestLog();
+```
+
+@@ lines 208-208 @@
+
+```
+initAchievements();
+```
+
+@@ lines 209-209 @@
+
+```
+initMiniGame();
+```
+
+@@ lines 210-210 @@
+
+```
+initTerminal();
+```
+
+@@ lines 211-211 @@
+
+```
+initHUD();
+```
+
+@@ lines 212-212 @@ (deleted)
+
+@@ lines 213-213 @@
+
+```
+const savedProgressExists = hasSavedProgressOnLoad();
+```
+
+@@ lines 214-214 @@
+
+```
+const initialState = getGameState();
+```
+
+@@ lines 215-215 @@
+
+```
+if (initialState.classicView) {
+```
+
+@@ lines 216-216 @@
+
+```
+  applyViewMode(true);
+```
+
+@@ lines 217-217 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 218-218 @@
+
+```
+} else {
+```
+
+@@ lines 219-219 @@
+
+```
+  continueButton.hidden = !savedProgressExists;
+```
+
+@@ lines 220-220 @@
+
+```
+  startScreen.showModal();
+```
+
+@@ lines 221-221 @@
+
+```
+}
+```
+
+@@ lines 222-222 @@ (deleted)
+
+@@ lines 223-223 @@
+
+```
+window.addEventListener("game:viewchange", (event) => {
+```
+
+@@ lines 224-224 @@
+
+```
+  applyViewMode(event.detail.classicView);
+```
+
+@@ lines 225-225 @@
+
+```
+});
+```
+
+@@ lines 226-226 @@ (deleted)
+
+@@ lines 227-227 @@
+
+```
+document.querySelector("[data-new-game]").addEventListener("click", () => {
+```
+
+@@ lines 228-228 @@
+
+```
+  startNewGame();
+```
+
+@@ lines 229-229 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 230-230 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 231-231 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 232-232 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 233-233 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 234-234 @@
+
+```
+});
+```
+
+@@ lines 235-235 @@ (deleted)
+
+@@ lines 236-236 @@
+
+```
+continueButton.addEventListener("click", () => {
+```
+
+@@ lines 237-237 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 238-238 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 239-239 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 240-240 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 241-241 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 242-242 @@
+
+```
+});
+```
+
+@@ lines 243-243 @@ (deleted)
+
+@@ lines 244-244 @@
+
+```
+document.querySelector("[data-start-classic]").addEventListener("click", () => {
+```
+
+@@ lines 245-245 @@
+
+```
+  setClassicView(true);
+```
+
+@@ lines 246-246 @@
+
+```
+  applyViewMode(true);
+```
+
+@@ lines 247-247 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 248-248 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 249-249 @@
+
+```
+});
+```
+
+@@ lines 250-250 @@ (deleted)
+
+@@ lines 251-251 @@
+
+```
+document.querySelector("[data-return-to-game]").addEventListener("click", () => {
+```
+
+@@ lines 252-252 @@
+
+```
+
+  markGameStarted();
+```
+
+@@ lines 253-253 @@
+
+```
+
+  setClassicView(false);
+```
+
+@@ lines 254-254 @@
+
+```
+
+  applyViewMode(false);
+```
+
+@@ lines 255-255 @@
+
+```
+
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for regex `initAchievements\(\)|initHUD\(\)` (`**/js/pages/about.js`), 4 results
+
+**Input:**
+
+- includePattern: `js/pages/about.js`
+- isRegexp: `true`
+- maxResults: `20`
+- query: `initAchievements\(\)|initHUD\(\)`
+
+**Result:**
+
+```
+Found 4 matches in 1 file for "initAchievements\(\)|initHUD\(\)"
+
+js/pages/about.js
+208:initAchievements();
+208:initAchievements();
+211:initHUD();
+211:initHUD();
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.js`, lines 202 to 214
+
+**Input:**
+
+- endLine: `214`
+- filePath: `e:\z\amahala\js\pages\about.js`
+- startLine: `202`
+
+**Result:**
+
+```
+  if (classicView) renderClassicResume();
+}
+
+renderCharacterCard();
+initSkillTree();
+initQuestLog();
+initAchievements();
+initMiniGame();
+initTerminal();
+initHUD();
+
+const savedProgressExists = hasSavedProgressOnLoad();
+const initialState = getGameState();
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Starting: *Build Bug Hunt mini-game* (2/6)
+
+- [x] Inspect boss and reward area
+- [ ] Build Bug Hunt mini-game _(in progress)_
+- [x] Add resume reward and print view
+- [x] Create terminal overlay and commands
+- [x] Add Konami easter egg
+- [ ] Validate gameplay and accessibility
+
+**Result:**
+
+```
+Successfully wrote todo list
+
+Warning: Did you mean to update so many todos at the same time? Consider working on them one by one.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.css**</summary>
+
+@@ lines 1-1 @@
+
+```
+.resume-section {
+```
+
+@@ lines 2-2 @@
+
+```
+  display: grid;
+```
+
+@@ lines 3-3 @@
+
+```
+  gap: 1rem;
+```
+
+@@ lines 4-4 @@
+
+```
+  padding-block: 1.5rem;
+```
+
+@@ lines 5-5 @@
+
+```
+  border-bottom: 1px solid var(--color-border);
+```
+
+@@ lines 6-6 @@
+
+```
+}
+```
+
+@@ lines 7-7 @@ (deleted)
+
+@@ lines 8-8 @@
+
+```
+.about-page {
+```
+
+@@ lines 9-9 @@
+
+```
+  padding-block: 2rem 5rem;
+```
+
+@@ lines 10-10 @@
+
+```
+}
+```
+
+@@ lines 11-11 @@ (deleted)
+
+@@ lines 12-12 @@
+
+```
+.about-heading {
+```
+
+@@ lines 13-13 @@
+
+```
+  margin-bottom: 2rem;
+```
+
+@@ lines 14-14 @@
+
+```
+}
+```
+
+@@ lines 15-15 @@ (deleted)
+
+@@ lines 16-16 @@
+
+```
+.about-heading .eyebrow {
+```
+
+@@ lines 17-17 @@
+
+```
+  margin-bottom: 0.5rem;
+```
+
+@@ lines 18-18 @@
+
+```
+}
+```
+
+@@ lines 19-19 @@ (deleted)
+
+@@ lines 20-20 @@
+
+```
+.about-heading h1 {
+```
+
+@@ lines 21-21 @@
+
+```
+  margin-bottom: 0;
+```
+
+@@ lines 22-22 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 23-23 @@
+
+```
+  font-size: 2.5rem;
+```
+
+@@ lines 24-24 @@
+
+```
+}
+```
+
+@@ lines 25-25 @@ (deleted)
+
+@@ lines 26-26 @@
+
+```
+.game-sections {
+```
+
+@@ lines 27-27 @@
+
+```
+  display: grid;
+```
+
+@@ lines 28-28 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 29-29 @@
+
+```
+}
+```
+
+@@ lines 30-30 @@ (deleted)
+
+@@ lines 31-31 @@
+
+```
+.game-sections[hidden] {
+```
+
+@@ lines 32-32 @@
+
+```
+  display: none;
+```
+
+@@ lines 33-33 @@
+
+```
+}
+```
+
+@@ lines 34-34 @@ (deleted)
+
+@@ lines 35-35 @@
+
+```
+.game-section {
+```
+
+@@ lines 36-36 @@
+
+```
+  display: grid;
+```
+
+@@ lines 37-37 @@
+
+```
+  min-height: 8rem;
+```
+
+@@ lines 38-38 @@
+
+```
+  padding: 1.25rem;
+```
+
+@@ lines 39-39 @@
+
+```
+  align-content: start;
+```
+
+@@ lines 40-40 @@
+
+```
+  border: 1px dashed var(--color-border);
+```
+
+@@ lines 41-41 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 42-42 @@
+
+```
+  background: rgb(15 18 32 / 62%);
+```
+
+@@ lines 43-43 @@
+
+```
+}
+```
+
+@@ lines 44-44 @@ (deleted)
+
+@@ lines 45-45 @@
+
+```
+.game-section h2,
+```
+
+@@ lines 46-46 @@
+
+```
+.resume-section h2 {
+```
+
+@@ lines 47-47 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 48-48 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 49-49 @@
+
+```
+  font-size: 1.25rem;
+```
+
+@@ lines 50-50 @@
+
+```
+}
+```
+
+@@ lines 51-51 @@ (deleted)
+
+@@ lines 52-52 @@
+
+```
+.classic-controls {
+```
+
+@@ lines 53-53 @@
+
+```
+  margin-bottom: 1rem;
+```
+
+@@ lines 54-54 @@
+
+```
+}
+```
+
+@@ lines 55-55 @@ (deleted)
+
+@@ lines 56-56 @@
+
+```
+.classic-resume {
+```
+
+@@ lines 57-57 @@
+
+```
+  display: grid;
+```
+
+@@ lines 58-58 @@
+
+```
+}
+```
+
+@@ lines 59-59 @@ (deleted)
+
+@@ lines 60-60 @@
+
+```
+.resume-section h2 {
+```
+
+@@ lines 61-61 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 62-62 @@
+
+```
+}
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+.resume-content {
+```
+
+@@ lines 65-65 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 66-66 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 67-67 @@
+
+```
+}
+```
+
+@@ lines 68-68 @@ (deleted)
+
+@@ lines 69-69 @@
+
+```
+.resume-content p {
+```
+
+@@ lines 70-70 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 71-71 @@
+
+```
+}
+```
+
+@@ lines 72-72 @@ (deleted)
+
+@@ lines 73-73 @@
+
+```
+.resume-content h3 {
+```
+
+@@ lines 74-74 @@
+
+```
+  margin-block: 1.25rem 0.5rem;
+```
+
+@@ lines 75-75 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 76-76 @@
+
+```
+  font-size: 1rem;
+```
+
+@@ lines 77-77 @@
+
+```
+}
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+.resume-content ul {
+```
+
+@@ lines 80-80 @@
+
+```
+  margin-block: 0.5rem 1rem;
+```
+
+@@ lines 81-81 @@
+
+```
+  padding-left: 1.25rem;
+```
+
+@@ lines 82-82 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 83-83 @@
+
+```
+}
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+.resume-content a {
+```
+
+@@ lines 86-86 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 87-87 @@
+
+```
+}
+```
+
+@@ lines 88-88 @@ (deleted)
+
+@@ lines 89-89 @@
+
+```
+.resume-content .resume-links {
+```
+
+@@ lines 90-90 @@
+
+```
+  display: flex;
+```
+
+@@ lines 91-91 @@
+
+```
+  padding: 0;
+```
+
+@@ lines 92-92 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 93-93 @@
+
+```
+  gap: 0.75rem 1rem;
+```
+
+@@ lines 94-94 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 95-95 @@
+
+```
+}
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+.resume-content .resume-links a {
+```
+
+@@ lines 98-98 @@
+
+```
+  display: inline-flex;
+```
+
+@@ lines 99-99 @@
+
+```
+  min-height: 2.5rem;
+```
+
+@@ lines 100-100 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 101-101 @@
+
+```
+}
+```
+
+@@ lines 102-102 @@ (deleted)
+
+@@ lines 103-103 @@
+
+```
+.classic-view .game-hud {
+```
+
+@@ lines 104-104 @@
+
+```
+  display: none;
+```
+
+@@ lines 105-105 @@
+
+```
+}
+```
+
+@@ lines 106-106 @@ (deleted)
+
+@@ lines 107-107 @@
+
+```
+.classic-view .game-sections {
+```
+
+@@ lines 108-108 @@
+
+```
+  display: none;
+```
+
+@@ lines 109-109 @@
+
+```
+}
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+.classic-view .classic-resume {
+```
+
+@@ lines 112-112 @@
+
+```
+  display: grid;
+```
+
+@@ lines 113-113 @@
+
+```
+}
+```
+
+@@ lines 114-114 @@ (deleted)
+
+@@ lines 115-115 @@
+
+```
+.quest-log-section,
+```
+
+@@ lines 116-116 @@
+
+```
+.achievements-section {
+```
+
+@@ lines 117-117 @@
+
+```
+  grid-column: 1 / -1;
+```
+
+@@ lines 118-118 @@
+
+```
+}
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+.quest-filters {
+```
+
+@@ lines 121-121 @@
+
+```
+  display: flex;
+```
+
+@@ lines 122-122 @@
+
+```
+  margin: 1rem 0;
+```
+
+@@ lines 123-123 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 124-124 @@
+
+```
+  gap: 0.5rem;
+```
+
+@@ lines 125-125 @@
+
+```
+}
+```
+
+@@ lines 126-126 @@ (deleted)
+
+@@ lines 127-127 @@
+
+```
+.quest-timeline {
+```
+
+@@ lines 128-128 @@
+
+```
+  position: relative;
+```
+
+@@ lines 129-129 @@
+
+```
+  display: grid;
+```
+
+@@ lines 130-130 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 131-131 @@
+
+```
+  padding: 0;
+```
+
+@@ lines 132-132 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 133-133 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 134-134 @@
+
+```
+}
+```
+
+@@ lines 135-135 @@ (deleted)
+
+@@ lines 136-136 @@
+
+```
+.quest-timeline::before {
+```
+
+@@ lines 137-137 @@
+
+```
+  position: absolute;
+```
+
+@@ lines 138-138 @@
+
+```
+  top: 1rem;
+```
+
+@@ lines 139-139 @@
+
+```
+  bottom: 1rem;
+```
+
+@@ lines 140-140 @@
+
+```
+  left: 0.45rem;
+```
+
+@@ lines 141-141 @@
+
+```
+  width: 1px;
+```
+
+@@ lines 142-142 @@
+
+```
+  content: "";
+```
+
+@@ lines 143-143 @@
+
+```
+  background: linear-gradient(var(--color-cyan), var(--color-border));
+```
+
+@@ lines 144-144 @@
+
+```
+}
+```
+
+@@ lines 145-145 @@ (deleted)
+
+@@ lines 146-146 @@
+
+```
+.quest-item {
+```
+
+@@ lines 147-147 @@
+
+```
+  position: relative;
+```
+
+@@ lines 148-148 @@
+
+```
+  padding-left: 1.5rem;
+```
+
+@@ lines 149-149 @@
+
+```
+}
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+.quest-item::before {
+```
+
+@@ lines 152-152 @@
+
+```
+  position: absolute;
+```
+
+@@ lines 153-153 @@
+
+```
+  z-index: 1;
+```
+
+@@ lines 154-154 @@
+
+```
+  top: 1.25rem;
+```
+
+@@ lines 155-155 @@
+
+```
+  left: 0.2rem;
+```
+
+@@ lines 156-156 @@
+
+```
+  width: 0.5rem;
+```
+
+@@ lines 157-157 @@
+
+```
+  height: 0.5rem;
+```
+
+@@ lines 158-158 @@
+
+```
+  border: 2px solid var(--color-background);
+```
+
+@@ lines 159-159 @@
+
+```
+  border-radius: 50%;
+```
+
+@@ lines 160-160 @@
+
+```
+  content: "";
+```
+
+@@ lines 161-161 @@
+
+```
+  background: var(--color-cyan);
+```
+
+@@ lines 162-162 @@
+
+```
+  box-shadow: 0 0 0.6rem rgb(0 229 255 / 60%);
+```
+
+@@ lines 163-163 @@
+
+```
+}
+```
+
+@@ lines 164-164 @@ (deleted)
+
+@@ lines 165-165 @@
+
+```
+.quest-card {
+```
+
+@@ lines 166-166 @@
+
+```
+  overflow: hidden;
+```
+
+@@ lines 167-167 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 168-168 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 169-169 @@
+
+```
+  background: var(--color-surface);
+```
+
+@@ lines 170-170 @@
+
+```
+}
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+.quest-card[open] {
+```
+
+@@ lines 173-173 @@
+
+```
+  border-color: rgb(0 229 255 / 55%);
+```
+
+@@ lines 174-174 @@
+
+```
+}
+```
+
+@@ lines 175-175 @@ (deleted)
+
+@@ lines 176-176 @@
+
+```
+.quest-summary {
+```
+
+@@ lines 177-177 @@
+
+```
+  display: grid;
+```
+
+@@ lines 178-178 @@
+
+```
+  min-height: 5.5rem;
+```
+
+@@ lines 179-179 @@
+
+```
+  padding: 0.9rem;
+```
+
+@@ lines 180-180 @@
+
+```
+  align-content: center;
+```
+
+@@ lines 181-181 @@
+
+```
+  gap: 0.4rem;
+```
+
+@@ lines 182-182 @@
+
+```
+  cursor: pointer;
+```
+
+@@ lines 183-183 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 184-184 @@
+
+```
+}
+```
+
+@@ lines 185-185 @@ (deleted)
+
+@@ lines 186-186 @@
+
+```
+.quest-summary::-webkit-details-marker { display: none; }
+```
+
+@@ lines 187-187 @@ (deleted)
+
+@@ lines 188-188 @@
+
+```
+.quest-summary-top,
+```
+
+@@ lines 189-189 @@
+
+```
+.quest-badges {
+```
+
+@@ lines 190-190 @@
+
+```
+  display: flex;
+```
+
+@@ lines 191-191 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 192-192 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 193-193 @@
+
+```
+  gap: 0.35rem;
+```
+
+@@ lines 194-194 @@
+
+```
+}
+```
+
+@@ lines 195-195 @@ (deleted)
+
+@@ lines 196-196 @@
+
+```
+.quest-summary-top { justify-content: space-between; }
+```
+
+@@ lines 197-197 @@ (deleted)
+
+@@ lines 198-198 @@
+
+```
+.quest-type,
+```
+
+@@ lines 199-199 @@
+
+```
+.quest-status,
+```
+
+@@ lines 200-200 @@
+
+```
+.quest-reward,
+```
+
+@@ lines 201-201 @@
+
+```
+.quest-claimed {
+```
+
+@@ lines 202-202 @@
+
+```
+  padding: 0.2rem 0.42rem;
+```
+
+@@ lines 203-203 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 204-204 @@
+
+```
+  border-radius: 999px;
+```
+
+@@ lines 205-205 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 206-206 @@
+
+```
+  font-size: 0.62rem;
+```
+
+@@ lines 207-207 @@
+
+```
+  text-transform: uppercase;
+```
+
+@@ lines 208-208 @@
+
+```
+}
+```
+
+@@ lines 209-209 @@ (deleted)
+
+@@ lines 210-210 @@
+
+```
+.quest-type { color: var(--color-cyan); border-color: rgb(0 229 255 / 35%); }
+```
+
+@@ lines 211-211 @@
+
+```
+.quest-status-in-progress { color: var(--color-violet); border-color: rgb(168 85 247 / 45%); }
+```
+
+@@ lines 212-212 @@
+
+```
+.quest-status-completed { color: var(--color-neon-green); border-color: rgb(57 255 20 / 35%); }
+```
+
+@@ lines 213-213 @@
+
+```
+.quest-reward { color: var(--color-neon-green); }
+```
+
+@@ lines 214-214 @@ (deleted)
+
+@@ lines 215-215 @@
+
+```
+.quest-summary h3 { margin: 0; color: var(--color-text); font-size: 1rem; }
+```
+
+@@ lines 216-216 @@
+
+```
+.quest-period { margin: 0; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.68rem; }
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+.quest-body {
+```
+
+@@ lines 219-219 @@
+
+```
+  display: grid;
+```
+
+@@ lines 220-220 @@
+
+```
+  padding: 0 0.9rem 0.9rem;
+```
+
+@@ lines 221-221 @@
+
+```
+  gap: 0.5rem;
+```
+
+@@ lines 222-222 @@
+
+```
+  border-top: 1px solid var(--color-border);
+```
+
+@@ lines 223-223 @@
+
+```
+}
+```
+
+@@ lines 224-224 @@ (deleted)
+
+@@ lines 225-225 @@
+
+```
+.quest-body p { margin: 0.65rem 0 0; color: var(--color-muted); }
+```
+
+@@ lines 226-226 @@
+
+```
+.quest-body h4 { margin: 0.7rem 0 -0.25rem; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.72rem; }
+```
+
+@@ lines 227-227 @@ (deleted)
+
+@@ lines 228-228 @@
+
+```
+.quest-claimed {
+```
+
+@@ lines 229-229 @@
+
+```
+  width: fit-content;
+```
+
+@@ lines 230-230 @@
+
+```
+  margin-top: 0.5rem;
+```
+
+@@ lines 231-231 @@
+
+```
+  transform: rotate(-2deg);
+```
+
+@@ lines 232-232 @@
+
+```
+  color: var(--color-neon-green);
+```
+
+@@ lines 233-233 @@
+
+```
+  border-color: var(--color-neon-green);
+```
+
+@@ lines 234-234 @@
+
+```
+}
+```
+
+@@ lines 235-235 @@ (deleted)
+
+@@ lines 236-236 @@
+
+```
+.quest-claimed[hidden] { display: none; }
+```
+
+@@ lines 237-237 @@ (deleted)
+
+@@ lines 238-238 @@
+
+```
+.achievement-grid {
+```
+
+@@ lines 239-239 @@
+
+```
+  display: grid;
+```
+
+@@ lines 240-240 @@
+
+```
+  margin-top: 1rem;
+```
+
+@@ lines 241-241 @@
+
+```
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+```
+
+@@ lines 242-242 @@
+
+```
+  gap: 0.65rem;
+```
+
+@@ lines 243-243 @@
+
+```
+}
+```
+
+@@ lines 244-244 @@ (deleted)
+
+@@ lines 245-245 @@
+
+```
+.achievement-badge {
+```
+
+@@ lines 246-246 @@
+
+```
+  display: grid;
+```
+
+@@ lines 247-247 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 248-248 @@
+
+```
+  min-height: 9.5rem;
+```
+
+@@ lines 249-249 @@
+
+```
+  padding: 0.75rem;
+```
+
+@@ lines 250-250 @@
+
+```
+  place-items: center;
+```
+
+@@ lines 251-251 @@
+
+```
+  align-content: center;
+```
+
+@@ lines 252-252 @@
+
+```
+  gap: 0.45rem;
+```
+
+@@ lines 253-253 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 254-254 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 255-255 @@
+
+```
+  background: var(--color-surface);
+```
+
+@@ lines 256-256 @@
+
+```
+  text-align: center;
+```
+
+@@ lines 257-257 @@
+
+```
+}
+```
+
+@@ lines 258-258 @@ (deleted)
+
+@@ lines 259-259 @@
+
+```
+.achievement-badge.is-unlocked { border-color: rgb(57 255 20 / 55%); box-shadow: inset 0 0 1.25rem rgb(57 255 20 / 7%); }
+```
+
+@@ lines 260-260 @@
+
+```
+.achievement-badge.is-locked { filter: saturate(0.3); opacity: 0.72; }
+```
+
+@@ lines 261-261 @@ (deleted)
+
+@@ lines 262-262 @@
+
+```
+.achievement-icon {
+```
+
+@@ lines 263-263 @@
+
+```
+  display: grid;
+```
+
+@@ lines 264-264 @@
+
+```
+  width: 3.25rem;
+```
+
+@@ lines 265-265 @@
+
+```
+  aspect-ratio: 1;
+```
+
+@@ lines 266-266 @@
+
+```
+  place-items: center;
+```
+
+@@ lines 267-267 @@
+
+```
+  border: 1px solid var(--color-cyan);
+```
+
+@@ lines 268-268 @@
+
+```
+  border-radius: 50%;
+```
+
+@@ lines 269-269 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 270-270 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 271-271 @@
+
+```
+  font-weight: 700;
+```
+
+@@ lines 272-272 @@
+
+```
+}
+```
+
+@@ lines 273-273 @@ (deleted)
+
+@@ lines 274-274 @@
+
+```
+.is-locked .achievement-icon {
+```
+
+@@ lines 275-275 @@
+
+```
+  border-style: dashed;
+```
+
+@@ lines 276-276 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 277-277 @@
+
+```
+  background: linear-gradient(45deg, transparent 48%, var(--color-border) 49%, var(--color-border) 51%, transparent 52%);
+```
+
+@@ lines 278-278 @@
+
+```
+}
+```
+
+@@ lines 279-279 @@ (deleted)
+
+@@ lines 280-280 @@
+
+```
+.achievement-badge h3 { margin: 0; font-size: 0.82rem; }
+```
+
+@@ lines 281-281 @@
+
+```
+.achievement-badge p { margin: 0; color: var(--color-muted); font-size: 0.68rem; }
+```
+
+@@ lines 282-282 @@ (deleted)
+
+@@ lines 283-283 @@
+
+```
+.boss-fight-section { grid-column: 1 / -1; }
+```
+
+@@ lines 284-284 @@
+
+```
+.boss-fight { display: grid; margin-top: 1rem; gap: 0.75rem; }
+```
+
+@@ lines 285-285 @@
+
+```
+.boss-intro h3 { margin: 0 0 0.35rem; color: var(--color-cyan); font-family: var(--font-mono); }
+```
+
+@@ lines 286-286 @@
+
+```
+.boss-intro p, .boss-status { margin: 0; color: var(--color-muted); }
+```
+
+@@ lines 287-287 @@
+
+```
+.boss-hud { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; color: var(--color-neon-green); font-family: var(--font-mono); font-size: 0.78rem; }
+```
+
+@@ lines 288-288 @@
+
+```
+.bug-arena { position: relative; min-height: 17rem; overflow: hidden; border: 1px solid var(--color-border); border-radius: 0.35rem; background: linear-gradient(rgb(0 229 255 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(0 229 255 / 4%) 1px, transparent 1px), rgb(7 8 13 / 75%); background-size: 1.5rem 1.5rem; touch-action: manipulation; }
+```
+
+@@ lines 289-289 @@
+
+```
+.bug-arena.is-defeated { border-color: var(--color-neon-green); box-shadow: inset 0 0 2rem rgb(57 255 20 / 8%); }
+```
+
+@@ lines 290-290 @@
+
+```
+.bug-target { position: absolute; z-index: 2; min-width: 3.25rem; min-height: 2.75rem; padding: 0.45rem; border-radius: 999px; font-family: var(--font-mono); font-size: 0.58rem; cursor: crosshair; touch-action: manipulation; animation: bug-crawl var(--bug-duration, 2800ms) ease-in-out infinite alternate; }
+```
+
+@@ lines 291-291 @@
+
+```
+.bug-target.is-bug { border: 1px solid var(--color-cyan); color: var(--color-cyan); background: rgb(0 229 255 / 12%); }
+```
+
+@@ lines 292-292 @@
+
+```
+.bug-target.is-feature { border: 1px dashed var(--color-violet); color: var(--color-violet); background: rgb(168 85 247 / 12%); }
+```
+
+@@ lines 293-293 @@
+
+```
+.bug-target:active { transform: scale(0.88); }
+```
+
+@@ lines 294-294 @@
+
+```
+@keyframes bug-crawl { from { margin-left: -0.5rem; margin-top: -0.25rem; } to { margin-left: 0.75rem; margin-top: 0.5rem; } }
+```
+
+@@ lines 295-295 @@
+
+```
+.boss-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+```
+
+@@ lines 296-296 @@
+
+```
+.boss-skip { min-height: 2.5rem; border: 0; color: var(--color-muted); background: transparent; cursor: pointer; text-decoration: underline; text-underline-offset: 0.25rem; }
+```
+
+@@ lines 297-297 @@
+
+```
+.boss-skip:hover { color: var(--color-cyan); }
+```
+
+@@ lines 298-298 @@
+
+```
+.resume-reward { display: grid; gap: 0.75rem; }
+```
+
+@@ lines 299-299 @@
+
+```
+.resume-reward[hidden] { display: none; }
+```
+
+@@ lines 300-300 @@
+
+```
+.resume-reward-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
+```
+
+@@ lines 301-301 @@
+
+```
+.resume-reward-heading h3 { margin: 0; color: var(--color-neon-green); }
+```
+
+@@ lines 302-302 @@
+
+```
+.print-resume { display: grid; padding: clamp(1rem, 4vw, 1.75rem); gap: 0.8rem; border: 1px solid var(--color-border); border-radius: 0.35rem; color: var(--color-text); background: var(--color-surface); }
+```
+
+@@ lines 303-303 @@
+
+```
+.print-resume-header { padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-border); }
+```
+
+@@ lines 304-304 @@
+
+```
+.print-resume h2, .print-resume h3 { margin: 0; color: var(--color-cyan); }
+```
+
+@@ lines 305-305 @@
+
+```
+.print-resume h2 { font-size: 1.5rem; }
+```
+
+@@ lines 306-306 @@
+
+```
+.print-resume h3 { font-family: var(--font-mono); font-size: 0.78rem; }
+```
+
+@@ lines 307-307 @@
+
+```
+.print-resume p { margin: 0.35rem 0 0; }
+```
+
+@@ lines 308-308 @@
+
+```
+.print-resume ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+```
+
+@@ lines 309-309 @@
+
+```
+.terminal-dialog { width: min(42rem, calc(100% - 1.5rem)); max-width: none; max-height: min(32rem, calc(100% - 1.5rem)); padding: 0; border: 1px solid var(--color-cyan); border-radius: 0.35rem; color: var(--color-text); background: rgb(7 8 13 / 97%); box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 75%), 0 0 1.5rem rgb(0 229 255 / 12%); }
+```
+
+@@ lines 310-310 @@
+
+```
+.terminal-dialog::backdrop { background: rgb(3 4 9 / 82%); backdrop-filter: blur(5px); }
+```
+
+@@ lines 311-311 @@
+
+```
+.terminal-shell { display: grid; min-height: 18rem; grid-template-rows: auto minmax(10rem, 1fr) auto; }
+```
+
+@@ lines 312-312 @@
+
+```
+
+.terminal-header { display: flex; padding: 0.7rem 0.8rem; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); }
+```
+
+@@ lines 313-313 @@
+
+```
+
+.terminal-header h2 { margin: 0; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.78rem; }
+```
+
+@@ lines 314-314 @@
+
+```
+
+.terminal-close { width: 2.25rem; height: 2.25rem; border: 1px solid var(--color-border); color: var(--color-muted); background: transparent; cursor: pointer; }
+```
+
+@@ lines 315-315 @@
+
+```
+
+.terminal-output { overflow: auto; padding: 0.8rem; font-family: var(--font-mono); font-size: 0.72rem; }
+```
+
+@@ lines 316-316 @@
+
+```
+
+.terminal-line { margin: 0 0 0.45rem; overflow-wrap: anywhere; }
+```
+
+@@ lines 317-317 @@
+
+```
+
+.terminal-command { color: var(--color-neon-green); }
+```
+
+@@ lines 318-318 @@
+
+```
+
+.terminal-error { color: #ff7b72; }
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.html**</summary>
+
+@@ lines 1-1 @@
+
+```
+<!doctype html>
+```
+
+@@ lines 2-2 @@
+
+```
+<html lang="en">
+```
+
+@@ lines 3-3 @@
+
+```
+  <head>
+```
+
+@@ lines 4-4 @@
+
+```
+    <meta charset="utf-8">
+```
+
+@@ lines 5-5 @@
+
+```
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+@@ lines 6-6 @@
+
+```
+    <meta name="theme-color" content="#07080d">
+```
+
+@@ lines 7-7 @@
+
+```
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+```
+
+@@ lines 8-8 @@
+
+```
+    <meta property="og:title" content="Maharram Verdiyev | About">
+```
+
+@@ lines 9-9 @@
+
+```
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+```
+
+@@ lines 10-10 @@
+
+```
+    <meta property="og:type" content="website">
+```
+
+@@ lines 11-11 @@
+
+```
+    <title>Maharram Verdiyev | About</title>
+```
+
+@@ lines 12-12 @@
+
+```
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+```
+
+@@ lines 13-13 @@
+
+```
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+```
+
+@@ lines 14-14 @@
+
+```
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+```
+
+@@ lines 15-15 @@
+
+```
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+```
+
+@@ lines 16-16 @@
+
+```
+    <link rel="stylesheet" href="css/base.css">
+```
+
+@@ lines 17-17 @@
+
+```
+    <link rel="stylesheet" href="css/layout.css">
+```
+
+@@ lines 18-18 @@
+
+```
+    <link rel="stylesheet" href="css/components.css">
+```
+
+@@ lines 19-19 @@
+
+```
+    <link rel="stylesheet" href="css/game.css">
+```
+
+@@ lines 20-20 @@
+
+```
+    <link rel="stylesheet" href="css/pages/about.css">
+```
+
+@@ lines 21-21 @@
+
+```
+    <script type="module" src="js/main.js"></script>
+```
+
+@@ lines 22-22 @@
+
+```
+    <script type="module" src="js/pages/about.js"></script>
+```
+
+@@ lines 23-23 @@
+
+```
+  </head>
+```
+
+@@ lines 24-24 @@
+
+```
+  <body>
+```
+
+@@ lines 25-25 @@
+
+```
+    <a class="skip-link" href="#main-content">Skip to content</a>
+```
+
+@@ lines 26-26 @@
+
+```
+    <header class="site-header" data-open="false">
+```
+
+@@ lines 27-27 @@
+
+```
+      <div class="container nav-inner">
+```
+
+@@ lines 28-28 @@
+
+```
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+```
+
+@@ lines 29-29 @@
+
+```
+          <span class="brand-mark" aria-hidden="true">MV</span>
+```
+
+@@ lines 30-30 @@
+
+```
+          <span class="brand-name">Maharram Verdiyev</span>
+```
+
+@@ lines 31-31 @@
+
+```
+        </a>
+```
+
+@@ lines 32-32 @@
+
+```
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+```
+
+@@ lines 33-33 @@
+
+```
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+```
+
+@@ lines 34-34 @@
+
+```
+        </button>
+```
+
+@@ lines 35-35 @@
+
+```
+        <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+```
+
+@@ lines 36-36 @@
+
+```
+          <ul>
+```
+
+@@ lines 37-37 @@
+
+```
+            <li><a href="index.html" data-page="index.html">Home</a></li>
+```
+
+@@ lines 38-38 @@
+
+```
+            <li><a href="about.html" data-page="about.html">About</a></li>
+```
+
+@@ lines 39-39 @@
+
+```
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+```
+
+@@ lines 40-40 @@
+
+```
+          </ul>
+```
+
+@@ lines 41-41 @@
+
+```
+        </nav>
+```
+
+@@ lines 42-42 @@
+
+```
+      </div>
+```
+
+@@ lines 43-43 @@
+
+```
+    </header>
+```
+
+@@ lines 44-44 @@
+
+```
+    <aside class="game-hud" aria-label="Player status" data-game-hud>
+```
+
+@@ lines 45-45 @@
+
+```
+      <div class="hud-player">
+```
+
+@@ lines 46-46 @@
+
+```
+        <span class="hud-avatar" aria-hidden="true" data-player-initials></span>
+```
+
+@@ lines 47-47 @@
+
+```
+        <span class="hud-name" data-player-name></span>
+```
+
+@@ lines 48-48 @@
+
+```
+        <span class="hud-level" data-level-label>LV 1</span>
+```
+
+@@ lines 49-49 @@
+
+```
+      </div>
+```
+
+@@ lines 50-50 @@
+
+```
+      <div class="hud-xp">
+```
+
+@@ lines 51-51 @@
+
+```
+        <div class="xp-track" role="progressbar" aria-label="Experience points" aria-valuemin="0" aria-valuemax="550" aria-valuenow="0" data-xp-bar>
+```
+
+@@ lines 52-52 @@
+
+```
+          <span class="xp-fill" data-xp-fill></span>
+```
+
+@@ lines 53-53 @@
+
+```
+        </div>
+```
+
+@@ lines 54-54 @@
+
+```
+        <span class="xp-readout" data-xp-readout>0 / 40 XP</span>
+```
+
+@@ lines 55-55 @@
+
+```
+      </div>
+```
+
+@@ lines 56-56 @@
+
+```
+      <p class="hud-achievements">Achievements <span data-achievement-count>0 / 0</span></p>
+```
+
+@@ lines 57-57 @@
+
+```
+      <div class="hud-actions">
+```
+
+@@ lines 58-58 @@
+
+```
+        <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
+```
+
+@@ lines 59-59 @@
+
+```
+        <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+```
+
+@@ lines 60-60 @@
+
+```
+        <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+```
+
+@@ lines 61-61 @@
+
+```
+        <button class="hud-button terminal-open-button" type="button" aria-label="Open command terminal" data-terminal-open>&gt;_</button>
+```
+
+@@ lines 62-62 @@
+
+```
+      </div>
+```
+
+@@ lines 63-63 @@
+
+```
+    </aside>
+```
+
+@@ lines 64-64 @@
+
+```
+    <main class="container page-content about-page" id="main-content">
+```
+
+@@ lines 65-65 @@
+
+```
+      <header class="about-heading">
+```
+
+@@ lines 66-66 @@
+
+```
+        <p class="eyebrow">PLAYER ONE</p>
+```
+
+@@ lines 67-67 @@
+
+```
+        <h1>PLAYER ONE</h1>
+```
+
+@@ lines 68-68 @@
+
+```
+      </header>
+```
+
+@@ lines 69-69 @@
+
+```
+      <div class="classic-controls" data-classic-controls hidden>
+```
+
+@@ lines 70-70 @@
+
+```
+        <button class="button button-secondary" type="button" data-return-to-game>Return to game view</button>
+```
+
+@@ lines 71-71 @@
+
+```
+      </div>
+```
+
+@@ lines 72-72 @@
+
+```
+      <div class="game-sections" data-game-content>
+```
+
+@@ lines 73-73 @@
+
+```
+        <section class="game-section" aria-labelledby="character-heading">
+```
+
+@@ lines 74-74 @@
+
+```
+          <h2 id="character-heading">Character</h2>
+```
+
+@@ lines 75-75 @@
+
+```
+          <article class="character-card game-panel" data-character-card>
+```
+
+@@ lines 76-76 @@
+
+```
+            <div class="character-intro">
+```
+
+@@ lines 77-77 @@
+
+```
+              <figure class="character-portrait">
+```
+
+@@ lines 78-78 @@
+
+```
+                <img class="character-photo" src="assets/images/profile/me.jpg" alt="" data-character-photo>
+```
+
+@@ lines 79-79 @@
+
+```
+                <div class="character-avatar" data-character-avatar hidden>
+```
+
+@@ lines 80-80 @@
+
+```
+                  <span data-character-initials aria-hidden="true"></span>
+```
+
+@@ lines 81-81 @@
+
+```
+                  <small>[TODO: Add assets/images/profile/me.jpg.]</small>
+```
+
+@@ lines 82-82 @@
+
+```
+                </div>
+```
+
+@@ lines 83-83 @@
+
+```
+              </figure>
+```
+
+@@ lines 84-84 @@
+
+```
+              <div class="character-identity">
+```
+
+@@ lines 85-85 @@
+
+```
+                <p class="eyebrow">CLASS</p>
+```
+
+@@ lines 86-86 @@
+
+```
+                <p class="character-class" data-class-title></p>
+```
+
+@@ lines 87-87 @@
+
+```
+                <h3 data-character-name></h3>
+```
+
+@@ lines 88-88 @@
+
+```
+                <p class="character-bio" data-character-bio></p>
+```
+
+@@ lines 89-89 @@
+
+```
+              </div>
+```
+
+@@ lines 90-90 @@
+
+```
+            </div>
+```
+
+@@ lines 91-91 @@
+
+```
+            <div class="character-stats">
+```
+
+@@ lines 92-92 @@
+
+```
+              <h3>Stats</h3>
+```
+
+@@ lines 93-93 @@
+
+```
+              <ul class="stat-list" data-character-stats></ul>
+```
+
+@@ lines 94-94 @@
+
+```
+            </div>
+```
+
+@@ lines 95-95 @@
+
+```
+            <div class="character-loadout">
+```
+
+@@ lines 96-96 @@
+
+```
+              <div>
+```
+
+@@ lines 97-97 @@
+
+```
+                <h3>Languages</h3>
+```
+
+@@ lines 98-98 @@
+
+```
+                <ul class="character-pills" data-character-languages></ul>
+```
+
+@@ lines 99-99 @@
+
+```
+              </div>
+```
+
+@@ lines 100-100 @@
+
+```
+              <div>
+```
+
+@@ lines 101-101 @@
+
+```
+                <h3>Equipped tools</h3>
+```
+
+@@ lines 102-102 @@
+
+```
+                <ul class="character-pills" data-character-tools></ul>
+```
+
+@@ lines 103-103 @@
+
+```
+              </div>
+```
+
+@@ lines 104-104 @@
+
+```
+            </div>
+```
+
+@@ lines 105-105 @@
+
+```
+          </article>
+```
+
+@@ lines 106-106 @@
+
+```
+        </section>
+```
+
+@@ lines 107-107 @@
+
+```
+        <section class="game-section skill-tree-section" aria-labelledby="skill-tree-heading">
+```
+
+@@ lines 108-108 @@
+
+```
+          <h2 id="skill-tree-heading">Skill Tree</h2>
+```
+
+@@ lines 109-109 @@
+
+```
+          <div class="skill-tree-layout" data-skill-tree-layout>
+```
+
+@@ lines 110-110 @@
+
+```
+            <div class="skill-graph" role="group" aria-label="Skill tree nodes" data-skill-graph></div>
+```
+
+@@ lines 111-111 @@
+
+```
+            <aside class="skill-detail-panel" aria-labelledby="skill-detail-title" data-skill-panel hidden tabindex="-1">
+```
+
+@@ lines 112-112 @@
+
+```
+              <div class="skill-panel-heading">
+```
+
+@@ lines 113-113 @@
+
+```
+                <div>
+```
+
+@@ lines 114-114 @@
+
+```
+                  <p class="eyebrow">SKILL NODE</p>
+```
+
+@@ lines 115-115 @@
+
+```
+                  <h3 id="skill-detail-title" data-skill-panel-title></h3>
+```
+
+@@ lines 116-116 @@
+
+```
+                </div>
+```
+
+@@ lines 117-117 @@
+
+```
+                <button class="skill-panel-close" type="button" aria-label="Close skill details" data-skill-panel-close>&times;</button>
+```
+
+@@ lines 118-118 @@
+
+```
+              </div>
+```
+
+@@ lines 119-119 @@
+
+```
+              <p class="skill-panel-level" data-skill-panel-level></p>
+```
+
+@@ lines 120-120 @@
+
+```
+              <h4>Evidence</h4>
+```
+
+@@ lines 121-121 @@
+
+```
+              <ul class="skill-evidence" data-skill-panel-evidence></ul>
+```
+
+@@ lines 122-122 @@
+
+```
+            </aside>
+```
+
+@@ lines 123-123 @@
+
+```
+          </div>
+```
+
+@@ lines 124-124 @@
+
+```
+        </section>
+```
+
+@@ lines 125-125 @@
+
+```
+        <section class="game-section quest-log-section" aria-labelledby="quest-log-heading">
+```
+
+@@ lines 126-126 @@
+
+```
+          <h2 id="quest-log-heading">Quest Log</h2>
+```
+
+@@ lines 127-127 @@
+
+```
+          <div data-quest-log></div>
+```
+
+@@ lines 128-128 @@
+
+```
+        </section>
+```
+
+@@ lines 129-129 @@
+
+```
+        <section class="game-section achievements-section" aria-labelledby="achievements-heading">
+```
+
+@@ lines 130-130 @@
+
+```
+          <h2 id="achievements-heading">Achievements</h2>
+```
+
+@@ lines 131-131 @@
+
+```
+          <div class="achievement-grid" data-achievement-grid></div>
+```
+
+@@ lines 132-132 @@
+
+```
+        </section>
+```
+
+@@ lines 133-133 @@
+
+```
+        <section class="game-section boss-fight-section" aria-labelledby="boss-fight-heading">
+```
+
+@@ lines 134-134 @@
+
+```
+          <h2 id="boss-fight-heading">Boss Fight</h2>
+```
+
+@@ lines 135-135 @@
+
+```
+          <div data-boss-fight></div>
+```
+
+@@ lines 136-136 @@
+
+```
+        </section>
+```
+
+@@ lines 137-137 @@
+
+```
+      </div>
+```
+
+@@ lines 138-138 @@
+
+```
+      <div class="classic-resume" data-classic-resume hidden>
+```
+
+@@ lines 139-139 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-character-heading">
+```
+
+@@ lines 140-140 @@
+
+```
+          <h2 id="classic-character-heading">Character</h2>
+```
+
+@@ lines 141-141 @@
+
+```
+          <div class="resume-content" data-classic-character></div>
+```
+
+@@ lines 142-142 @@
+
+```
+        </section>
+```
+
+@@ lines 143-143 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-skills-heading">
+```
+
+@@ lines 144-144 @@
+
+```
+          <h2 id="classic-skills-heading">Skill Tree</h2>
+```
+
+@@ lines 145-145 @@
+
+```
+          <div class="resume-content" data-classic-skills></div>
+```
+
+@@ lines 146-146 @@
+
+```
+        </section>
+```
+
+@@ lines 147-147 @@
+
+```
+        <section class="resume-section" aria-labelledby="classic-quests-heading">
+```
+
+@@ lines 148-148 @@
+
+```
+          <h2 id="classic-quests-heading">Quest Log</h2>
+```
+
+@@ lines 149-149 @@
+
+```
+          <div class="resume-content" data-classic-quests></div>
+```
+
+@@ lines 150-150 @@
+
+```
+        </section>
+```
+
+@@ lines 151-151 @@
+
+```
+      </div>
+```
+
+@@ lines 152-152 @@
+
+```
+    </main>
+```
+
+@@ lines 153-153 @@
+
+```
+    <dialog class="start-screen" aria-labelledby="start-screen-title" data-start-screen>
+```
+
+@@ lines 154-154 @@
+
+```
+      <div class="start-screen-content">
+```
+
+@@ lines 155-155 @@
+
+```
+        <p class="eyebrow">PORTFOLIO RPG</p>
+```
+
+@@ lines 156-156 @@
+
+```
+        <h2 id="start-screen-title">PLAYER ONE</h2>
+```
+
+@@ lines 157-157 @@
+
+```
+        <div class="start-screen-actions">
+```
+
+@@ lines 158-158 @@
+
+```
+          <button class="button" type="button" data-new-game>New game</button>
+```
+
+@@ lines 159-159 @@
+
+```
+          <button class="button button-secondary" type="button" data-continue-game hidden>Continue</button>
+```
+
+@@ lines 160-160 @@
+
+```
+          <button class="start-classic" type="button" data-start-classic>Classic view</button>
+```
+
+@@ lines 161-161 @@
+
+```
+        </div>
+```
+
+@@ lines 162-162 @@
+
+```
+      </div>
+```
+
+@@ lines 163-163 @@
+
+```
+    </dialog>
+```
+
+@@ lines 164-164 @@
+
+```
+    <footer class="site-footer">
+```
+
+@@ lines 165-165 @@
+
+```
+      <div class="container footer-inner">
+```
+
+@@ lines 166-166 @@
+
+```
+        <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>
+```
+
+@@ lines 167-167 @@
+
+```
+        <p class="footer-note">Built with HTML, CSS, JS and AI assistance</p>
+```
+
+@@ lines 168-168 @@
+
+```
+        <ul class="social-links" aria-label="Social links">
+```
+
+@@ lines 169-169 @@
+
+```
+          <li>
+```
+
+@@ lines 170-170 @@
+
+```
+            <a href="https://github.com/meqione/amahala" aria-label="GitHub repository">
+```
+
+@@ lines 171-171 @@
+
+```
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+```
+
+@@ lines 172-172 @@
+
+```
+            </a>
+```
+
+@@ lines 173-173 @@
+
+```
+          </li>
+```
+
+@@ lines 174-174 @@
+
+```
+          <li>
+```
+
+@@ lines 175-175 @@
+
+```
+            <a href="https://az.linkedin.com/in/maharram-verdiyev-018414382" aria-label="LinkedIn profile">
+```
+
+@@ lines 176-176 @@
+
+```
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z"/></svg>
+```
+
+@@ lines 177-177 @@
+
+```
+            </a>
+```
+
+@@ lines 178-178 @@
+
+```
+          </li>
+```
+
+@@ lines 179-179 @@
+
+```
+        </ul>
+```
+
+@@ lines 180-180 @@
+
+```
+      </div>
+```
+
+@@ lines 181-181 @@
+
+```
+    </footer>
+```
+
+@@ lines 182-182 @@
+
+```
+  </body>
+```
+
+@@ lines 183-183 @@
+
+```
+
+</html>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import { initHUD } from "../game/hud.js";
+```
+
+@@ lines 5-5 @@
+
+```
+import { initSkillTree } from "../game/skilltree.js";
+```
+
+@@ lines 6-6 @@
+
+```
+import { initQuestLog } from "../game/quests.js";
+```
+
+@@ lines 7-7 @@
+
+```
+import { initAchievements } from "../game/achievements.js";
+```
+
+@@ lines 8-8 @@
+
+```
+import { initMiniGame } from "../game/minigame.js";
+```
+
+@@ lines 9-9 @@
+
+```
+import { initTerminal } from "../game/terminal.js";
+```
+
+@@ lines 10-10 @@
+
+```
+import {
+```
+
+@@ lines 11-11 @@
+
+```
+  awardFirstVisitXP,
+```
+
+@@ lines 12-12 @@
+
+```
+  getGameState,
+```
+
+@@ lines 13-13 @@
+
+```
+  hasSavedProgressOnLoad,
+```
+
+@@ lines 14-14 @@
+
+```
+  markGameStarted,
+```
+
+@@ lines 15-15 @@
+
+```
+  setClassicView,
+```
+
+@@ lines 16-16 @@
+
+```
+  startNewGame,
+```
+
+@@ lines 17-17 @@
+
+```
+} from "../game/xp.js";
+```
+
+@@ lines 18-18 @@ (deleted)
+
+@@ lines 19-19 @@
+
+```
+const startScreen = document.querySelector("[data-start-screen]");
+```
+
+@@ lines 20-20 @@
+
+```
+const continueButton = document.querySelector("[data-continue-game]");
+```
+
+@@ lines 21-21 @@
+
+```
+const gameHUD = document.querySelector("[data-game-hud]");
+```
+
+@@ lines 22-22 @@
+
+```
+const gameContent = document.querySelector("[data-game-content]");
+```
+
+@@ lines 23-23 @@
+
+```
+const classicResume = document.querySelector("[data-classic-resume]");
+```
+
+@@ lines 24-24 @@
+
+```
+const classicControls = document.querySelector("[data-classic-controls]");
+```
+
+@@ lines 25-25 @@ (deleted)
+
+@@ lines 26-26 @@
+
+```
+function appendElement(parent, tagName, text, className = "") {
+```
+
+@@ lines 27-27 @@
+
+```
+  const element = document.createElement(tagName);
+```
+
+@@ lines 28-28 @@
+
+```
+  element.textContent = text;
+```
+
+@@ lines 29-29 @@
+
+```
+  if (className) element.className = className;
+```
+
+@@ lines 30-30 @@
+
+```
+  parent.append(element);
+```
+
+@@ lines 31-31 @@
+
+```
+  return element;
+```
+
+@@ lines 32-32 @@
+
+```
+}
+```
+
+@@ lines 33-33 @@ (deleted)
+
+@@ lines 34-34 @@
+
+```
+function appendList(parent, items) {
+```
+
+@@ lines 35-35 @@
+
+```
+  const list = document.createElement("ul");
+```
+
+@@ lines 36-36 @@
+
+```
+  for (const item of items) appendElement(list, "li", item);
+```
+
+@@ lines 37-37 @@
+
+```
+  parent.append(list);
+```
+
+@@ lines 38-38 @@
+
+```
+}
+```
+
+@@ lines 39-39 @@ (deleted)
+
+@@ lines 40-40 @@
+
+```
+function renderCharacter() {
+```
+
+@@ lines 41-41 @@
+
+```
+  const character = document.querySelector("[data-classic-character]");
+```
+
+@@ lines 42-42 @@
+
+```
+  character.replaceChildren();
+```
+
+@@ lines 43-43 @@
+
+```
+  appendElement(character, "h3", profile.name);
+```
+
+@@ lines 44-44 @@
+
+```
+  appendElement(character, "p", profile.tagline, "resume-tagline");
+```
+
+@@ lines 45-45 @@
+
+```
+  for (const sentence of profile.about) appendElement(character, "p", sentence);
+```
+
+@@ lines 46-46 @@ (deleted)
+
+@@ lines 47-47 @@
+
+```
+  appendElement(character, "h3", "Currently");
+```
+
+@@ lines 48-48 @@
+
+```
+  appendElement(character, "p", profile.currently);
+```
+
+@@ lines 49-49 @@ (deleted)
+
+@@ lines 50-50 @@
+
+```
+  appendElement(character, "h3", "Education");
+```
+
+@@ lines 51-51 @@
+
+```
+  appendElement(
+```
+
+@@ lines 52-52 @@
+
+```
+    character,
+```
+
+@@ lines 53-53 @@
+
+```
+    "p",
+```
+
+@@ lines 54-54 @@
+
+```
+    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
+```
+
+@@ lines 55-55 @@
+
+```
+  );
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+  appendElement(character, "h3", "Interests");
+```
+
+@@ lines 58-58 @@
+
+```
+  appendElement(character, "p", profile.interests);
+```
+
+@@ lines 59-59 @@
+
+```
+  appendElement(character, "h3", "Fun facts");
+```
+
+@@ lines 60-60 @@
+
+```
+  appendList(character, profile.funFacts);
+```
+
+@@ lines 61-61 @@ (deleted)
+
+@@ lines 62-62 @@
+
+```
+  const links = document.createElement("ul");
+```
+
+@@ lines 63-63 @@
+
+```
+  links.className = "resume-links";
+```
+
+@@ lines 64-64 @@
+
+```
+  for (const [label, url] of Object.entries(profile.links)) {
+```
+
+@@ lines 65-65 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 66-66 @@
+
+```
+    const link = document.createElement("a");
+```
+
+@@ lines 67-67 @@
+
+```
+    link.href = url;
+```
+
+@@ lines 68-68 @@
+
+```
+    link.textContent = label === "github" ? "GitHub" : "LinkedIn";
+```
+
+@@ lines 69-69 @@
+
+```
+    item.append(link);
+```
+
+@@ lines 70-70 @@
+
+```
+    links.append(item);
+```
+
+@@ lines 71-71 @@
+
+```
+  }
+```
+
+@@ lines 72-72 @@
+
+```
+  character.append(links);
+```
+
+@@ lines 73-73 @@
+
+```
+}
+```
+
+@@ lines 74-74 @@ (deleted)
+
+@@ lines 75-75 @@
+
+```
+function renderSkills() {
+```
+
+@@ lines 76-76 @@
+
+```
+  const skillContent = document.querySelector("[data-classic-skills]");
+```
+
+@@ lines 77-77 @@
+
+```
+  skillContent.replaceChildren();
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+  appendElement(skillContent, "h3", "Languages");
+```
+
+@@ lines 80-80 @@
+
+```
+  appendList(skillContent, skills.languages.map(({ name, level }) => `${name} ${level}`));
+```
+
+@@ lines 81-81 @@
+
+```
+  appendElement(skillContent, "h3", "Areas");
+```
+
+@@ lines 82-82 @@
+
+```
+  appendList(skillContent, skills.areas);
+```
+
+@@ lines 83-83 @@
+
+```
+  appendElement(skillContent, "h3", "Tools");
+```
+
+@@ lines 84-84 @@
+
+```
+  appendList(skillContent, skills.tools);
+```
+
+@@ lines 85-85 @@
+
+```
+}
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+function renderQuests() {
+```
+
+@@ lines 88-88 @@
+
+```
+  const questContent = document.querySelector("[data-classic-quests]");
+```
+
+@@ lines 89-89 @@
+
+```
+  questContent.replaceChildren();
+```
+
+@@ lines 90-90 @@ (deleted)
+
+@@ lines 91-91 @@
+
+```
+  for (const quest of quests) {
+```
+
+@@ lines 92-92 @@
+
+```
+    appendElement(questContent, "h3", quest.title);
+```
+
+@@ lines 93-93 @@
+
+```
+    appendElement(questContent, "p", quest.period, "quest-period");
+```
+
+@@ lines 94-94 @@
+
+```
+    appendElement(questContent, "p", quest.description);
+```
+
+@@ lines 95-95 @@
+
+```
+    appendElement(questContent, "h4", "Loot: what I learned");
+```
+
+@@ lines 96-96 @@
+
+```
+    appendElement(questContent, "p", quest.loot);
+```
+
+@@ lines 97-97 @@
+
+```
+  }
+```
+
+@@ lines 98-98 @@
+
+```
+}
+```
+
+@@ lines 99-99 @@ (deleted)
+
+@@ lines 100-100 @@
+
+```
+function renderClassicResume() {
+```
+
+@@ lines 101-101 @@
+
+```
+  renderCharacter();
+```
+
+@@ lines 102-102 @@
+
+```
+  renderSkills();
+```
+
+@@ lines 103-103 @@
+
+```
+  renderQuests();
+```
+
+@@ lines 104-104 @@
+
+```
+}
+```
+
+@@ lines 105-105 @@ (deleted)
+
+@@ lines 106-106 @@
+
+```
+function getInitials(name) {
+```
+
+@@ lines 107-107 @@
+
+```
+  return name
+```
+
+@@ lines 108-108 @@
+
+```
+    .split(/\s+/)
+```
+
+@@ lines 109-109 @@
+
+```
+    .map((part) => part.charAt(0))
+```
+
+@@ lines 110-110 @@
+
+```
+    .join("")
+```
+
+@@ lines 111-111 @@
+
+```
+    .slice(0, 2)
+```
+
+@@ lines 112-112 @@
+
+```
+    .toUpperCase();
+```
+
+@@ lines 113-113 @@
+
+```
+}
+```
+
+@@ lines 114-114 @@ (deleted)
+
+@@ lines 115-115 @@
+
+```
+function renderCharacterCard() {
+```
+
+@@ lines 116-116 @@
+
+```
+  document.querySelector("[data-class-title]").textContent = profile.classTitle;
+```
+
+@@ lines 117-117 @@
+
+```
+  document.querySelector("[data-character-name]").textContent = profile.name;
+```
+
+@@ lines 118-118 @@
+
+```
+  document.querySelector("[data-character-bio]").textContent =
+```
+
+@@ lines 119-119 @@
+
+```
+    profile.about.find((sentence) => !sentence.startsWith("[TODO:")) ??
+```
+
+@@ lines 120-120 @@
+
+```
+    "[TODO: Add a short bio.]";
+```
+
+@@ lines 121-121 @@ (deleted)
+
+@@ lines 122-122 @@
+
+```
+  const photo = document.querySelector("[data-character-photo]");
+```
+
+@@ lines 123-123 @@
+
+```
+  const avatar = document.querySelector("[data-character-avatar]");
+```
+
+@@ lines 124-124 @@
+
+```
+  photo.alt = `${profile.name} profile photo`;
+```
+
+@@ lines 125-125 @@
+
+```
+  document.querySelector("[data-character-initials]").textContent = getInitials(profile.name);
+```
+
+@@ lines 126-126 @@ (deleted)
+
+@@ lines 127-127 @@
+
+```
+  function showPhotoFallback() {
+```
+
+@@ lines 128-128 @@
+
+```
+    photo.hidden = true;
+```
+
+@@ lines 129-129 @@
+
+```
+    avatar.hidden = false;
+```
+
+@@ lines 130-130 @@
+
+```
+  }
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  photo.addEventListener("error", showPhotoFallback, { once: true });
+```
+
+@@ lines 133-133 @@
+
+```
+  if (photo.complete && photo.naturalWidth === 0) showPhotoFallback();
+```
+
+@@ lines 134-134 @@ (deleted)
+
+@@ lines 135-135 @@
+
+```
+  const rootSkills = skills.tree.filter((skill) => skill.requires.length === 0).slice(0, 5);
+```
+
+@@ lines 136-136 @@
+
+```
+  const statList = document.querySelector("[data-character-stats]");
+```
+
+@@ lines 137-137 @@
+
+```
+  for (const skill of rootSkills) {
+```
+
+@@ lines 138-138 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 139-139 @@
+
+```
+    item.className = "stat-item";
+```
+
+@@ lines 140-140 @@ (deleted)
+
+@@ lines 141-141 @@
+
+```
+    const labels = document.createElement("div");
+```
+
+@@ lines 142-142 @@
+
+```
+    labels.className = "stat-labels";
+```
+
+@@ lines 143-143 @@
+
+```
+    appendElement(labels, "span", skill.label);
+```
+
+@@ lines 144-144 @@
+
+```
+    appendElement(labels, "span", `LV ${skill.level}/5`);
+```
+
+@@ lines 145-145 @@ (deleted)
+
+@@ lines 146-146 @@
+
+```
+    const track = document.createElement("div");
+```
+
+@@ lines 147-147 @@
+
+```
+    track.className = "stat-track";
+```
+
+@@ lines 148-148 @@
+
+```
+    track.setAttribute("role", "progressbar");
+```
+
+@@ lines 149-149 @@
+
+```
+    track.setAttribute("aria-label", `${skill.label} game rank`);
+```
+
+@@ lines 150-150 @@
+
+```
+    track.setAttribute("aria-valuemin", "0");
+```
+
+@@ lines 151-151 @@
+
+```
+    track.setAttribute("aria-valuemax", "5");
+```
+
+@@ lines 152-152 @@
+
+```
+    track.setAttribute("aria-valuenow", String(skill.level));
+```
+
+@@ lines 153-153 @@ (deleted)
+
+@@ lines 154-154 @@
+
+```
+    const fill = document.createElement("span");
+```
+
+@@ lines 155-155 @@
+
+```
+    fill.className = "stat-fill";
+```
+
+@@ lines 156-156 @@
+
+```
+    fill.style.setProperty("--stat-width", `${(skill.level / 5) * 100}%`);
+```
+
+@@ lines 157-157 @@
+
+```
+    track.append(fill);
+```
+
+@@ lines 158-158 @@
+
+```
+    item.append(labels, track);
+```
+
+@@ lines 159-159 @@
+
+```
+    statList.append(item);
+```
+
+@@ lines 160-160 @@
+
+```
+  }
+```
+
+@@ lines 161-161 @@ (deleted)
+
+@@ lines 162-162 @@
+
+```
+  const languageList = document.querySelector("[data-character-languages]");
+```
+
+@@ lines 163-163 @@
+
+```
+  for (const language of skills.languages) {
+```
+
+@@ lines 164-164 @@
+
+```
+    const pill = document.createElement("li");
+```
+
+@@ lines 165-165 @@
+
+```
+    pill.className = "chip";
+```
+
+@@ lines 166-166 @@
+
+```
+    pill.textContent = `${language.name} ${language.level}`;
+```
+
+@@ lines 167-167 @@
+
+```
+    languageList.append(pill);
+```
+
+@@ lines 168-168 @@
+
+```
+  }
+```
+
+@@ lines 169-169 @@ (deleted)
+
+@@ lines 170-170 @@
+
+```
+  const toolList = document.querySelector("[data-character-tools]");
+```
+
+@@ lines 171-171 @@
+
+```
+  for (const tool of skills.tools) {
+```
+
+@@ lines 172-172 @@
+
+```
+    const chip = document.createElement("li");
+```
+
+@@ lines 173-173 @@
+
+```
+    chip.className = "chip";
+```
+
+@@ lines 174-174 @@
+
+```
+    chip.textContent = tool;
+```
+
+@@ lines 175-175 @@
+
+```
+    toolList.append(chip);
+```
+
+@@ lines 176-176 @@
+
+```
+  }
+```
+
+@@ lines 177-177 @@ (deleted)
+
+@@ lines 178-178 @@
+
+```
+  const statsContainer = document.querySelector(".character-stats");
+```
+
+@@ lines 179-179 @@
+
+```
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 180-180 @@
+
+```
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+```
+
+@@ lines 181-181 @@
+
+```
+    statsContainer.classList.add("is-visible");
+```
+
+@@ lines 182-182 @@
+
+```
+  } else {
+```
+
+@@ lines 183-183 @@
+
+```
+    const statsObserver = new IntersectionObserver(
+```
+
+@@ lines 184-184 @@
+
+```
+      (entries, observer) => {
+```
+
+@@ lines 185-185 @@
+
+```
+        if (entries.some((entry) => entry.isIntersecting)) {
+```
+
+@@ lines 186-186 @@
+
+```
+          statsContainer.classList.add("is-visible");
+```
+
+@@ lines 187-187 @@
+
+```
+          observer.disconnect();
+```
+
+@@ lines 188-188 @@
+
+```
+        }
+```
+
+@@ lines 189-189 @@
+
+```
+      },
+```
+
+@@ lines 190-190 @@
+
+```
+      { threshold: 0.2 },
+```
+
+@@ lines 191-191 @@
+
+```
+    );
+```
+
+@@ lines 192-192 @@
+
+```
+    statsObserver.observe(statsContainer);
+```
+
+@@ lines 193-193 @@
+
+```
+  }
+```
+
+@@ lines 194-194 @@
+
+```
+}
+```
+
+@@ lines 195-195 @@ (deleted)
+
+@@ lines 196-196 @@
+
+```
+function applyViewMode(classicView) {
+```
+
+@@ lines 197-197 @@
+
+```
+  document.body.classList.toggle("classic-view", classicView);
+```
+
+@@ lines 198-198 @@
+
+```
+  gameHUD.hidden = classicView;
+```
+
+@@ lines 199-199 @@
+
+```
+  gameContent.hidden = classicView;
+```
+
+@@ lines 200-200 @@
+
+```
+  classicResume.hidden = !classicView;
+```
+
+@@ lines 201-201 @@
+
+```
+  classicControls.hidden = !classicView;
+```
+
+@@ lines 202-202 @@
+
+```
+  if (classicView) renderClassicResume();
+```
+
+@@ lines 203-203 @@
+
+```
+}
+```
+
+@@ lines 204-204 @@ (deleted)
+
+@@ lines 205-205 @@
+
+```
+renderCharacterCard();
+```
+
+@@ lines 206-206 @@
+
+```
+initSkillTree();
+```
+
+@@ lines 207-207 @@
+
+```
+initQuestLog();
+```
+
+@@ lines 208-208 @@
+
+```
+initAchievements();
+```
+
+@@ lines 209-209 @@
+
+```
+initMiniGame();
+```
+
+@@ lines 210-210 @@
+
+```
+initTerminal();
+```
+
+@@ lines 211-211 @@
+
+```
+initHUD();
+```
+
+@@ lines 212-212 @@ (deleted)
+
+@@ lines 213-213 @@
+
+```
+const savedProgressExists = hasSavedProgressOnLoad();
+```
+
+@@ lines 214-214 @@
+
+```
+const initialState = getGameState();
+```
+
+@@ lines 215-215 @@
+
+```
+if (initialState.classicView) {
+```
+
+@@ lines 216-216 @@
+
+```
+  applyViewMode(true);
+```
+
+@@ lines 217-217 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 218-218 @@
+
+```
+} else {
+```
+
+@@ lines 219-219 @@
+
+```
+  continueButton.hidden = !savedProgressExists;
+```
+
+@@ lines 220-220 @@
+
+```
+  startScreen.showModal();
+```
+
+@@ lines 221-221 @@
+
+```
+}
+```
+
+@@ lines 222-222 @@ (deleted)
+
+@@ lines 223-223 @@
+
+```
+window.addEventListener("game:viewchange", (event) => {
+```
+
+@@ lines 224-224 @@
+
+```
+  applyViewMode(event.detail.classicView);
+```
+
+@@ lines 225-225 @@
+
+```
+});
+```
+
+@@ lines 226-226 @@ (deleted)
+
+@@ lines 227-227 @@
+
+```
+document.querySelector("[data-new-game]").addEventListener("click", () => {
+```
+
+@@ lines 228-228 @@
+
+```
+  startNewGame();
+```
+
+@@ lines 229-229 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 230-230 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 231-231 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 232-232 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 233-233 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 234-234 @@
+
+```
+});
+```
+
+@@ lines 235-235 @@ (deleted)
+
+@@ lines 236-236 @@
+
+```
+continueButton.addEventListener("click", () => {
+```
+
+@@ lines 237-237 @@
+
+```
+  markGameStarted();
+```
+
+@@ lines 238-238 @@
+
+```
+  setClassicView(false);
+```
+
+@@ lines 239-239 @@
+
+```
+  applyViewMode(false);
+```
+
+@@ lines 240-240 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 241-241 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 242-242 @@
+
+```
+});
+```
+
+@@ lines 243-243 @@ (deleted)
+
+@@ lines 244-244 @@
+
+```
+document.querySelector("[data-start-classic]").addEventListener("click", () => {
+```
+
+@@ lines 245-245 @@
+
+```
+  setClassicView(true);
+```
+
+@@ lines 246-246 @@
+
+```
+  applyViewMode(true);
+```
+
+@@ lines 247-247 @@
+
+```
+  startScreen.close();
+```
+
+@@ lines 248-248 @@
+
+```
+  awardFirstVisitXP();
+```
+
+@@ lines 249-249 @@
+
+```
+});
+```
+
+@@ lines 250-250 @@ (deleted)
+
+@@ lines 251-251 @@
+
+```
+document.querySelector("[data-return-to-game]").addEventListener("click", () => {
+```
+
+@@ lines 252-252 @@
+
+```
+
+  markGameStarted();
+```
+
+@@ lines 253-253 @@
+
+```
+
+  setClassicView(false);
+```
+
+@@ lines 254-254 @@
+
+```
+
+  applyViewMode(false);
+```
+
+@@ lines 255-255 @@
+
+```
+
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.css**</summary>
+
+@@ lines 1-1 @@
+
+```
+.resume-section {
+```
+
+@@ lines 2-2 @@
+
+```
+  display: grid;
+```
+
+@@ lines 3-3 @@
+
+```
+  gap: 1rem;
+```
+
+@@ lines 4-4 @@
+
+```
+  padding-block: 1.5rem;
+```
+
+@@ lines 5-5 @@
+
+```
+  border-bottom: 1px solid var(--color-border);
+```
+
+@@ lines 6-6 @@
+
+```
+}
+```
+
+@@ lines 7-7 @@ (deleted)
+
+@@ lines 8-8 @@
+
+```
+.about-page {
+```
+
+@@ lines 9-9 @@
+
+```
+  padding-block: 2rem 5rem;
+```
+
+@@ lines 10-10 @@
+
+```
+}
+```
+
+@@ lines 11-11 @@ (deleted)
+
+@@ lines 12-12 @@
+
+```
+.about-heading {
+```
+
+@@ lines 13-13 @@
+
+```
+  margin-bottom: 2rem;
+```
+
+@@ lines 14-14 @@
+
+```
+}
+```
+
+@@ lines 15-15 @@ (deleted)
+
+@@ lines 16-16 @@
+
+```
+.about-heading .eyebrow {
+```
+
+@@ lines 17-17 @@
+
+```
+  margin-bottom: 0.5rem;
+```
+
+@@ lines 18-18 @@
+
+```
+}
+```
+
+@@ lines 19-19 @@ (deleted)
+
+@@ lines 20-20 @@
+
+```
+.about-heading h1 {
+```
+
+@@ lines 21-21 @@
+
+```
+  margin-bottom: 0;
+```
+
+@@ lines 22-22 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 23-23 @@
+
+```
+  font-size: 2.5rem;
+```
+
+@@ lines 24-24 @@
+
+```
+}
+```
+
+@@ lines 25-25 @@ (deleted)
+
+@@ lines 26-26 @@
+
+```
+.game-sections {
+```
+
+@@ lines 27-27 @@
+
+```
+  display: grid;
+```
+
+@@ lines 28-28 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 29-29 @@
+
+```
+}
+```
+
+@@ lines 30-30 @@ (deleted)
+
+@@ lines 31-31 @@
+
+```
+.game-sections[hidden] {
+```
+
+@@ lines 32-32 @@
+
+```
+  display: none;
+```
+
+@@ lines 33-33 @@
+
+```
+}
+```
+
+@@ lines 34-34 @@ (deleted)
+
+@@ lines 35-35 @@
+
+```
+.game-section {
+```
+
+@@ lines 36-36 @@
+
+```
+  display: grid;
+```
+
+@@ lines 37-37 @@
+
+```
+  min-height: 8rem;
+```
+
+@@ lines 38-38 @@
+
+```
+  padding: 1.25rem;
+```
+
+@@ lines 39-39 @@
+
+```
+  align-content: start;
+```
+
+@@ lines 40-40 @@
+
+```
+  border: 1px dashed var(--color-border);
+```
+
+@@ lines 41-41 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 42-42 @@
+
+```
+  background: rgb(15 18 32 / 62%);
+```
+
+@@ lines 43-43 @@
+
+```
+}
+```
+
+@@ lines 44-44 @@ (deleted)
+
+@@ lines 45-45 @@
+
+```
+.game-section h2,
+```
+
+@@ lines 46-46 @@
+
+```
+.resume-section h2 {
+```
+
+@@ lines 47-47 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 48-48 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 49-49 @@
+
+```
+  font-size: 1.25rem;
+```
+
+@@ lines 50-50 @@
+
+```
+}
+```
+
+@@ lines 51-51 @@ (deleted)
+
+@@ lines 52-52 @@
+
+```
+.classic-controls {
+```
+
+@@ lines 53-53 @@
+
+```
+  margin-bottom: 1rem;
+```
+
+@@ lines 54-54 @@
+
+```
+}
+```
+
+@@ lines 55-55 @@ (deleted)
+
+@@ lines 56-56 @@
+
+```
+.classic-resume {
+```
+
+@@ lines 57-57 @@
+
+```
+  display: grid;
+```
+
+@@ lines 58-58 @@
+
+```
+}
+```
+
+@@ lines 59-59 @@ (deleted)
+
+@@ lines 60-60 @@
+
+```
+.resume-section h2 {
+```
+
+@@ lines 61-61 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 62-62 @@
+
+```
+}
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+.resume-content {
+```
+
+@@ lines 65-65 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 66-66 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 67-67 @@
+
+```
+}
+```
+
+@@ lines 68-68 @@ (deleted)
+
+@@ lines 69-69 @@
+
+```
+.resume-content p {
+```
+
+@@ lines 70-70 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 71-71 @@
+
+```
+}
+```
+
+@@ lines 72-72 @@ (deleted)
+
+@@ lines 73-73 @@
+
+```
+.resume-content h3 {
+```
+
+@@ lines 74-74 @@
+
+```
+  margin-block: 1.25rem 0.5rem;
+```
+
+@@ lines 75-75 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 76-76 @@
+
+```
+  font-size: 1rem;
+```
+
+@@ lines 77-77 @@
+
+```
+}
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+.resume-content ul {
+```
+
+@@ lines 80-80 @@
+
+```
+  margin-block: 0.5rem 1rem;
+```
+
+@@ lines 81-81 @@
+
+```
+  padding-left: 1.25rem;
+```
+
+@@ lines 82-82 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 83-83 @@
+
+```
+}
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+.resume-content a {
+```
+
+@@ lines 86-86 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 87-87 @@
+
+```
+}
+```
+
+@@ lines 88-88 @@ (deleted)
+
+@@ lines 89-89 @@
+
+```
+.resume-content .resume-links {
+```
+
+@@ lines 90-90 @@
+
+```
+  display: flex;
+```
+
+@@ lines 91-91 @@
+
+```
+  padding: 0;
+```
+
+@@ lines 92-92 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 93-93 @@
+
+```
+  gap: 0.75rem 1rem;
+```
+
+@@ lines 94-94 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 95-95 @@
+
+```
+}
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+.resume-content .resume-links a {
+```
+
+@@ lines 98-98 @@
+
+```
+  display: inline-flex;
+```
+
+@@ lines 99-99 @@
+
+```
+  min-height: 2.5rem;
+```
+
+@@ lines 100-100 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 101-101 @@
+
+```
+}
+```
+
+@@ lines 102-102 @@ (deleted)
+
+@@ lines 103-103 @@
+
+```
+.classic-view .game-hud {
+```
+
+@@ lines 104-104 @@
+
+```
+  display: none;
+```
+
+@@ lines 105-105 @@
+
+```
+}
+```
+
+@@ lines 106-106 @@ (deleted)
+
+@@ lines 107-107 @@
+
+```
+.classic-view .game-sections {
+```
+
+@@ lines 108-108 @@
+
+```
+  display: none;
+```
+
+@@ lines 109-109 @@
+
+```
+}
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+.classic-view .classic-resume {
+```
+
+@@ lines 112-112 @@
+
+```
+  display: grid;
+```
+
+@@ lines 113-113 @@
+
+```
+}
+```
+
+@@ lines 114-114 @@ (deleted)
+
+@@ lines 115-115 @@
+
+```
+.quest-log-section,
+```
+
+@@ lines 116-116 @@
+
+```
+.achievements-section {
+```
+
+@@ lines 117-117 @@
+
+```
+  grid-column: 1 / -1;
+```
+
+@@ lines 118-118 @@
+
+```
+}
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+.quest-filters {
+```
+
+@@ lines 121-121 @@
+
+```
+  display: flex;
+```
+
+@@ lines 122-122 @@
+
+```
+  margin: 1rem 0;
+```
+
+@@ lines 123-123 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 124-124 @@
+
+```
+  gap: 0.5rem;
+```
+
+@@ lines 125-125 @@
+
+```
+}
+```
+
+@@ lines 126-126 @@ (deleted)
+
+@@ lines 127-127 @@
+
+```
+.quest-timeline {
+```
+
+@@ lines 128-128 @@
+
+```
+  position: relative;
+```
+
+@@ lines 129-129 @@
+
+```
+  display: grid;
+```
+
+@@ lines 130-130 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 131-131 @@
+
+```
+  padding: 0;
+```
+
+@@ lines 132-132 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 133-133 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 134-134 @@
+
+```
+}
+```
+
+@@ lines 135-135 @@ (deleted)
+
+@@ lines 136-136 @@
+
+```
+.quest-timeline::before {
+```
+
+@@ lines 137-137 @@
+
+```
+  position: absolute;
+```
+
+@@ lines 138-138 @@
+
+```
+  top: 1rem;
+```
+
+@@ lines 139-139 @@
+
+```
+  bottom: 1rem;
+```
+
+@@ lines 140-140 @@
+
+```
+  left: 0.45rem;
+```
+
+@@ lines 141-141 @@
+
+```
+  width: 1px;
+```
+
+@@ lines 142-142 @@
+
+```
+  content: "";
+```
+
+@@ lines 143-143 @@
+
+```
+  background: linear-gradient(var(--color-cyan), var(--color-border));
+```
+
+@@ lines 144-144 @@
+
+```
+}
+```
+
+@@ lines 145-145 @@ (deleted)
+
+@@ lines 146-146 @@
+
+```
+.quest-item {
+```
+
+@@ lines 147-147 @@
+
+```
+  position: relative;
+```
+
+@@ lines 148-148 @@
+
+```
+  padding-left: 1.5rem;
+```
+
+@@ lines 149-149 @@
+
+```
+}
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+.quest-item::before {
+```
+
+@@ lines 152-152 @@
+
+```
+  position: absolute;
+```
+
+@@ lines 153-153 @@
+
+```
+  z-index: 1;
+```
+
+@@ lines 154-154 @@
+
+```
+  top: 1.25rem;
+```
+
+@@ lines 155-155 @@
+
+```
+  left: 0.2rem;
+```
+
+@@ lines 156-156 @@
+
+```
+  width: 0.5rem;
+```
+
+@@ lines 157-157 @@
+
+```
+  height: 0.5rem;
+```
+
+@@ lines 158-158 @@
+
+```
+  border: 2px solid var(--color-background);
+```
+
+@@ lines 159-159 @@
+
+```
+  border-radius: 50%;
+```
+
+@@ lines 160-160 @@
+
+```
+  content: "";
+```
+
+@@ lines 161-161 @@
+
+```
+  background: var(--color-cyan);
+```
+
+@@ lines 162-162 @@
+
+```
+  box-shadow: 0 0 0.6rem rgb(0 229 255 / 60%);
+```
+
+@@ lines 163-163 @@
+
+```
+}
+```
+
+@@ lines 164-164 @@ (deleted)
+
+@@ lines 165-165 @@
+
+```
+.quest-card {
+```
+
+@@ lines 166-166 @@
+
+```
+  overflow: hidden;
+```
+
+@@ lines 167-167 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 168-168 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 169-169 @@
+
+```
+  background: var(--color-surface);
+```
+
+@@ lines 170-170 @@
+
+```
+}
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+.quest-card[open] {
+```
+
+@@ lines 173-173 @@
+
+```
+  border-color: rgb(0 229 255 / 55%);
+```
+
+@@ lines 174-174 @@
+
+```
+}
+```
+
+@@ lines 175-175 @@ (deleted)
+
+@@ lines 176-176 @@
+
+```
+.quest-summary {
+```
+
+@@ lines 177-177 @@
+
+```
+  display: grid;
+```
+
+@@ lines 178-178 @@
+
+```
+  min-height: 5.5rem;
+```
+
+@@ lines 179-179 @@
+
+```
+  padding: 0.9rem;
+```
+
+@@ lines 180-180 @@
+
+```
+  align-content: center;
+```
+
+@@ lines 181-181 @@
+
+```
+  gap: 0.4rem;
+```
+
+@@ lines 182-182 @@
+
+```
+  cursor: pointer;
+```
+
+@@ lines 183-183 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 184-184 @@
+
+```
+}
+```
+
+@@ lines 185-185 @@ (deleted)
+
+@@ lines 186-186 @@
+
+```
+.quest-summary::-webkit-details-marker { display: none; }
+```
+
+@@ lines 187-187 @@ (deleted)
+
+@@ lines 188-188 @@
+
+```
+.quest-summary-top,
+```
+
+@@ lines 189-189 @@
+
+```
+.quest-badges {
+```
+
+@@ lines 190-190 @@
+
+```
+  display: flex;
+```
+
+@@ lines 191-191 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 192-192 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 193-193 @@
+
+```
+  gap: 0.35rem;
+```
+
+@@ lines 194-194 @@
+
+```
+}
+```
+
+@@ lines 195-195 @@ (deleted)
+
+@@ lines 196-196 @@
+
+```
+.quest-summary-top { justify-content: space-between; }
+```
+
+@@ lines 197-197 @@ (deleted)
+
+@@ lines 198-198 @@
+
+```
+.quest-type,
+```
+
+@@ lines 199-199 @@
+
+```
+.quest-status,
+```
+
+@@ lines 200-200 @@
+
+```
+.quest-reward,
+```
+
+@@ lines 201-201 @@
+
+```
+.quest-claimed {
+```
+
+@@ lines 202-202 @@
+
+```
+  padding: 0.2rem 0.42rem;
+```
+
+@@ lines 203-203 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 204-204 @@
+
+```
+  border-radius: 999px;
+```
+
+@@ lines 205-205 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 206-206 @@
+
+```
+  font-size: 0.62rem;
+```
+
+@@ lines 207-207 @@
+
+```
+  text-transform: uppercase;
+```
+
+@@ lines 208-208 @@
+
+```
+}
+```
+
+@@ lines 209-209 @@ (deleted)
+
+@@ lines 210-210 @@
+
+```
+.quest-type { color: var(--color-cyan); border-color: rgb(0 229 255 / 35%); }
+```
+
+@@ lines 211-211 @@
+
+```
+.quest-status-in-progress { color: var(--color-violet); border-color: rgb(168 85 247 / 45%); }
+```
+
+@@ lines 212-212 @@
+
+```
+.quest-status-completed { color: var(--color-neon-green); border-color: rgb(57 255 20 / 35%); }
+```
+
+@@ lines 213-213 @@
+
+```
+.quest-reward { color: var(--color-neon-green); }
+```
+
+@@ lines 214-214 @@ (deleted)
+
+@@ lines 215-215 @@
+
+```
+.quest-summary h3 { margin: 0; color: var(--color-text); font-size: 1rem; }
+```
+
+@@ lines 216-216 @@
+
+```
+.quest-period { margin: 0; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.68rem; }
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+.quest-body {
+```
+
+@@ lines 219-219 @@
+
+```
+  display: grid;
+```
+
+@@ lines 220-220 @@
+
+```
+  padding: 0 0.9rem 0.9rem;
+```
+
+@@ lines 221-221 @@
+
+```
+  gap: 0.5rem;
+```
+
+@@ lines 222-222 @@
+
+```
+  border-top: 1px solid var(--color-border);
+```
+
+@@ lines 223-223 @@
+
+```
+}
+```
+
+@@ lines 224-224 @@ (deleted)
+
+@@ lines 225-225 @@
+
+```
+.quest-body p { margin: 0.65rem 0 0; color: var(--color-muted); }
+```
+
+@@ lines 226-226 @@
+
+```
+.quest-body h4 { margin: 0.7rem 0 -0.25rem; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.72rem; }
+```
+
+@@ lines 227-227 @@ (deleted)
+
+@@ lines 228-228 @@
+
+```
+.quest-claimed {
+```
+
+@@ lines 229-229 @@
+
+```
+  width: fit-content;
+```
+
+@@ lines 230-230 @@
+
+```
+  margin-top: 0.5rem;
+```
+
+@@ lines 231-231 @@
+
+```
+  transform: rotate(-2deg);
+```
+
+@@ lines 232-232 @@
+
+```
+  color: var(--color-neon-green);
+```
+
+@@ lines 233-233 @@
+
+```
+  border-color: var(--color-neon-green);
+```
+
+@@ lines 234-234 @@
+
+```
+}
+```
+
+@@ lines 235-235 @@ (deleted)
+
+@@ lines 236-236 @@
+
+```
+.quest-claimed[hidden] { display: none; }
+```
+
+@@ lines 237-237 @@ (deleted)
+
+@@ lines 238-238 @@
+
+```
+.achievement-grid {
+```
+
+@@ lines 239-239 @@
+
+```
+  display: grid;
+```
+
+@@ lines 240-240 @@
+
+```
+  margin-top: 1rem;
+```
+
+@@ lines 241-241 @@
+
+```
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+```
+
+@@ lines 242-242 @@
+
+```
+  gap: 0.65rem;
+```
+
+@@ lines 243-243 @@
+
+```
+}
+```
+
+@@ lines 244-244 @@ (deleted)
+
+@@ lines 245-245 @@
+
+```
+.achievement-badge {
+```
+
+@@ lines 246-246 @@
+
+```
+  display: grid;
+```
+
+@@ lines 247-247 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 248-248 @@
+
+```
+  min-height: 9.5rem;
+```
+
+@@ lines 249-249 @@
+
+```
+  padding: 0.75rem;
+```
+
+@@ lines 250-250 @@
+
+```
+  place-items: center;
+```
+
+@@ lines 251-251 @@
+
+```
+  align-content: center;
+```
+
+@@ lines 252-252 @@
+
+```
+  gap: 0.45rem;
+```
+
+@@ lines 253-253 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 254-254 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 255-255 @@
+
+```
+  background: var(--color-surface);
+```
+
+@@ lines 256-256 @@
+
+```
+  text-align: center;
+```
+
+@@ lines 257-257 @@
+
+```
+}
+```
+
+@@ lines 258-258 @@ (deleted)
+
+@@ lines 259-259 @@
+
+```
+.achievement-badge.is-unlocked { border-color: rgb(57 255 20 / 55%); box-shadow: inset 0 0 1.25rem rgb(57 255 20 / 7%); }
+```
+
+@@ lines 260-260 @@
+
+```
+.achievement-badge.is-locked { filter: saturate(0.3); opacity: 0.72; }
+```
+
+@@ lines 261-261 @@ (deleted)
+
+@@ lines 262-262 @@
+
+```
+.achievement-icon {
+```
+
+@@ lines 263-263 @@
+
+```
+  display: grid;
+```
+
+@@ lines 264-264 @@
+
+```
+  width: 3.25rem;
+```
+
+@@ lines 265-265 @@
+
+```
+  aspect-ratio: 1;
+```
+
+@@ lines 266-266 @@
+
+```
+  place-items: center;
+```
+
+@@ lines 267-267 @@
+
+```
+  border: 1px solid var(--color-cyan);
+```
+
+@@ lines 268-268 @@
+
+```
+  border-radius: 50%;
+```
+
+@@ lines 269-269 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 270-270 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 271-271 @@
+
+```
+  font-weight: 700;
+```
+
+@@ lines 272-272 @@
+
+```
+}
+```
+
+@@ lines 273-273 @@ (deleted)
+
+@@ lines 274-274 @@
+
+```
+.is-locked .achievement-icon {
+```
+
+@@ lines 275-275 @@
+
+```
+  border-style: dashed;
+```
+
+@@ lines 276-276 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 277-277 @@
+
+```
+  background: linear-gradient(45deg, transparent 48%, var(--color-border) 49%, var(--color-border) 51%, transparent 52%);
+```
+
+@@ lines 278-278 @@
+
+```
+}
+```
+
+@@ lines 279-279 @@ (deleted)
+
+@@ lines 280-280 @@
+
+```
+.achievement-badge h3 { margin: 0; font-size: 0.82rem; }
+```
+
+@@ lines 281-281 @@
+
+```
+.achievement-badge p { margin: 0; color: var(--color-muted); font-size: 0.68rem; }
+```
+
+@@ lines 282-282 @@ (deleted)
+
+@@ lines 283-283 @@
+
+```
+.boss-fight-section { grid-column: 1 / -1; }
+```
+
+@@ lines 284-284 @@
+
+```
+.boss-fight { display: grid; margin-top: 1rem; gap: 0.75rem; }
+```
+
+@@ lines 285-285 @@
+
+```
+.boss-intro h3 { margin: 0 0 0.35rem; color: var(--color-cyan); font-family: var(--font-mono); }
+```
+
+@@ lines 286-286 @@
+
+```
+.boss-intro p, .boss-status { margin: 0; color: var(--color-muted); }
+```
+
+@@ lines 287-287 @@
+
+```
+.boss-hud { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; color: var(--color-neon-green); font-family: var(--font-mono); font-size: 0.78rem; }
+```
+
+@@ lines 288-288 @@
+
+```
+.bug-arena { position: relative; min-height: 17rem; overflow: hidden; border: 1px solid var(--color-border); border-radius: 0.35rem; background: linear-gradient(rgb(0 229 255 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(0 229 255 / 4%) 1px, transparent 1px), rgb(7 8 13 / 75%); background-size: 1.5rem 1.5rem; touch-action: manipulation; }
+```
+
+@@ lines 289-289 @@
+
+```
+.bug-arena.is-defeated { border-color: var(--color-neon-green); box-shadow: inset 0 0 2rem rgb(57 255 20 / 8%); }
+```
+
+@@ lines 290-290 @@
+
+```
+.bug-target { position: absolute; z-index: 2; min-width: 3.25rem; min-height: 2.75rem; padding: 0.45rem; border-radius: 999px; font-family: var(--font-mono); font-size: 0.58rem; cursor: crosshair; touch-action: manipulation; animation: bug-crawl var(--bug-duration, 2800ms) ease-in-out infinite alternate; }
+```
+
+@@ lines 291-291 @@
+
+```
+.bug-target.is-bug { border: 1px solid var(--color-cyan); color: var(--color-cyan); background: rgb(0 229 255 / 12%); }
+```
+
+@@ lines 292-292 @@
+
+```
+.bug-target.is-feature { border: 1px dashed var(--color-violet); color: var(--color-violet); background: rgb(168 85 247 / 12%); }
+```
+
+@@ lines 293-293 @@
+
+```
+.bug-target:active { transform: scale(0.88); }
+```
+
+@@ lines 294-294 @@
+
+```
+@keyframes bug-crawl { from { margin-left: -0.5rem; margin-top: -0.25rem; } to { margin-left: 0.75rem; margin-top: 0.5rem; } }
+```
+
+@@ lines 295-295 @@
+
+```
+.boss-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+```
+
+@@ lines 296-296 @@
+
+```
+.boss-skip { min-height: 2.5rem; border: 0; color: var(--color-muted); background: transparent; cursor: pointer; text-decoration: underline; text-underline-offset: 0.25rem; }
+```
+
+@@ lines 297-297 @@
+
+```
+.boss-skip:hover { color: var(--color-cyan); }
+```
+
+@@ lines 298-298 @@
+
+```
+.resume-reward { display: grid; gap: 0.75rem; }
+```
+
+@@ lines 299-299 @@
+
+```
+.resume-reward[hidden] { display: none; }
+```
+
+@@ lines 300-300 @@
+
+```
+.resume-reward-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
+```
+
+@@ lines 301-301 @@
+
+```
+.resume-reward-heading h3 { margin: 0; color: var(--color-neon-green); }
+```
+
+@@ lines 302-302 @@
+
+```
+.print-resume { display: grid; padding: clamp(1rem, 4vw, 1.75rem); gap: 0.8rem; border: 1px solid var(--color-border); border-radius: 0.35rem; color: var(--color-text); background: var(--color-surface); }
+```
+
+@@ lines 303-303 @@
+
+```
+.print-resume-header { padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-border); }
+```
+
+@@ lines 304-304 @@
+
+```
+.print-resume h2, .print-resume h3 { margin: 0; color: var(--color-cyan); }
+```
+
+@@ lines 305-305 @@
+
+```
+.print-resume h2 { font-size: 1.5rem; }
+```
+
+@@ lines 306-306 @@
+
+```
+.print-resume h3 { font-family: var(--font-mono); font-size: 0.78rem; }
+```
+
+@@ lines 307-307 @@
+
+```
+.print-resume p { margin: 0.35rem 0 0; }
+```
+
+@@ lines 308-308 @@
+
+```
+.print-resume ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+```
+
+@@ lines 309-309 @@
+
+```
+.terminal-dialog { width: min(42rem, calc(100% - 1.5rem)); max-width: none; max-height: min(32rem, calc(100% - 1.5rem)); padding: 0; border: 1px solid var(--color-cyan); border-radius: 0.35rem; color: var(--color-text); background: rgb(7 8 13 / 97%); box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 75%), 0 0 1.5rem rgb(0 229 255 / 12%); }
+```
+
+@@ lines 310-310 @@
+
+```
+.terminal-dialog::backdrop { background: rgb(3 4 9 / 82%); backdrop-filter: blur(5px); }
+```
+
+@@ lines 311-311 @@
+
+```
+.terminal-shell { display: grid; min-height: 18rem; grid-template-rows: auto minmax(10rem, 1fr) auto; }
+```
+
+@@ lines 312-312 @@
+
+```
+
+.terminal-header { display: flex; padding: 0.7rem 0.8rem; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); }
+```
+
+@@ lines 313-313 @@
+
+```
+
+.terminal-header h2 { margin: 0; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.78rem; }
+```
+
+@@ lines 314-314 @@
+
+```
+
+.terminal-close { width: 2.25rem; height: 2.25rem; border: 1px solid var(--color-border); color: var(--color-muted); background: transparent; cursor: pointer; }
+```
+
+@@ lines 315-315 @@
+
+```
+
+.terminal-output { overflow: auto; padding: 0.8rem; font-family: var(--font-mono); font-size: 0.72rem; }
+```
+
+@@ lines 316-316 @@
+
+```
+
+.terminal-line { margin: 0 0 0.45rem; overflow-wrap: anywhere; }
+```
+
+@@ lines 317-317 @@
+
+```
+
+.terminal-command { color: var(--color-neon-green); }
+```
+
+@@ lines 318-318 @@
+
+```
+
+.terminal-error { color: #ff7b72; }
+```
+
+@@ lines 319-319 @@
+
+```
+
+.terminal-notice { color: var(--color-muted); }
+```
+
+@@ lines 320-320 @@
+
+```
+
+.terminal-links { margin: 0.2rem 0 0.5rem; padding-left: 1.2rem; }
+```
+
+@@ lines 321-321 @@
+
+```
+
+.terminal-links a { color: var(--terminal-cyan, var(--color-cyan)); }
+```
+
+@@ lines 322-322 @@
+
+```
+
+.terminal-form { display: flex; padding: 0.6rem 0.8rem; align-items: center; border-top: 1px solid var(--color-border); }
+```
+
+@@ lines 323-323 @@
+
+```
+
+.terminal-prompt { display: flex; width: 100%; align-items: center; gap: 0.5rem; color: var(--terminal-cyan, var(--color-cyan)); font-family: var(--font-mono); }
+```
+
+@@ lines 324-324 @@
+
+```
+
+.terminal-prompt input { width: 100%; min-height: 2.25rem; border: 0; outline: 0; color: var(--color-text); background: transparent; font-family: var(--font-mono); }
+```
+
+@@ lines 325-325 @@
+
+```
+
+
+```
+
+@@ lines 326-326 @@
+
+```
+
+@media (prefers-reduced-motion: reduce) {
+```
+
+@@ lines 327-327 @@
+
+```
+
+  .bug-target { animation-duration: 7000ms; }
+```
+
+@@ lines 328-328 @@
+
+```
+
+}
+```
+
+@@ lines 329-329 @@
+
+```
+
+
+```
+
+@@ lines 330-330 @@
+
+```
+
+@media print {
+```
+
+@@ lines 331-331 @@
+
+```
+
+  .site-header, .game-hud, .about-heading, .classic-controls, .game-sections, .start-screen, .toast-region, .terminal-dialog, .site-footer, .skip-link { display: none !important; }
+```
+
+@@ lines 332-332 @@
+
+```
+
+  body, body * { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+```
+
+@@ lines 333-333 @@
+
+```
+
+  .about-page { padding: 0; }
+```
+
+@@ lines 334-334 @@
+
+```
+
+  .resume-reward { display: block !important; }
+```
+
+@@ lines 335-335 @@
+
+```
+
+  .resume-reward-heading { display: none !important; }
+```
+
+@@ lines 336-336 @@
+
+```
+
+  .print-resume { display: block; max-height: 250mm; padding: 8mm; border: 0; }
+```
+
+@@ lines 337-337 @@
+
+```
+
+  .print-resume section { margin-top: 3mm; break-inside: avoid; }
+```
+
+@@ lines 338-338 @@
+
+```
+
+  .print-resume-header { margin-bottom: 4mm; }
+```
+
+@@ lines 339-339 @@
+
+```
+
+  .print-resume a { text-decoration: none; }
+```
+
+@@ lines 340-340 @@
+
+```
+
+}
+```
+
+@@ lines 341-341 @@
+
+```
+
+
+```
+
+@@ lines 342-342 @@
+
+```
+
+@media (min-width: 30rem) {
+```
+
+@@ lines 343-343 @@
+
+```
+
+  .achievement-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+```
+
+@@ lines 344-344 @@
+
+```
+
+}
+```
+
+@@ lines 345-345 @@
+
+```
+
+
+```
+
+@@ lines 346-346 @@
+
+```
+
+@media (min-width: 48rem) {
+```
+
+@@ lines 347-347 @@
+
+```
+
+  .resume-section {
+```
+
+@@ lines 348-348 @@
+
+```
+
+    grid-template-columns: 12rem minmax(0, 1fr);
+```
+
+@@ lines 349-349 @@
+
+```
+
+    gap: 2rem;
+```
+
+@@ lines 350-350 @@
+
+```
+
+  }
+```
+
+@@ lines 351-351 @@
+
+```
+
+
+```
+
+@@ lines 352-352 @@
+
+```
+
+  .game-sections {
+```
+
+@@ lines 353-353 @@
+
+```
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+```
+
+@@ lines 354-354 @@
+
+```
+
+  }
+```
+
+@@ lines 355-355 @@
+
+```
+
+
+```
+
+@@ lines 356-356 @@
+
+```
+
+  .about-heading h1 {
+```
+
+@@ lines 357-357 @@
+
+```
+
+    font-size: 3.5rem;
+```
+
+@@ lines 358-358 @@
+
+```
+
+  }
+```
+
+@@ lines 359-359 @@
+
+```
+
+}
+```
+
+@@ lines 360-360 @@
+
+```
+
+
+```
+
+@@ lines 361-361 @@
+
+```
+
+@media (min-width: 72rem) {
+```
+
+@@ lines 362-362 @@
+
+```
+
+  .game-sections {
+```
+
+@@ lines 363-363 @@
+
+```
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+```
+
+@@ lines 364-364 @@
+
+```
+
+  }
+```
+
+@@ lines 365-365 @@
+
+```
+
+}
+```
+
+@@ lines 366-366 @@
+
+```
+
+
+```
+
+@@ lines 367-367 @@
+
+```
+
+.game-section[aria-labelledby="character-heading"],
+```
+
+@@ lines 368-368 @@
+
+```
+
+.skill-tree-section {
+```
+
+@@ lines 369-369 @@
+
+```
+
+  grid-column: 1 / -1;
+```
+
+@@ lines 370-370 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_errors"><details>
+<summary>Tool use: **get_errors**</summary>
+
+Checked `minigame.js`, `terminal.js`, `about.js`, `xp.js`, `achievements.js`, `about.css`, `about.html`, no problems found
+
+**Input:**
+
+- filePaths:
+
+```
+[
+  "e:\\z\\amahala\\js/game/minigame.js",
+  "e:\\z\\amahala\\js/game/terminal.js",
+  "e:\\z\\amahala\\js/pages/about.js",
+  "e:\\z\\amahala\\js/game/xp.js",
+  "e:\\z\\amahala\\js/game/achievements.js",
+  "e:\\z\\amahala\\css/pages/about.css",
+  "e:\\z\\amahala\\about.html"
+]
+```
+
+
+**Result:**
+
+```
+<errors path="e:\\z\\amahala\\js\\game\\minigame.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\terminal.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\pages\\about.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\xp.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\achievements.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\pages\\about.css">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\about.html">
+No errors found
+</errors>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+No matches found. Your search pattern might be excluded completely by either the search.exclude settings or .*ignore files.
+If you believe that it should have results, you can check into the .*ignore files and the exclude setting (here are some excluded patterns for reference:[**/node_modules,**/bower_components,**/*.code-search]).
+Then if you want to include those files you can call the tool again by setting "includeIgnoredFiles" to true.
+
+**Input:**
+
+- includePattern: `js/game/{minigame.js,terminal.js}`
+- isRegexp: `true`
+- maxResults: `20`
+- query: `queryments|preventEvent|arena\.queryments`
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `minigame.js`, lines 210 to 255
+
+**Input:**
+
+- endLine: `255`
+- filePath: `e:\z\amahala\js\game\minigame.js`
+- startLine: `210`
+
+**Result:**
+
+```
+    spawnInterval = reducedMotion ? 950 : 650;
+    spawnTarget();
+    spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+    countdownTimer = window.setInterval(() => {
+      if (document.hidden) return;
+      seconds -= 1;
+      timerLabel.textContent = `Time: ${seconds}`;
+      if (seconds <= 0) {
+        running = false;
+        stopTimers();
+        status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+        start.textContent = "Retry";
+      }
+    }, 1000);
+  }
+
+  start.addEventListener("click", startGame);
+  skip.addEventListener("click", () => defeatBoss(arena, status, reward, true));
+  document.addEventListener("visibilitychange", () => {
+    if (!running) return;
+    if (document.hidden) {
+      stopTimers();
+      status.textContent = "Paused while tab is hidden.";
+    } else {
+      status.textContent = "Resumed.";
+      spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+      countdownTimer = window.setInterval(() => {
+        if (document.hidden) return;
+        seconds -= 1;
+        timerLabel.textContent = `Time: ${seconds}`;
+        if (seconds <= 0) {
+          running = false;
+          stopTimers();
+          status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+        }
+      }, 1000);
+    }
+  });
+
+  if (isBossDefeated() || isResumeRewardUnlocked()) {
+    arena.classList.add("is-defeated");
+    status.textContent = "Boss defeated — reward unlocked.";
+    reward.hidden = false;
+    start.textContent = "Retry";
+    createResumeReward(reward);
+  }
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `terminal.js`, lines 88 to 105
+
+**Input:**
+
+- endLine: `105`
+- filePath: `e:\z\amahala\js\game\terminal.js`
+- startLine: `88`
+
+**Result:**
+
+```
+    if (event.key !== "Tab") return;
+    const elements = getFocusable(dialog);
+    if (!elements.length) return;
+    const first = elements[0];
+    const last = elements.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  function applyTheme(theme) {
+    const colors = {
+      cyan: ["#00e5ff", "#39ff14"],
+      violet: ["#a855f7", "#00e5ff"],
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `xp.js`, lines 180 to 270
+
+**Input:**
+
+- endLine: `270`
+- filePath: `e:\z\amahala\js\game\xp.js`
+- startLine: `180`
+
+**Result:**
+
+```
+
+export function startNewGame() {
+  resetState({ awardWelcomeXP: true });
+}
+
+export function resetProgress() {
+  resetState({ awardWelcomeXP: false });
+}
+
+export function unlockEverything() {
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+
+  state.achievements = state.achievementTotal;
+  state.unlockedEverything = true;
+  saveState();
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+}
+
+export function setAchievementTotal(total) {
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+  if (state.achievementTotal === safeTotal) return;
+  state.achievementTotal = safeTotal;
+  saveState();
+}
+
+export function getUnlockedAchievementIds() {
+  return [...state.unlockedAchievements];
+}
+
+export function getClaimedQuestIds() {
+  return [...state.claimedQuests];
+}
+
+export function getVisitedPages() {
+  return [...state.visitedPages];
+}
+
+export function getOpenedProjectIds() {
+  return [...state.openedProjects];
+}
+
+export function claimQuest(questId) {
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+  state.claimedQuests.push(questId);
+  saveState();
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+  return true;
+}
+
+export function recordVisitedPage(pageName) {
+  if (typeof pageName !== "string") return false;
+  const normalized = pageName.toLowerCase();
+  if (state.visitedPages.includes(normalized)) return false;
+  state.visitedPages.push(normalized);
+  saveState();
+  window.dispatchEvent(new CustomEvent("page:visited", {
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+  }));
+  return true;
+}
+
+export function recordOpenedProject(projectId) {
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+  state.openedProjects.push(projectId);
+  saveState();
+  window.dispatchEv
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The implementation is complete enough for validation. I’m now checking syntax, skip/reward behavior, terminal focus/Esc, and Konami unlock persistence in the live page.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for regex `--terminal-cyan|--terminal-accent` (`**/js/game/terminal.js`), 4 results
+
+**Input:**
+
+- includePattern: `js/game/terminal.js`
+- isRegexp: `true`
+- maxResults: `10`
+- query: `--terminal-cyan|--terminal-accent`
+
+**Result:**
+
+```
+Found 4 matches in 1 file for "--terminal-cyan|--terminal-accent"
+
+js/game/terminal.js
+110:    document.documentElement.style.setProperty("--terminal-cyan", selected[0]);
+110:    document.documentElement.style.setProperty("--terminal-cyan", selected[0]);
+111:    document.documentElement.style.setProperty("--terminal-accent", selected[1]);
+111:    document.documentElement.style.setProperty("--terminal-accent", selected[1]);
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **terminal.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { projects } from "../data/projects.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 5-5 @@
+
+```
+import { recordEasterEgg, unlockAchievement } from "./xp.js";
+```
+
+@@ lines 6-6 @@
+
+```
+import { launchConfetti } from "./confetti.js";
+```
+
+@@ lines 7-7 @@ (deleted)
+
+@@ lines 8-8 @@
+
+```
+const konamiSequence = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+```
+
+@@ lines 9-9 @@
+
+```
+let konamiProgress = 0;
+```
+
+@@ lines 10-10 @@
+
+```
+let sudoBuffer = "";
+```
+
+@@ lines 11-11 @@ (deleted)
+
+@@ lines 12-12 @@
+
+```
+function getFocusable(dialog) {
+```
+
+@@ lines 13-13 @@
+
+```
+  return [...dialog.querySelectorAll("button:not([disabled]), input:not([disabled]), a[href]")]
+```
+
+@@ lines 14-14 @@
+
+```
+    .filter((element) => element.getClientRects().length > 0);
+```
+
+@@ lines 15-15 @@
+
+```
+}
+```
+
+@@ lines 16-16 @@ (deleted)
+
+@@ lines 17-17 @@
+
+```
+export function initTerminal() {
+```
+
+@@ lines 18-18 @@
+
+```
+  const dialog = document.createElement("dialog");
+```
+
+@@ lines 19-19 @@
+
+```
+  dialog.className = "terminal-dialog";
+```
+
+@@ lines 20-20 @@
+
+```
+  dialog.setAttribute("role", "dialog");
+```
+
+@@ lines 21-21 @@
+
+```
+  dialog.setAttribute("aria-modal", "true");
+```
+
+@@ lines 22-22 @@
+
+```
+  dialog.setAttribute("aria-labelledby", "terminal-title");
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+  const shell = document.createElement("div");
+```
+
+@@ lines 25-25 @@
+
+```
+  shell.className = "terminal-shell";
+```
+
+@@ lines 26-26 @@
+
+```
+  const header = document.createElement("header");
+```
+
+@@ lines 27-27 @@
+
+```
+  header.className = "terminal-header";
+```
+
+@@ lines 28-28 @@
+
+```
+  const title = document.createElement("h2");
+```
+
+@@ lines 29-29 @@
+
+```
+  title.id = "terminal-title";
+```
+
+@@ lines 30-30 @@
+
+```
+  title.textContent = "maharram@portfolio:~";
+```
+
+@@ lines 31-31 @@
+
+```
+  const close = document.createElement("button");
+```
+
+@@ lines 32-32 @@
+
+```
+  close.type = "button";
+```
+
+@@ lines 33-33 @@
+
+```
+  close.className = "terminal-close";
+```
+
+@@ lines 34-34 @@
+
+```
+  close.setAttribute("aria-label", "Close terminal");
+```
+
+@@ lines 35-35 @@
+
+```
+  close.textContent = "×";
+```
+
+@@ lines 36-36 @@
+
+```
+  header.append(title, close);
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+  const output = document.createElement("div");
+```
+
+@@ lines 39-39 @@
+
+```
+  output.className = "terminal-output";
+```
+
+@@ lines 40-40 @@
+
+```
+  output.setAttribute("aria-live", "polite");
+```
+
+@@ lines 41-41 @@
+
+```
+  output.setAttribute("aria-label", "Terminal output");
+```
+
+@@ lines 42-42 @@ (deleted)
+
+@@ lines 43-43 @@
+
+```
+  const form = document.createElement("form");
+```
+
+@@ lines 44-44 @@
+
+```
+  form.className = "terminal-form";
+```
+
+@@ lines 45-45 @@
+
+```
+  const prompt = document.createElement("label");
+```
+
+@@ lines 46-46 @@
+
+```
+  prompt.className = "terminal-prompt";
+```
+
+@@ lines 47-47 @@
+
+```
+  prompt.htmlFor = "terminal-command";
+```
+
+@@ lines 48-48 @@
+
+```
+  prompt.textContent = "$";
+```
+
+@@ lines 49-49 @@
+
+```
+  const input = document.createElement("input");
+```
+
+@@ lines 50-50 @@
+
+```
+  input.id = "terminal-command";
+```
+
+@@ lines 51-51 @@
+
+```
+  input.name = "command";
+```
+
+@@ lines 52-52 @@
+
+```
+  input.autocomplete = "off";
+```
+
+@@ lines 53-53 @@
+
+```
+  input.autocapitalize = "off";
+```
+
+@@ lines 54-54 @@
+
+```
+  input.spellcheck = false;
+```
+
+@@ lines 55-55 @@
+
+```
+  prompt.append(input);
+```
+
+@@ lines 56-56 @@
+
+```
+  form.append(prompt);
+```
+
+@@ lines 57-57 @@ (deleted)
+
+@@ lines 58-58 @@
+
+```
+  shell.append(header, output, form);
+```
+
+@@ lines 59-59 @@
+
+```
+  dialog.append(shell);
+```
+
+@@ lines 60-60 @@
+
+```
+  document.body.append(dialog);
+```
+
+@@ lines 61-61 @@ (deleted)
+
+@@ lines 62-62 @@
+
+```
+  function print(text, kind = "") {
+```
+
+@@ lines 63-63 @@
+
+```
+    const line = document.createElement("p");
+```
+
+@@ lines 64-64 @@
+
+```
+    line.className = kind ? `terminal-line terminal-${kind}` : "terminal-line";
+```
+
+@@ lines 65-65 @@
+
+```
+    if (typeof text === "string") line.textContent = text;
+```
+
+@@ lines 66-66 @@
+
+```
+    else line.append(text);
+```
+
+@@ lines 67-67 @@
+
+```
+    output.append(line);
+```
+
+@@ lines 68-68 @@
+
+```
+    output.scrollTop = output.scrollHeight;
+```
+
+@@ lines 69-69 @@
+
+```
+  }
+```
+
+@@ lines 70-70 @@ (deleted)
+
+@@ lines 71-71 @@
+
+```
+  function openTerminal() {
+```
+
+@@ lines 72-72 @@
+
+```
+    if (dialog.open) return;
+```
+
+@@ lines 73-73 @@
+
+```
+    dialog.showModal();
+```
+
+@@ lines 74-74 @@
+
+```
+    input.focus();
+```
+
+@@ lines 75-75 @@
+
+```
+  }
+```
+
+@@ lines 76-76 @@ (deleted)
+
+@@ lines 77-77 @@
+
+```
+  function closeTerminal() {
+```
+
+@@ lines 78-78 @@
+
+```
+    if (dialog.open) dialog.close();
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+  close.addEventListener("click", closeTerminal);
+```
+
+@@ lines 82-82 @@
+
+```
+  dialog.addEventListener("keydown", (event) => {
+```
+
+@@ lines 83-83 @@
+
+```
+    if (event.key === "Escape") {
+```
+
+@@ lines 84-84 @@
+
+```
+      event.preventDefault();
+```
+
+@@ lines 85-85 @@
+
+```
+      closeTerminal();
+```
+
+@@ lines 86-86 @@
+
+```
+      return;
+```
+
+@@ lines 87-87 @@
+
+```
+    }
+```
+
+@@ lines 88-88 @@
+
+```
+    if (event.key !== "Tab") return;
+```
+
+@@ lines 89-89 @@
+
+```
+    const elements = getFocusable(dialog);
+```
+
+@@ lines 90-90 @@
+
+```
+    if (!elements.length) return;
+```
+
+@@ lines 91-91 @@
+
+```
+    const first = elements[0];
+```
+
+@@ lines 92-92 @@
+
+```
+    const last = elements.at(-1);
+```
+
+@@ lines 93-93 @@
+
+```
+    if (event.shiftKey && document.activeElement === first) {
+```
+
+@@ lines 94-94 @@
+
+```
+      event.preventDefault();
+```
+
+@@ lines 95-95 @@
+
+```
+      last.focus();
+```
+
+@@ lines 96-96 @@
+
+```
+    } else if (!event.shiftKey && document.activeElement === last) {
+```
+
+@@ lines 97-97 @@
+
+```
+      event.preventDefault();
+```
+
+@@ lines 98-98 @@
+
+```
+      first.focus();
+```
+
+@@ lines 99-99 @@
+
+```
+    }
+```
+
+@@ lines 100-100 @@
+
+```
+  });
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+  function applyTheme(theme) {
+```
+
+@@ lines 103-103 @@
+
+```
+    const colors = {
+```
+
+@@ lines 104-104 @@
+
+```
+      cyan: ["#00e5ff", "#39ff14"],
+```
+
+@@ lines 105-105 @@
+
+```
+      violet: ["#a855f7", "#00e5ff"],
+```
+
+@@ lines 106-106 @@
+
+```
+      green: ["#39ff14", "#00e5ff"],
+```
+
+@@ lines 107-107 @@
+
+```
+    };
+```
+
+@@ lines 108-108 @@
+
+```
+    const selected = colors[theme];
+```
+
+@@ lines 109-109 @@
+
+```
+    if (!selected) return false;
+```
+
+@@ lines 110-110 @@
+
+```
+    document.documentElement.style.setProperty("--terminal-cyan", selected[0]);
+```
+
+@@ lines 111-111 @@
+
+```
+    document.documentElement.style.setProperty("--terminal-accent", selected[1]);
+```
+
+@@ lines 112-112 @@
+
+```
+    document.documentElement.style.setProperty("--color-cyan", selected[0]);
+```
+
+@@ lines 113-113 @@
+
+```
+    print(`Theme set to ${theme}.`);
+```
+
+@@ lines 114-114 @@
+
+```
+    return true;
+```
+
+@@ lines 115-115 @@
+
+```
+  }
+```
+
+@@ lines 116-116 @@ (deleted)
+
+@@ lines 117-117 @@
+
+```
+  function createLinkList(items) {
+```
+
+@@ lines 118-118 @@
+
+```
+    const list = document.createElement("ul");
+```
+
+@@ lines 119-119 @@
+
+```
+    list.className = "terminal-links";
+```
+
+@@ lines 120-120 @@
+
+```
+    for (const item of items) {
+```
+
+@@ lines 121-121 @@
+
+```
+      const li = document.createElement("li");
+```
+
+@@ lines 122-122 @@
+
+```
+      if (typeof item === "string") li.textContent = item;
+```
+
+@@ lines 123-123 @@
+
+```
+      else {
+```
+
+@@ lines 124-124 @@
+
+```
+        const link = document.createElement("a");
+```
+
+@@ lines 125-125 @@
+
+```
+        link.href = item.href;
+```
+
+@@ lines 126-126 @@
+
+```
+        link.textContent = item.label;
+```
+
+@@ lines 127-127 @@
+
+```
+        li.append(link);
+```
+
+@@ lines 128-128 @@
+
+```
+      }
+```
+
+@@ lines 129-129 @@
+
+```
+      list.append(li);
+```
+
+@@ lines 130-130 @@
+
+```
+    }
+```
+
+@@ lines 131-131 @@
+
+```
+    return list;
+```
+
+@@ lines 132-132 @@
+
+```
+  }
+```
+
+@@ lines 133-133 @@ (deleted)
+
+@@ lines 134-134 @@
+
+```
+  function runCommand(rawCommand) {
+```
+
+@@ lines 135-135 @@
+
+```
+    const command = rawCommand.trim();
+```
+
+@@ lines 136-136 @@
+
+```
+    if (!command) return;
+```
+
+@@ lines 137-137 @@
+
+```
+    print(`$ ${command}`, "command");
+```
+
+@@ lines 138-138 @@ (deleted)
+
+@@ lines 139-139 @@
+
+```
+    if (command === "help") {
+```
+
+@@ lines 140-140 @@
+
+```
+      print("Commands: help, whoami, skills, projects, quests, theme [cyan|violet|green], clear, sudo hire me");
+```
+
+@@ lines 141-141 @@
+
+```
+    } else if (command === "whoami") {
+```
+
+@@ lines 142-142 @@
+
+```
+      print(`${profile.name} — ${profile.classTitle}`);
+```
+
+@@ lines 143-143 @@
+
+```
+    } else if (command === "skills") {
+```
+
+@@ lines 144-144 @@
+
+```
+      print(createLinkList(skills.areas));
+```
+
+@@ lines 145-145 @@
+
+```
+    } else if (command === "projects") {
+```
+
+@@ lines 146-146 @@
+
+```
+      print(createLinkList(projects.map((project) => project.title)));
+```
+
+@@ lines 147-147 @@
+
+```
+    } else if (command === "quests") {
+```
+
+@@ lines 148-148 @@
+
+```
+      print(createLinkList(quests.map((quest) => `${quest.title} — ${quest.status}`)));
+```
+
+@@ lines 149-149 @@
+
+```
+    } else if (command.startsWith("theme ")) {
+```
+
+@@ lines 150-150 @@
+
+```
+      const theme = command.slice(6).trim();
+```
+
+@@ lines 151-151 @@
+
+```
+      if (!applyTheme(theme)) print("Usage: theme [cyan|violet|green]", "error");
+```
+
+@@ lines 152-152 @@
+
+```
+    } else if (command === "clear") {
+```
+
+@@ lines 153-153 @@
+
+```
+      output.replaceChildren();
+```
+
+@@ lines 154-154 @@
+
+```
+    } else if (command === "sudo hire me") {
+```
+
+@@ lines 155-155 @@
+
+```
+      print("Hire signal accepted.");
+```
+
+@@ lines 156-156 @@
+
+```
+      print(createLinkList([
+```
+
+@@ lines 157-157 @@
+
+```
+        { label: "GitHub", href: profile.links.github },
+```
+
+@@ lines 158-158 @@
+
+```
+        { label: "LinkedIn", href: profile.links.linkedin },
+```
+
+@@ lines 159-159 @@
+
+```
+      ]));
+```
+
+@@ lines 160-160 @@
+
+```
+      launchConfetti();
+```
+
+@@ lines 161-161 @@
+
+```
+    } else {
+```
+
+@@ lines 162-162 @@
+
+```
+      print(`Command not found: ${command}. Type help.`, "error");
+```
+
+@@ lines 163-163 @@
+
+```
+    }
+```
+
+@@ lines 164-164 @@
+
+```
+  }
+```
+
+@@ lines 165-165 @@ (deleted)
+
+@@ lines 166-166 @@
+
+```
+  form.addEventListener("submit", (event) => {
+```
+
+@@ lines 167-167 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 168-168 @@
+
+```
+    runCommand(input.value);
+```
+
+@@ lines 169-169 @@
+
+```
+    input.value = "";
+```
+
+@@ lines 170-170 @@
+
+```
+  });
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+  document.querySelector("[data-terminal-open]")?.addEventListener("click", openTerminal);
+```
+
+@@ lines 173-173 @@
+
+```
+  document.querySelector("[data-terminal-button]")?.addEventListener("click", openTerminal);
+```
+
+@@ lines 174-174 @@ (deleted)
+
+@@ lines 175-175 @@
+
+```
+  document.addEventListener("keydown", (event) => {
+```
+
+@@ lines 176-176 @@
+
+```
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+```
+
+@@ lines 177-177 @@
+
+```
+    if (key === konamiSequence[konamiProgress]) {
+```
+
+@@ lines 178-178 @@
+
+```
+      konamiProgress += 1;
+```
+
+@@ lines 179-179 @@
+
+```
+      if (konamiProgress === konamiSequence.length) {
+```
+
+@@ lines 180-180 @@
+
+```
+        konamiProgress = 0;
+```
+
+@@ lines 181-181 @@
+
+```
+        recordEasterEgg("konami-code");
+```
+
+@@ lines 182-182 @@
+
+```
+        unlockAchievement("secret-seeker", 25);
+```
+
+@@ lines 183-183 @@
+
+```
+        launchConfetti();
+```
+
+@@ lines 184-184 @@
+
+```
+        print("Konami easter egg unlocked: Secret Seeker.");
+```
+
+@@ lines 185-185 @@
+
+```
+        openTerminal();
+```
+
+@@ lines 186-186 @@
+
+```
+      }
+```
+
+@@ lines 187-187 @@
+
+```
+    } else {
+```
+
+@@ lines 188-188 @@
+
+```
+      konamiProgress = key === konamiSequence[0] ? 1 : 0;
+```
+
+@@ lines 189-189 @@
+
+```
+    }
+```
+
+@@ lines 190-190 @@ (deleted)
+
+@@ lines 191-191 @@
+
+```
+    if (document.activeElement === input) return;
+```
+
+@@ lines 192-192 @@
+
+```
+    sudoBuffer = `${sudoBuffer}${event.key}`.slice(-4).toLowerCase();
+```
+
+@@ lines 193-193 @@
+
+```
+    if (sudoBuffer === "sudo") {
+```
+
+@@ lines 194-194 @@
+
+```
+      sudoBuffer = "";
+```
+
+@@ lines 195-195 @@
+
+```
+      openTerminal();
+```
+
+@@ lines 196-196 @@
+
+```
+      input.value = "";
+```
+
+@@ lines 197-197 @@
+
+```
+    }
+```
+
+@@ lines 198-198 @@
+
+```
+  });
+```
+
+@@ lines 199-199 @@ (deleted)
+
+@@ lines 200-200 @@
+
+```
+  print("Type help to list commands.", "notice");
+```
+
+@@ lines 201-201 @@
+
+```
+}
+```
+
+@@ lines 202-202 @@
+
+```
+
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+> ❓ Continue to iterate? — Copilot has been working on this problem for a while. It can continue to iterate, or you can send a new message to refine your prompt. `Configure max requests`.
+
+---
+
+_**User (2026-11-28 19:12:34Z)**_
+
+@agent Continue: "Continue to iterate?"
+
+---
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  bossDefeated: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  resumeRewardUnlocked: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  started: false,
+```
+
+@@ lines 20-20 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 21-21 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 22-22 @@
+
+```
+};
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 25-25 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 26-26 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 27-27 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 28-28 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 29-29 @@
+
+```
+  : 0;
+```
+
+@@ lines 30-30 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 31-31 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 32-32 @@
+
+```
+  : 0;
+```
+
+@@ lines 33-33 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 34-34 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 35-35 @@
+
+```
+  : [];
+```
+
+@@ lines 36-36 @@
+
+```
+for (const key of [
+```
+
+@@ lines 37-37 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 38-38 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 39-39 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 40-40 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 41-41 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 42-42 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 43-43 @@
+
+```
+]) {
+```
+
+@@ lines 44-44 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 45-45 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 46-46 @@
+
+```
+    : [];
+```
+
+@@ lines 47-47 @@
+
+```
+}
+```
+
+@@ lines 48-48 @@ (deleted)
+
+@@ lines 49-49 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 50-50 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 51-51 @@
+
+```
+}
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 54-54 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 55-55 @@
+
+```
+}
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 58-58 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 59-59 @@
+
+```
+}
+```
+
+@@ lines 60-60 @@ (deleted)
+
+@@ lines 61-61 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 62-62 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    return false;
+```
+
+@@ lines 64-64 @@
+
+```
+  }
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 67-67 @@
+
+```
+  saveState();
+```
+
+@@ lines 68-68 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 69-69 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 70-70 @@
+
+```
+  );
+```
+
+@@ lines 71-71 @@
+
+```
+  return true;
+```
+
+@@ lines 72-72 @@
+
+```
+}
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 75-75 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 76-76 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 77-77 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 78-78 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 82-82 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 83-83 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 84-84 @@
+
+```
+    ? 100
+```
+
+@@ lines 85-85 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+  return {
+```
+
+@@ lines 88-88 @@
+
+```
+    level,
+```
+
+@@ lines 89-89 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 90-90 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 91-91 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 92-92 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 93-93 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 94-94 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 95-95 @@
+
+```
+  };
+```
+
+@@ lines 96-96 @@
+
+```
+}
+```
+
+@@ lines 97-97 @@ (deleted)
+
+@@ lines 98-98 @@
+
+```
+function saveState() {
+```
+
+@@ lines 99-99 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 100-100 @@
+
+```
+}
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 103-103 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 104-104 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 105-105 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 106-106 @@
+
+```
+    }),
+```
+
+@@ lines 107-107 @@
+
+```
+  );
+```
+
+@@ lines 108-108 @@
+
+```
+}
+```
+
+@@ lines 109-109 @@ (deleted)
+
+@@ lines 110-110 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 111-111 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 112-112 @@ (deleted)
+
+@@ lines 113-113 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 114-114 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 115-115 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 116-116 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 117-117 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 118-118 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  saveState();
+```
+
+@@ lines 121-121 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 124-124 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 125-125 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 126-126 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 127-127 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 128-128 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 129-129 @@
+
+```
+        }),
+```
+
+@@ lines 130-130 @@
+
+```
+      );
+```
+
+@@ lines 131-131 @@
+
+```
+    }
+```
+
+@@ lines 132-132 @@
+
+```
+  }
+```
+
+@@ lines 133-133 @@ (deleted)
+
+@@ lines 134-134 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 135-135 @@
+
+```
+}
+```
+
+@@ lines 136-136 @@ (deleted)
+
+@@ lines 137-137 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 138-138 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 139-139 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 140-140 @@
+
+```
+  saveState();
+```
+
+@@ lines 141-141 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 142-142 @@
+
+```
+  return true;
+```
+
+@@ lines 143-143 @@
+
+```
+}
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 146-146 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 147-147 @@
+
+```
+  saveState();
+```
+
+@@ lines 148-148 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 149-149 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 150-150 @@
+
+```
+  );
+```
+
+@@ lines 151-151 @@
+
+```
+}
+```
+
+@@ lines 152-152 @@ (deleted)
+
+@@ lines 153-153 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 154-154 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 155-155 @@
+
+```
+  saveState();
+```
+
+@@ lines 156-156 @@
+
+```
+}
+```
+
+@@ lines 157-157 @@ (deleted)
+
+@@ lines 158-158 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 159-159 @@
+
+```
+  const preservedAchievementTotal = state.achievementTotal;
+```
+
+@@ lines 160-160 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 161-161 @@
+
+```
+  state = {
+```
+
+@@ lines 162-162 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 163-163 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 168-168 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 169-169 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 170-170 @@
+
+```
+    bossDefeated: false,
+```
+
+@@ lines 171-171 @@
+
+```
+    resumeRewardUnlocked: false,
+```
+
+@@ lines 172-172 @@
+
+```
+    achievementTotal: preservedAchievementTotal,
+```
+
+@@ lines 173-173 @@
+
+```
+    started: true,
+```
+
+@@ lines 174-174 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 175-175 @@
+
+```
+  };
+```
+
+@@ lines 176-176 @@
+
+```
+  saveState();
+```
+
+@@ lines 177-177 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 178-178 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 179-179 @@
+
+```
+}
+```
+
+@@ lines 180-180 @@ (deleted)
+
+@@ lines 181-181 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 182-182 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 183-183 @@
+
+```
+}
+```
+
+@@ lines 184-184 @@ (deleted)
+
+@@ lines 185-185 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 186-186 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 187-187 @@
+
+```
+}
+```
+
+@@ lines 188-188 @@ (deleted)
+
+@@ lines 189-189 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 190-190 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 191-191 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 194-194 @@
+
+```
+  state.bossDefeated = true;
+```
+
+@@ lines 195-195 @@
+
+```
+  state.resumeRewardUnlocked = true;
+```
+
+@@ lines 196-196 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 197-197 @@
+
+```
+  saveState();
+```
+
+@@ lines 198-198 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 199-199 @@
+
+```
+}
+```
+
+@@ lines 200-200 @@ (deleted)
+
+@@ lines 201-201 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 202-202 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 203-203 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 204-204 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 205-205 @@
+
+```
+  saveState();
+```
+
+@@ lines 206-206 @@
+
+```
+}
+```
+
+@@ lines 207-207 @@ (deleted)
+
+@@ lines 208-208 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 209-209 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 210-210 @@
+
+```
+}
+```
+
+@@ lines 211-211 @@ (deleted)
+
+@@ lines 212-212 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 213-213 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 214-214 @@
+
+```
+}
+```
+
+@@ lines 215-215 @@ (deleted)
+
+@@ lines 216-216 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 217-217 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 218-218 @@
+
+```
+}
+```
+
+@@ lines 219-219 @@ (deleted)
+
+@@ lines 220-220 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 221-221 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 222-222 @@
+
+```
+}
+```
+
+@@ lines 223-223 @@ (deleted)
+
+@@ lines 224-224 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 225-225 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 226-226 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 227-227 @@
+
+```
+  saveState();
+```
+
+@@ lines 228-228 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 229-229 @@
+
+```
+  return true;
+```
+
+@@ lines 230-230 @@
+
+```
+}
+```
+
+@@ lines 231-231 @@ (deleted)
+
+@@ lines 232-232 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 233-233 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 234-234 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 235-235 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 236-236 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 237-237 @@
+
+```
+  saveState();
+```
+
+@@ lines 238-238 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 239-239 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 240-240 @@
+
+```
+  }));
+```
+
+@@ lines 241-241 @@
+
+```
+  return true;
+```
+
+@@ lines 242-242 @@
+
+```
+}
+```
+
+@@ lines 243-243 @@ (deleted)
+
+@@ lines 244-244 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 245-245 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 246-246 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 247-247 @@
+
+```
+  saveState();
+```
+
+@@ lines 248-248 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 249-249 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 250-250 @@
+
+```
+  }));
+```
+
+@@ lines 251-251 @@
+
+```
+  return true;
+```
+
+@@ lines 252-252 @@
+
+```
+}
+```
+
+@@ lines 253-253 @@ (deleted)
+
+@@ lines 254-254 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 255-255 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 256-256 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 257-257 @@
+
+```
+  saveState();
+```
+
+@@ lines 258-258 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 259-259 @@
+
+```
+  return true;
+```
+
+@@ lines 260-260 @@
+
+```
+}
+```
+
+@@ lines 261-261 @@ (deleted)
+
+@@ lines 262-262 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 263-263 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 264-264 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 265-265 @@
+
+```
+  saveState();
+```
+
+@@ lines 266-266 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 267-267 @@
+
+```
+  return true;
+```
+
+@@ lines 268-268 @@
+
+```
+}
+```
+
+@@ lines 269-269 @@ (deleted)
+
+@@ lines 270-270 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 271-271 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 272-272 @@
+
+```
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 273-273 @@
+
+```
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 274-274 @@
+
+```
+  saveState();
+```
+
+@@ lines 275-275 @@
+
+```
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 276-276 @@
+
+```
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 277-277 @@
+
+```
+  return true;
+```
+
+@@ lines 278-278 @@
+
+```
+}
+```
+
+@@ lines 279-279 @@ (deleted)
+
+@@ lines 280-280 @@
+
+```
+export function isBossDefeated() {
+```
+
+@@ lines 281-281 @@
+
+```
+  return Boolean(state.bossDefeated);
+```
+
+@@ lines 282-282 @@
+
+```
+}
+```
+
+@@ lines 283-283 @@ (deleted)
+
+@@ lines 284-284 @@
+
+```
+export function isResumeRewardUnlocked() {
+```
+
+@@ lines 285-285 @@
+
+```
+  return Boolean(state.resumeRewardUnlocked);
+```
+
+@@ lines 286-286 @@
+
+```
+}
+```
+
+@@ lines 287-287 @@ (deleted)
+
+@@ lines 288-288 @@
+
+```
+export function unlockBossReward({ skipped = false } = {}) {
+```
+
+@@ lines 289-289 @@
+
+```
+  if (state.bossDefeated && state.resumeRewardUnlocked) return false;
+```
+
+@@ lines 290-290 @@
+
+```
+  state.bossDefeated = true;
+```
+
+@@ lines 291-291 @@
+
+```
+  state.resumeRewardUnlocked = true;
+```
+
+@@ lines 292-292 @@
+
+```
+  state.miniGamesCompleted = [...new Set([...state.miniGamesCompleted, "bug-hunt"])];
+```
+
+@@ lines 293-293 @@ (deleted)
+
+@@ lines 294-294 @@
+
+```
+  saveState();
+```
+
+@@ lines 295-295 @@
+
+```
+  window.dispatchEvent(new CustomEvent("boss:defeated", { detail: { skipped, gameId: "bug-hunt" } }));
+```
+
+@@ lines 296-296 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId: "bug-hunt", skipped } }));
+```
+
+@@ lines 297-297 @@
+
+```
+  addXP(skipped ? 10 : 50, skipped ? "Boss skipped" : "Bug Slayer: Boss defeated");
+```
+
+@@ lines 298-298 @@
+
+```
+
+  return true;
+```
+
+@@ lines 299-299 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’m adding the boss state to “Unlock everything” so the test/debug control remains internally consistent. After this, a final syntax and browser pass will confirm the reward and secrets.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/pages/about.js','js/game/xp.js','js/game/minigame.js','js/game...`
+
+Run final syntax checks for every Step 8 JavaScript module.
+
+```bash
+$files = @('js/pages/about.js','js/game/xp.js','js/game/minigame.js','js/game/terminal.js','js/game/achievements.js','js/data/achievements.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: Step 8 modules parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: Step 8 modules parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="navigate_page"><details>
+<summary>Tool use: **navigate_page**</summary>
+
+Navigated to http://localhost:5509/about.html in `Browser`
+
+**Input:**
+
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- type: `url`
+- url: `http://localhost:5509/about.html`
+
+**Result:**
+
+```
+Result: {"_type":"Response","_guid":"response@01f52f46a0217907d68c0da52cb105c4"}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Recent events:
+- [2026-11-28T19:09:51.826Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+- [2026-11-28T19:10:00.820Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+- [2026-11-28T19:12:50.640Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 2
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 70 / 100 XP
+    - paragraph [ref=e19]: Achievements 4 / 10
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+      - button "Open command terminal" [ref=e24] [cursor=pointer]: ">_"
+  - main [ref=e25]:
+    - generic [ref=e26]:
+      - paragraph [ref=e27]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e28]
+    - generic [ref=e29]:
+      - region "Character" [ref=e30]:
+        - heading "Character" [level=2] [ref=e31]
+        - article [ref=e32]:
+          - generic [ref=e33]:
+            - figure [ref=e34]:
+              - generic [ref=e35]:
+                - generic [ref=e36]: MV
+                -
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `return await page.evaluate(() => ({ boss: !!document.querySelector('[data-boss-fight]'), startButtons: document.querySelectorAll('.boss-controls button').length, terminalTrigger: !!document.querySelector('[data-terminal-open]'), questCount: document.querySelectorAll('.quest-card').length, achievementCount: document.querySelectorAll('.achievement-badge').length, width: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Result: {"boss":true,"startButtons":2,"terminalTrigger":true,"questCount":5,"achievementCount":10,"width":375,"viewport":375}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- <changed> generic [active] [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - ref=e12 [unchanged]
+      - ref=e13 [unchanged]
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - ref=e16 [unchanged]
+      - generic [ref=e18]: 35 / 40 XP
+    - paragraph [ref=e19]: Achievements 2 / 10
+    - ref=e20 [unchanged]
+  - main [ref=e25]:
+    - ref=e26 [unchanged]
+    - generic [ref=e29]:
+      - ref=e30 [unchanged]
+      - ref=e89 [unchanged]
+      - ref=e211 [unchanged]
+      - region "Achievements" [ref=e271]:
+        - ref=e272 [unchanged]
+        - generic [ref=e273]:
+          - article [ref=e348]:
+            - generic [ref=e349]: "01"
+            - heading "First Steps" [level=3] [ref=e350]
+            - paragraph [ref=e351]: First Steps · +10 XP
+          - article [ref=e352]:
+            - generic [ref=e353]: "?"
+            - heading "Locked" [level=3] [ref=e354]
+            - paragraph [ref=e355]: Unlock 5 skill nodes.
+          - article [ref=e356]:
+            - generic [ref=e357]: "?"
+            - heading "Locked" [level=3] [ref=e358]
+            - paragraph [ref=e359]: Open every quest in the Quest Log.
+          - article [ref=e360]:
+            - generic [ref=e361]: "?"
+            - heading "Locked" [level=3] [ref=e362]
+            - paragraph [ref=e363]: Visit Home, About, and Projects.
+          - article [ref=e364]:
+            - generic [ref=e365]: "NO"
+            - heading "Night Owl" [level=3] [ref=e366]
+            - paragraph [ref=e367]: Night Owl · +15 XP
+          - article [ref=e368]:
+            - generic [ref=e369]: "?"
+            - heading "Locked" [level=3] [ref=e370]
+            - paragraph [ref=e371]: Open details for 3 projects.
+    
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Browser action failed
+
+**Input:**
+
+- code: `document.querySelector('.boss-skip')?.click(); return await page.evaluate(() => ({ rewardHidden: document.querySelector('[data-resume-reward]')?.hidden, bossStatus: document.querySelector('.boss-status')?.textContent, achievementCount: document.querySelector('[data-achievement-count]')?.textContent, hasPDFLink: !!document.querySelector('.resume-reward a[href="assets/docs/resume.pdf"]') }));`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+ReferenceError: document is not defined
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- <changed> generic [active] [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - ref=e10 [unchanged]
+  - ref=e25 [unchanged]
+  - ref=e335 [unchanged]
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The page passed the initial structural check (Boss controls and terminal trigger present, no mobile overflow). I’m using one browser evaluate call for the skip/reward test to avoid mixing Playwright APIs incorrectly.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `return await page.evaluate(() => { document.querySelector('.boss-skip')?.click(); return { rewardHidden: document.querySelector('[data-resume-reward]')?.hidden, bossStatus: document.querySelector('.boss-status')?.textContent, achievementCount: document.querySelector('[data-achievement-count]')?.textContent, hasPDFLink: !!document.querySelector('.resume-reward a[href="assets/docs/resume.pdf"]') }; });`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Result: {"rewardHidden":false,"bossStatus":"Boss skipped — reward unlocked.","achievementCount":"5 / 10","hasPDFLink":true}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- <changed> generic [active] [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - ref=e12 [unchanged]
+      - ref=e13 [unchanged]
+      - generic [ref=e14]: LV 2
+    - generic [ref=e15]:
+      - ref=e16 [unchanged]
+      - generic [ref=e18]: 80 / 100 XP
+    - paragraph [ref=e19]: Achievements 5 / 10
+    - ref=e20 [unchanged]
+  - main [ref=e25]:
+    - ref=e26 [unchanged]
+    - generic [ref=e29]:
+      - ref=e30 [unchanged]
+      - ref=e89 [unchanged]
+      - ref=e211 [unchanged]
+      - region "Achievements" [ref=e271]:
+        - ref=e272 [unchanged]
+        - generic [ref=e273]:
+          - article [ref=e388]:
+            - generic [ref=e389]: "01"
+            - heading "First Steps" [level=3] [ref=e390]
+            - paragraph [ref=e391]: First Steps · +10 XP
+          - article [ref=e392]:
+            - generic [ref=e393]: "?"
+            - heading "Locked" [level=3] [ref=e394]
+            - paragraph [ref=e395]: Unlock 5 skill nodes.
+          - article [ref=e396]:
+            - generic [ref=e397]: "?"
+            - heading "Locked" [level=3] [ref=e398]
+            - paragraph [ref=e399]: Open every quest in the Quest Log.
+          - article [ref=e400]:
+            - generic [ref=e401]: "?"
+            - heading "Locked" [level=3] [ref=e402]
+            - paragraph [ref=e403]: Visit Home, About, and Projects.
+          - article [ref=e404]:
+            - generic [ref=e405]: "NO"
+            - heading "Night Owl" [level=3] [ref=e406]
+            - paragraph [ref=e407]: Night Owl · +15 XP
+          - article [ref=e408]:
+            - generic [ref=e409]: "?"
+            - heading "Locked" [level=3] [ref=e410]
+            - paragraph [ref=e411]: Open details for 3 projects.
+     
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for text `unlockBossReward` (`**/js/game/xp.js`), 2 results
+
+**Input:**
+
+- includePattern: `js/game/xp.js`
+- isRegexp: `false`
+- maxResults: `10`
+- query: `unlockBossReward`
+
+**Result:**
+
+```
+Found 2 matches in 1 file for "unlockBossReward"
+
+js/game/xp.js
+288:export function unlockBossReward({ skipped = false } = {}) {
+288:export function unlockBossReward({ skipped = false } = {}) {
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `xp.js`, lines 284 to 299
+
+**Input:**
+
+- endLine: `315`
+- filePath: `e:\z\amahala\js\game\xp.js`
+- startLine: `284`
+
+**Result:**
+
+```
+export function isResumeRewardUnlocked() {
+  return Boolean(state.resumeRewardUnlocked);
+}
+
+export function unlockBossReward({ skipped = false } = {}) {
+  if (state.bossDefeated && state.resumeRewardUnlocked) return false;
+  state.bossDefeated = true;
+  state.resumeRewardUnlocked = true;
+  state.miniGamesCompleted = [...new Set([...state.miniGamesCompleted, "bug-hunt"])];
+
+  saveState();
+  window.dispatchEvent(new CustomEvent("boss:defeated", { detail: { skipped, gameId: "bug-hunt" } }));
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId: "bug-hunt", skipped } }));
+  addXP(skipped ? 10 : 50, skipped ? "Boss skipped" : "Bug Slayer: Boss defeated");
+  return true;
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+```
+
+@@ lines 2-2 @@ (deleted)
+
+@@ lines 3-3 @@
+
+```
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+const DEFAULT_STATE = {
+```
+
+@@ lines 6-6 @@
+
+```
+  xp: 0,
+```
+
+@@ lines 7-7 @@
+
+```
+  achievements: 0,
+```
+
+@@ lines 8-8 @@
+
+```
+  achievementTotal: 0,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockedAchievements: [],
+```
+
+@@ lines 10-10 @@
+
+```
+  claimedQuests: [],
+```
+
+@@ lines 11-11 @@
+
+```
+  visitedPages: [],
+```
+
+@@ lines 12-12 @@
+
+```
+  openedProjects: [],
+```
+
+@@ lines 13-13 @@
+
+```
+  miniGamesCompleted: [],
+```
+
+@@ lines 14-14 @@
+
+```
+  easterEggsFound: [],
+```
+
+@@ lines 15-15 @@
+
+```
+  bossDefeated: false,
+```
+
+@@ lines 16-16 @@
+
+```
+  resumeRewardUnlocked: false,
+```
+
+@@ lines 17-17 @@
+
+```
+  classicView: false,
+```
+
+@@ lines 18-18 @@
+
+```
+  firstVisitAwarded: false,
+```
+
+@@ lines 19-19 @@
+
+```
+  started: false,
+```
+
+@@ lines 20-20 @@
+
+```
+  unlockedEverything: false,
+```
+
+@@ lines 21-21 @@
+
+```
+  unlockedSkills: [],
+```
+
+@@ lines 22-22 @@
+
+```
+};
+```
+
+@@ lines 23-23 @@ (deleted)
+
+@@ lines 24-24 @@
+
+```
+const savedStateOnLoad = loadGameState();
+```
+
+@@ lines 25-25 @@
+
+```
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+```
+
+@@ lines 26-26 @@
+
+```
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+```
+
+@@ lines 27-27 @@
+
+```
+state.achievements = Number.isFinite(state.achievements)
+```
+
+@@ lines 28-28 @@
+
+```
+  ? Math.max(0, state.achievements)
+```
+
+@@ lines 29-29 @@
+
+```
+  : 0;
+```
+
+@@ lines 30-30 @@
+
+```
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+```
+
+@@ lines 31-31 @@
+
+```
+  ? Math.max(0, state.achievementTotal)
+```
+
+@@ lines 32-32 @@
+
+```
+  : 0;
+```
+
+@@ lines 33-33 @@
+
+```
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+```
+
+@@ lines 34-34 @@
+
+```
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+```
+
+@@ lines 35-35 @@
+
+```
+  : [];
+```
+
+@@ lines 36-36 @@
+
+```
+for (const key of [
+```
+
+@@ lines 37-37 @@
+
+```
+  "unlockedAchievements",
+```
+
+@@ lines 38-38 @@
+
+```
+  "claimedQuests",
+```
+
+@@ lines 39-39 @@
+
+```
+  "visitedPages",
+```
+
+@@ lines 40-40 @@
+
+```
+  "openedProjects",
+```
+
+@@ lines 41-41 @@
+
+```
+  "miniGamesCompleted",
+```
+
+@@ lines 42-42 @@
+
+```
+  "easterEggsFound",
+```
+
+@@ lines 43-43 @@
+
+```
+]) {
+```
+
+@@ lines 44-44 @@
+
+```
+  state[key] = Array.isArray(state[key])
+```
+
+@@ lines 45-45 @@
+
+```
+    ? [...new Set(state[key].filter((value) => typeof value === "string"))]
+```
+
+@@ lines 46-46 @@
+
+```
+    : [];
+```
+
+@@ lines 47-47 @@
+
+```
+}
+```
+
+@@ lines 48-48 @@ (deleted)
+
+@@ lines 49-49 @@
+
+```
+export function hasSavedProgressOnLoad() {
+```
+
+@@ lines 50-50 @@
+
+```
+  return savedStateOnLoad !== null;
+```
+
+@@ lines 51-51 @@
+
+```
+}
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+export function getGameState() {
+```
+
+@@ lines 54-54 @@
+
+```
+  return { ...state };
+```
+
+@@ lines 55-55 @@
+
+```
+}
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+export function getUnlockedSkillIds() {
+```
+
+@@ lines 58-58 @@
+
+```
+  return [...state.unlockedSkills];
+```
+
+@@ lines 59-59 @@
+
+```
+}
+```
+
+@@ lines 60-60 @@ (deleted)
+
+@@ lines 61-61 @@
+
+```
+export function unlockSkill(skillId) {
+```
+
+@@ lines 62-62 @@
+
+```
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+```
+
+@@ lines 63-63 @@
+
+```
+    return false;
+```
+
+@@ lines 64-64 @@
+
+```
+  }
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+  state.unlockedSkills.push(skillId);
+```
+
+@@ lines 67-67 @@
+
+```
+  saveState();
+```
+
+@@ lines 68-68 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 69-69 @@
+
+```
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+```
+
+@@ lines 70-70 @@
+
+```
+  );
+```
+
+@@ lines 71-71 @@
+
+```
+  return true;
+```
+
+@@ lines 72-72 @@
+
+```
+}
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+export function getXPProgress() {
+```
+
+@@ lines 75-75 @@
+
+```
+  let level = 1;
+```
+
+@@ lines 76-76 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 77-77 @@
+
+```
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+```
+
+@@ lines 78-78 @@
+
+```
+    level = index + 1;
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+```
+
+@@ lines 82-82 @@
+
+```
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 83-83 @@
+
+```
+  const progress = level === LEVEL_THRESHOLDS.length
+```
+
+@@ lines 84-84 @@
+
+```
+    ? 100
+```
+
+@@ lines 85-85 @@
+
+```
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+  return {
+```
+
+@@ lines 88-88 @@
+
+```
+    level,
+```
+
+@@ lines 89-89 @@
+
+```
+    xp: state.xp,
+```
+
+@@ lines 90-90 @@
+
+```
+    currentLevelXP,
+```
+
+@@ lines 91-91 @@
+
+```
+    nextLevelXP,
+```
+
+@@ lines 92-92 @@
+
+```
+    progress: Math.max(0, Math.min(100, progress)),
+```
+
+@@ lines 93-93 @@
+
+```
+    achievements: state.achievements,
+```
+
+@@ lines 94-94 @@
+
+```
+    achievementTotal: state.achievementTotal,
+```
+
+@@ lines 95-95 @@
+
+```
+  };
+```
+
+@@ lines 96-96 @@
+
+```
+}
+```
+
+@@ lines 97-97 @@ (deleted)
+
+@@ lines 98-98 @@
+
+```
+function saveState() {
+```
+
+@@ lines 99-99 @@
+
+```
+  saveGameState(state);
+```
+
+@@ lines 100-100 @@
+
+```
+}
+```
+
+@@ lines 101-101 @@ (deleted)
+
+@@ lines 102-102 @@
+
+```
+function dispatchXPChange(amount, reason) {
+```
+
+@@ lines 103-103 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 104-104 @@
+
+```
+    new CustomEvent("xp:change", {
+```
+
+@@ lines 105-105 @@
+
+```
+      detail: { ...getXPProgress(), amount, reason },
+```
+
+@@ lines 106-106 @@
+
+```
+    }),
+```
+
+@@ lines 107-107 @@
+
+```
+  );
+```
+
+@@ lines 108-108 @@
+
+```
+}
+```
+
+@@ lines 109-109 @@ (deleted)
+
+@@ lines 110-110 @@
+
+```
+export function addXP(amount, reason = "") {
+```
+
+@@ lines 111-111 @@
+
+```
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+```
+
+@@ lines 112-112 @@ (deleted)
+
+@@ lines 113-113 @@
+
+```
+  const previousXP = state.xp;
+```
+
+@@ lines 114-114 @@
+
+```
+  const requestedXP = Math.floor(amount);
+```
+
+@@ lines 115-115 @@
+
+```
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+```
+
+@@ lines 116-116 @@
+
+```
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+```
+
+@@ lines 117-117 @@
+
+```
+  const gainedXP = state.xp - previousXP;
+```
+
+@@ lines 118-118 @@
+
+```
+  if (gainedXP === 0) return state.xp;
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+  saveState();
+```
+
+@@ lines 121-121 @@
+
+```
+  dispatchXPChange(gainedXP, reason);
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+```
+
+@@ lines 124-124 @@
+
+```
+    const threshold = LEVEL_THRESHOLDS[index];
+```
+
+@@ lines 125-125 @@
+
+```
+    if (previousXP < threshold && state.xp >= threshold) {
+```
+
+@@ lines 126-126 @@
+
+```
+      window.dispatchEvent(
+```
+
+@@ lines 127-127 @@
+
+```
+        new CustomEvent("level:up", {
+```
+
+@@ lines 128-128 @@
+
+```
+          detail: { level: index + 1, xp: state.xp, reason },
+```
+
+@@ lines 129-129 @@
+
+```
+        }),
+```
+
+@@ lines 130-130 @@
+
+```
+      );
+```
+
+@@ lines 131-131 @@
+
+```
+    }
+```
+
+@@ lines 132-132 @@
+
+```
+  }
+```
+
+@@ lines 133-133 @@ (deleted)
+
+@@ lines 134-134 @@
+
+```
+  return state.xp;
+```
+
+@@ lines 135-135 @@
+
+```
+}
+```
+
+@@ lines 136-136 @@ (deleted)
+
+@@ lines 137-137 @@
+
+```
+export function awardFirstVisitXP() {
+```
+
+@@ lines 138-138 @@
+
+```
+  if (state.firstVisitAwarded) return false;
+```
+
+@@ lines 139-139 @@
+
+```
+  state.firstVisitAwarded = true;
+```
+
+@@ lines 140-140 @@
+
+```
+  saveState();
+```
+
+@@ lines 141-141 @@
+
+```
+  addXP(10, "First visit");
+```
+
+@@ lines 142-142 @@
+
+```
+  return true;
+```
+
+@@ lines 143-143 @@
+
+```
+}
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+export function setClassicView(enabled) {
+```
+
+@@ lines 146-146 @@
+
+```
+  state.classicView = Boolean(enabled);
+```
+
+@@ lines 147-147 @@
+
+```
+  saveState();
+```
+
+@@ lines 148-148 @@
+
+```
+  window.dispatchEvent(
+```
+
+@@ lines 149-149 @@
+
+```
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+```
+
+@@ lines 150-150 @@
+
+```
+  );
+```
+
+@@ lines 151-151 @@
+
+```
+}
+```
+
+@@ lines 152-152 @@ (deleted)
+
+@@ lines 153-153 @@
+
+```
+export function markGameStarted() {
+```
+
+@@ lines 154-154 @@
+
+```
+  state.started = true;
+```
+
+@@ lines 155-155 @@
+
+```
+  saveState();
+```
+
+@@ lines 156-156 @@
+
+```
+}
+```
+
+@@ lines 157-157 @@ (deleted)
+
+@@ lines 158-158 @@
+
+```
+function resetState({ awardWelcomeXP }) {
+```
+
+@@ lines 159-159 @@
+
+```
+  const preservedAchievementTotal = state.achievementTotal;
+```
+
+@@ lines 160-160 @@
+
+```
+  clearGameState();
+```
+
+@@ lines 161-161 @@
+
+```
+  state = {
+```
+
+@@ lines 162-162 @@
+
+```
+    ...DEFAULT_STATE,
+```
+
+@@ lines 163-163 @@
+
+```
+    unlockedAchievements: [],
+```
+
+@@ lines 164-164 @@
+
+```
+    claimedQuests: [],
+```
+
+@@ lines 165-165 @@
+
+```
+    visitedPages: [],
+```
+
+@@ lines 166-166 @@
+
+```
+    openedProjects: [],
+```
+
+@@ lines 167-167 @@
+
+```
+    miniGamesCompleted: [],
+```
+
+@@ lines 168-168 @@
+
+```
+    easterEggsFound: [],
+```
+
+@@ lines 169-169 @@
+
+```
+    unlockedSkills: [],
+```
+
+@@ lines 170-170 @@
+
+```
+    bossDefeated: false,
+```
+
+@@ lines 171-171 @@
+
+```
+    resumeRewardUnlocked: false,
+```
+
+@@ lines 172-172 @@
+
+```
+    achievementTotal: preservedAchievementTotal,
+```
+
+@@ lines 173-173 @@
+
+```
+    started: true,
+```
+
+@@ lines 174-174 @@
+
+```
+    firstVisitAwarded: !awardWelcomeXP,
+```
+
+@@ lines 175-175 @@
+
+```
+  };
+```
+
+@@ lines 176-176 @@
+
+```
+  saveState();
+```
+
+@@ lines 177-177 @@
+
+```
+  dispatchXPChange(0, "Progress reset");
+```
+
+@@ lines 178-178 @@
+
+```
+  if (awardWelcomeXP) awardFirstVisitXP();
+```
+
+@@ lines 179-179 @@
+
+```
+}
+```
+
+@@ lines 180-180 @@ (deleted)
+
+@@ lines 181-181 @@
+
+```
+export function startNewGame() {
+```
+
+@@ lines 182-182 @@
+
+```
+  resetState({ awardWelcomeXP: true });
+```
+
+@@ lines 183-183 @@
+
+```
+}
+```
+
+@@ lines 184-184 @@ (deleted)
+
+@@ lines 185-185 @@
+
+```
+export function resetProgress() {
+```
+
+@@ lines 186-186 @@
+
+```
+  resetState({ awardWelcomeXP: false });
+```
+
+@@ lines 187-187 @@
+
+```
+}
+```
+
+@@ lines 188-188 @@ (deleted)
+
+@@ lines 189-189 @@
+
+```
+export function unlockEverything() {
+```
+
+@@ lines 190-190 @@
+
+```
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+```
+
+@@ lines 191-191 @@
+
+```
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+  state.achievements = state.achievementTotal;
+```
+
+@@ lines 194-194 @@
+
+```
+  state.bossDefeated = true;
+```
+
+@@ lines 195-195 @@
+
+```
+  state.resumeRewardUnlocked = true;
+```
+
+@@ lines 196-196 @@
+
+```
+  state.unlockedEverything = true;
+```
+
+@@ lines 197-197 @@
+
+```
+  saveState();
+```
+
+@@ lines 198-198 @@
+
+```
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+```
+
+@@ lines 199-199 @@
+
+```
+}
+```
+
+@@ lines 200-200 @@ (deleted)
+
+@@ lines 201-201 @@
+
+```
+export function setAchievementTotal(total) {
+```
+
+@@ lines 202-202 @@
+
+```
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+```
+
+@@ lines 203-203 @@
+
+```
+  if (state.achievementTotal === safeTotal) return;
+```
+
+@@ lines 204-204 @@
+
+```
+  state.achievementTotal = safeTotal;
+```
+
+@@ lines 205-205 @@
+
+```
+  saveState();
+```
+
+@@ lines 206-206 @@
+
+```
+}
+```
+
+@@ lines 207-207 @@ (deleted)
+
+@@ lines 208-208 @@
+
+```
+export function getUnlockedAchievementIds() {
+```
+
+@@ lines 209-209 @@
+
+```
+  return [...state.unlockedAchievements];
+```
+
+@@ lines 210-210 @@
+
+```
+}
+```
+
+@@ lines 211-211 @@ (deleted)
+
+@@ lines 212-212 @@
+
+```
+export function getClaimedQuestIds() {
+```
+
+@@ lines 213-213 @@
+
+```
+  return [...state.claimedQuests];
+```
+
+@@ lines 214-214 @@
+
+```
+}
+```
+
+@@ lines 215-215 @@ (deleted)
+
+@@ lines 216-216 @@
+
+```
+export function getVisitedPages() {
+```
+
+@@ lines 217-217 @@
+
+```
+  return [...state.visitedPages];
+```
+
+@@ lines 218-218 @@
+
+```
+}
+```
+
+@@ lines 219-219 @@ (deleted)
+
+@@ lines 220-220 @@
+
+```
+export function getOpenedProjectIds() {
+```
+
+@@ lines 221-221 @@
+
+```
+  return [...state.openedProjects];
+```
+
+@@ lines 222-222 @@
+
+```
+}
+```
+
+@@ lines 223-223 @@ (deleted)
+
+@@ lines 224-224 @@
+
+```
+export function claimQuest(questId) {
+```
+
+@@ lines 225-225 @@
+
+```
+  if (typeof questId !== "string" || state.claimedQuests.includes(questId)) return false;
+```
+
+@@ lines 226-226 @@
+
+```
+  state.claimedQuests.push(questId);
+```
+
+@@ lines 227-227 @@
+
+```
+  saveState();
+```
+
+@@ lines 228-228 @@
+
+```
+  window.dispatchEvent(new CustomEvent("quest:opened", { detail: { questId } }));
+```
+
+@@ lines 229-229 @@
+
+```
+  return true;
+```
+
+@@ lines 230-230 @@
+
+```
+}
+```
+
+@@ lines 231-231 @@ (deleted)
+
+@@ lines 232-232 @@
+
+```
+export function recordVisitedPage(pageName) {
+```
+
+@@ lines 233-233 @@
+
+```
+  if (typeof pageName !== "string") return false;
+```
+
+@@ lines 234-234 @@
+
+```
+  const normalized = pageName.toLowerCase();
+```
+
+@@ lines 235-235 @@
+
+```
+  if (state.visitedPages.includes(normalized)) return false;
+```
+
+@@ lines 236-236 @@
+
+```
+  state.visitedPages.push(normalized);
+```
+
+@@ lines 237-237 @@
+
+```
+  saveState();
+```
+
+@@ lines 238-238 @@
+
+```
+  window.dispatchEvent(new CustomEvent("page:visited", {
+```
+
+@@ lines 239-239 @@
+
+```
+    detail: { pageName: normalized, visitedPages: getVisitedPages() },
+```
+
+@@ lines 240-240 @@
+
+```
+  }));
+```
+
+@@ lines 241-241 @@
+
+```
+  return true;
+```
+
+@@ lines 242-242 @@
+
+```
+}
+```
+
+@@ lines 243-243 @@ (deleted)
+
+@@ lines 244-244 @@
+
+```
+export function recordOpenedProject(projectId) {
+```
+
+@@ lines 245-245 @@
+
+```
+  if (typeof projectId !== "string" || state.openedProjects.includes(projectId)) return false;
+```
+
+@@ lines 246-246 @@
+
+```
+  state.openedProjects.push(projectId);
+```
+
+@@ lines 247-247 @@
+
+```
+  saveState();
+```
+
+@@ lines 248-248 @@
+
+```
+  window.dispatchEvent(new CustomEvent("project:recorded", {
+```
+
+@@ lines 249-249 @@
+
+```
+    detail: { projectId, openedProjects: getOpenedProjectIds() },
+```
+
+@@ lines 250-250 @@
+
+```
+  }));
+```
+
+@@ lines 251-251 @@
+
+```
+  return true;
+```
+
+@@ lines 252-252 @@
+
+```
+}
+```
+
+@@ lines 253-253 @@ (deleted)
+
+@@ lines 254-254 @@
+
+```
+export function recordMiniGame(gameId) {
+```
+
+@@ lines 255-255 @@
+
+```
+  if (typeof gameId !== "string" || state.miniGamesCompleted.includes(gameId)) return false;
+```
+
+@@ lines 256-256 @@
+
+```
+  state.miniGamesCompleted.push(gameId);
+```
+
+@@ lines 257-257 @@
+
+```
+  saveState();
+```
+
+@@ lines 258-258 @@
+
+```
+  window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId } }));
+```
+
+@@ lines 259-259 @@
+
+```
+  return true;
+```
+
+@@ lines 260-260 @@
+
+```
+}
+```
+
+@@ lines 261-261 @@ (deleted)
+
+@@ lines 262-262 @@
+
+```
+export function recordEasterEgg(eggId) {
+```
+
+@@ lines 263-263 @@
+
+```
+  if (typeof eggId !== "string" || state.easterEggsFound.includes(eggId)) return false;
+```
+
+@@ lines 264-264 @@
+
+```
+  state.easterEggsFound.push(eggId);
+```
+
+@@ lines 265-265 @@
+
+```
+  saveState();
+```
+
+@@ lines 266-266 @@
+
+```
+  window.dispatchEvent(new CustomEvent("easteregg:found", { detail: { eggId } }));
+```
+
+@@ lines 267-267 @@
+
+```
+  return true;
+```
+
+@@ lines 268-268 @@
+
+```
+}
+```
+
+@@ lines 269-269 @@ (deleted)
+
+@@ lines 270-270 @@
+
+```
+export function unlockAchievement(achievementId, xpReward = 0) {
+```
+
+@@ lines 271-271 @@
+
+```
+  if (typeof achievementId !== "string" || state.unlockedAchievements.includes(achievementId)) return false;
+```
+
+@@ lines 272-272 @@
+
+```
+  state.unlockedAchievements.push(achievementId);
+```
+
+@@ lines 273-273 @@
+
+```
+  state.achievements = state.unlockedAchievements.length;
+```
+
+@@ lines 274-274 @@
+
+```
+  saveState();
+```
+
+@@ lines 275-275 @@
+
+```
+  window.dispatchEvent(new CustomEvent("achievement:unlocked", { detail: { achievementId, xpReward } }));
+```
+
+@@ lines 276-276 @@
+
+```
+  if (xpReward > 0) addXP(xpReward, "Achievement unlocked");
+```
+
+@@ lines 277-277 @@
+
+```
+  return true;
+```
+
+@@ lines 278-278 @@
+
+```
+}
+```
+
+@@ lines 279-279 @@ (deleted)
+
+@@ lines 280-280 @@
+
+```
+export function isBossDefeated() {
+```
+
+@@ lines 281-281 @@
+
+```
+  return Boolean(state.bossDefeated);
+```
+
+@@ lines 282-282 @@
+
+```
+}
+```
+
+@@ lines 283-283 @@ (deleted)
+
+@@ lines 284-284 @@
+
+```
+export function isResumeRewardUnlocked() {
+```
+
+@@ lines 285-285 @@
+
+```
+  return Boolean(state.resumeRewardUnlocked);
+```
+
+@@ lines 286-286 @@
+
+```
+}
+```
+
+@@ lines 287-287 @@ (deleted)
+
+@@ lines 288-288 @@
+
+```
+export function unlockBossReward({ skipped = false } = {}) {
+```
+
+@@ lines 289-289 @@
+
+```
+  if (state.resumeRewardUnlocked) return false;
+```
+
+@@ lines 290-290 @@
+
+```
+  state.resumeRewardUnlocked = true;
+```
+
+@@ lines 291-291 @@ (deleted)
+
+@@ lines 292-292 @@
+
+```
+  if (!skipped) {
+```
+
+@@ lines 293-293 @@
+
+```
+    state.bossDefeated = true;
+```
+
+@@ lines 294-294 @@
+
+```
+    state.miniGamesCompleted = [...new Set([...state.miniGamesCompleted, "bug-hunt"])];
+```
+
+@@ lines 295-295 @@ (deleted)
+
+@@ lines 296-296 @@
+
+```
+    saveState();
+```
+
+@@ lines 297-297 @@
+
+```
+    window.dispatchEvent(new CustomEvent("boss:defeated", { detail: { skipped, gameId: "bug-hunt" } }));
+```
+
+@@ lines 298-298 @@
+
+```
+    window.dispatchEvent(new CustomEvent("minigame:completed", { detail: { gameId: "bug-hunt", skipped } }));
+```
+
+@@ lines 299-299 @@
+
+```
+  } else {
+```
+
+@@ lines 300-300 @@
+
+```
+
+    window.dispatchEvent(new CustomEvent("boss:skipped", { detail: { skipped, gameId: "bug-hunt" } }));
+```
+
+@@ lines 301-301 @@
+
+```
+
+  }
+```
+
+@@ lines 302-302 @@
+
+```
+
+
+```
+
+@@ lines 303-303 @@
+
+```
+
+  addXP(skipped ? 10 : 50, skipped ? "Boss skipped" : "Bug Slayer: Boss defeated");
+```
+
+@@ lines 304-304 @@
+
+```
+
+  return true;
+```
+
+@@ lines 305-305 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The live skip test unlocked the resume correctly and exposed one semantic issue: a skip was being counted as a real boss victory. I’ve separated those states so only actual Bug Hunt completion earns Bug Slayer/Pathfinder.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for text `unlockBossReward` (`**/js/game/minigame.js`), 4 results
+
+**Input:**
+
+- includePattern: `js/game/minigame.js`
+- isRegexp: `false`
+- maxResults: `10`
+- query: `unlockBossReward`
+
+**Result:**
+
+```
+Found 4 matches in 1 file for "unlockBossReward"
+
+js/game/minigame.js
+8:  unlockBossReward,
+8:  unlockBossReward,
+107:  unlockBossReward({ skipped });
+107:  unlockBossReward({ skipped });
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `minigame.js`, lines 98 to 118
+
+**Input:**
+
+- endLine: `118`
+- filePath: `e:\z\amahala\js\game\minigame.js`
+- startLine: `98`
+
+**Result:**
+
+```
+  container.append(heading, print);
+}
+
+function defeatBoss(arena, status, reward, skipped = false) {
+  running = false;
+  ended = true;
+  window.clearInterval(spawnTimer);
+  window.clearInterval(countdownTimer);
+  arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+  unlockBossReward({ skipped });
+  unlockAchievement("bug-slayer", 0);
+  showAchievementToast("Bug Slayer");
+  launchConfetti();
+  status.textContent = skipped ? "Boss skipped — reward unlocked." : "Boss defeated!";
+  arena.classList.add("is-defeated");
+  reward.hidden = false;
+  createResumeReward(reward);
+}
+
+export function initMiniGame() {
+  const boss = document.querySelector("[data-boss-fight]");
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **minigame.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import {
+```
+
+@@ lines 5-5 @@
+
+```
+  addXP,
+```
+
+@@ lines 6-6 @@
+
+```
+  isBossDefeated,
+```
+
+@@ lines 7-7 @@
+
+```
+  isResumeRewardUnlocked,
+```
+
+@@ lines 8-8 @@
+
+```
+  unlockBossReward,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockAchievement,
+```
+
+@@ lines 10-10 @@
+
+```
+} from "./xp.js";
+```
+
+@@ lines 11-11 @@
+
+```
+import { launchConfetti } from "./confetti.js";
+```
+
+@@ lines 12-12 @@
+
+```
+import { showAchievementToast, showToast } from "./toast.js";
+```
+
+@@ lines 13-13 @@ (deleted)
+
+@@ lines 14-14 @@
+
+```
+const TARGET_SCORE = 20;
+```
+
+@@ lines 15-15 @@
+
+```
+let running = false;
+```
+
+@@ lines 16-16 @@
+
+```
+let ended = false;
+```
+
+@@ lines 17-17 @@
+
+```
+let score = 0;
+```
+
+@@ lines 18-18 @@
+
+```
+let seconds = 30;
+```
+
+@@ lines 19-19 @@
+
+```
+let spawnTimer = null;
+```
+
+@@ lines 20-20 @@
+
+```
+let countdownTimer = null;
+```
+
+@@ lines 21-21 @@
+
+```
+let spawnInterval = 650;
+```
+
+@@ lines 22-22 @@ (deleted)
+
+@@ lines 23-23 @@
+
+```
+function createResumeReward(container) {
+```
+
+@@ lines 24-24 @@
+
+```
+  container.replaceChildren();
+```
+
+@@ lines 25-25 @@
+
+```
+  container.className = "resume-reward";
+```
+
+@@ lines 26-26 @@ (deleted)
+
+@@ lines 27-27 @@
+
+```
+  const heading = document.createElement("div");
+```
+
+@@ lines 28-28 @@
+
+```
+  heading.className = "resume-reward-heading";
+```
+
+@@ lines 29-29 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 30-30 @@
+
+```
+  title.textContent = "Resume Reward";
+```
+
+@@ lines 31-31 @@
+
+```
+  const download = document.createElement("a");
+```
+
+@@ lines 32-32 @@
+
+```
+  download.className = "button";
+```
+
+@@ lines 33-33 @@
+
+```
+  download.href = "assets/docs/resume.pdf";
+```
+
+@@ lines 34-34 @@
+
+```
+  download.download = "Maharram-Verdiyev-Resume.pdf";
+```
+
+@@ lines 35-35 @@
+
+```
+  download.textContent = "Download PDF";
+```
+
+@@ lines 36-36 @@
+
+```
+  heading.append(title, download);
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+  const print = document.createElement("article");
+```
+
+@@ lines 39-39 @@
+
+```
+  print.className = "print-resume";
+```
+
+@@ lines 40-40 @@
+
+```
+  print.setAttribute("aria-label", "Printable resume summary");
+```
+
+@@ lines 41-41 @@ (deleted)
+
+@@ lines 42-42 @@
+
+```
+  const identity = document.createElement("header");
+```
+
+@@ lines 43-43 @@
+
+```
+  identity.className = "print-resume-header";
+```
+
+@@ lines 44-44 @@
+
+```
+  const name = document.createElement("h2");
+```
+
+@@ lines 45-45 @@
+
+```
+  name.textContent = profile.name;
+```
+
+@@ lines 46-46 @@
+
+```
+  const tagline = document.createElement("p");
+```
+
+@@ lines 47-47 @@
+
+```
+  tagline.textContent = profile.tagline;
+```
+
+@@ lines 48-48 @@
+
+```
+  identity.append(name, tagline);
+```
+
+@@ lines 49-49 @@ (deleted)
+
+@@ lines 50-50 @@
+
+```
+  const education = document.createElement("section");
+```
+
+@@ lines 51-51 @@
+
+```
+  const educationTitle = document.createElement("h3");
+```
+
+@@ lines 52-52 @@
+
+```
+  educationTitle.textContent = "Education";
+```
+
+@@ lines 53-53 @@
+
+```
+  const educationText = document.createElement("p");
+```
+
+@@ lines 54-54 @@
+
+```
+  educationText.textContent = `${profile.education.status}: ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`;
+```
+
+@@ lines 55-55 @@
+
+```
+  education.append(educationTitle, educationText);
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+  const skillsSection = document.createElement("section");
+```
+
+@@ lines 58-58 @@
+
+```
+  const skillsTitle = document.createElement("h3");
+```
+
+@@ lines 59-59 @@
+
+```
+  skillsTitle.textContent = "Skills";
+```
+
+@@ lines 60-60 @@
+
+```
+  const skillsText = document.createElement("p");
+```
+
+@@ lines 61-61 @@
+
+```
+  skillsText.textContent = [...skills.areas, ...skills.tools].join(" · ");
+```
+
+@@ lines 62-62 @@
+
+```
+  skillsSection.append(skillsTitle, skillsText);
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  const languages = document.createElement("section");
+```
+
+@@ lines 65-65 @@
+
+```
+  const languagesTitle = document.createElement("h3");
+```
+
+@@ lines 66-66 @@
+
+```
+  languagesTitle.textContent = "Languages";
+```
+
+@@ lines 67-67 @@
+
+```
+  const languagesText = document.createElement("p");
+```
+
+@@ lines 68-68 @@
+
+```
+  languagesText.textContent = skills.languages.map((item) => `${item.name} ${item.level}`).join(" · ");
+```
+
+@@ lines 69-69 @@
+
+```
+  languages.append(languagesTitle, languagesText);
+```
+
+@@ lines 70-70 @@ (deleted)
+
+@@ lines 71-71 @@
+
+```
+  const activities = document.createElement("section");
+```
+
+@@ lines 72-72 @@
+
+```
+  const activitiesTitle = document.createElement("h3");
+```
+
+@@ lines 73-73 @@
+
+```
+  activitiesTitle.textContent = "Activities";
+```
+
+@@ lines 74-74 @@
+
+```
+  const activityList = document.createElement("ul");
+```
+
+@@ lines 75-75 @@
+
+```
+  for (const quest of quests) {
+```
+
+@@ lines 76-76 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 77-77 @@
+
+```
+    item.textContent = `${quest.title} — ${quest.period}; ${quest.description}`;
+```
+
+@@ lines 78-78 @@
+
+```
+    activityList.append(item);
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@
+
+```
+  activities.append(activitiesTitle, activityList);
+```
+
+@@ lines 81-81 @@ (deleted)
+
+@@ lines 82-82 @@
+
+```
+  const links = document.createElement("section");
+```
+
+@@ lines 83-83 @@
+
+```
+  const linksTitle = document.createElement("h3");
+```
+
+@@ lines 84-84 @@
+
+```
+  linksTitle.textContent = "Links";
+```
+
+@@ lines 85-85 @@
+
+```
+  const linksList = document.createElement("ul");
+```
+
+@@ lines 86-86 @@
+
+```
+  for (const [label, url] of Object.entries(profile.links)) {
+```
+
+@@ lines 87-87 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 88-88 @@
+
+```
+    const link = document.createElement("a");
+```
+
+@@ lines 89-89 @@
+
+```
+    link.href = url;
+```
+
+@@ lines 90-90 @@
+
+```
+    link.textContent = `${label === "github" ? "GitHub" : "LinkedIn"}: ${url}`;
+```
+
+@@ lines 91-91 @@
+
+```
+    item.append(link);
+```
+
+@@ lines 92-92 @@
+
+```
+    linksList.append(item);
+```
+
+@@ lines 93-93 @@
+
+```
+  }
+```
+
+@@ lines 94-94 @@
+
+```
+  links.append(linksList);
+```
+
+@@ lines 95-95 @@
+
+```
+  links.prepend(linksTitle);
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+  print.append(identity, education, skillsSection, languages, activities, links);
+```
+
+@@ lines 98-98 @@
+
+```
+  container.append(heading, print);
+```
+
+@@ lines 99-99 @@
+
+```
+}
+```
+
+@@ lines 100-100 @@ (deleted)
+
+@@ lines 101-101 @@
+
+```
+function defeatBoss(arena, status, reward, skipped = false) {
+```
+
+@@ lines 102-102 @@
+
+```
+  running = false;
+```
+
+@@ lines 103-103 @@
+
+```
+  ended = true;
+```
+
+@@ lines 104-104 @@
+
+```
+  window.clearInterval(spawnTimer);
+```
+
+@@ lines 105-105 @@
+
+```
+  window.clearInterval(countdownTimer);
+```
+
+@@ lines 106-106 @@
+
+```
+  arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+```
+
+@@ lines 107-107 @@
+
+```
+  unlockBossReward({ skipped });
+```
+
+@@ lines 108-108 @@
+
+```
+  if (!skipped) {
+```
+
+@@ lines 109-109 @@
+
+```
+    unlockAchievement("bug-slayer", 0);
+```
+
+@@ lines 110-110 @@
+
+```
+    showAchievementToast("Bug Slayer");
+```
+
+@@ lines 111-111 @@
+
+```
+  }
+```
+
+@@ lines 112-112 @@
+
+```
+  launchConfetti();
+```
+
+@@ lines 113-113 @@
+
+```
+  status.textContent = skipped ? "Boss skipped — reward unlocked." : "Boss defeated!";
+```
+
+@@ lines 114-114 @@
+
+```
+  arena.classList.add("is-defeated");
+```
+
+@@ lines 115-115 @@
+
+```
+  reward.hidden = false;
+```
+
+@@ lines 116-116 @@
+
+```
+  createResumeReward(reward);
+```
+
+@@ lines 117-117 @@
+
+```
+}
+```
+
+@@ lines 118-118 @@ (deleted)
+
+@@ lines 119-119 @@
+
+```
+export function initMiniGame() {
+```
+
+@@ lines 120-120 @@
+
+```
+  const boss = document.querySelector("[data-boss-fight]");
+```
+
+@@ lines 121-121 @@
+
+```
+  if (!boss) return;
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+  boss.className = "boss-fight";
+```
+
+@@ lines 124-124 @@
+
+```
+  const intro = document.createElement("div");
+```
+
+@@ lines 125-125 @@
+
+```
+  intro.className = "boss-intro";
+```
+
+@@ lines 126-126 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 127-127 @@
+
+```
+  title.textContent = "BUG HUNT";
+```
+
+@@ lines 128-128 @@
+
+```
+  const instructions = document.createElement("p");
+```
+
+@@ lines 129-129 @@
+
+```
+  instructions.textContent = `Squash bugs for +1. Avoid feature decals: they subtract 2. Reach ${TARGET_SCORE} before time expires.`;
+```
+
+@@ lines 130-130 @@
+
+```
+  intro.append(title, instructions);
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  const hud = document.createElement("div");
+```
+
+@@ lines 133-133 @@
+
+```
+  hud.className = "boss-hud";
+```
+
+@@ lines 134-134 @@
+
+```
+  const scoreLabel = document.createElement("strong");
+```
+
+@@ lines 135-135 @@
+
+```
+  scoreLabel.textContent = "Score: 0";
+```
+
+@@ lines 136-136 @@
+
+```
+  const timerLabel = document.createElement("strong");
+```
+
+@@ lines 137-137 @@
+
+```
+  timerLabel.textContent = "Time: 30";
+```
+
+@@ lines 138-138 @@
+
+```
+  const status = document.createElement("p");
+```
+
+@@ lines 139-139 @@
+
+```
+  status.className = "boss-status";
+```
+
+@@ lines 140-140 @@
+
+```
+  status.setAttribute("aria-live", "polite");
+```
+
+@@ lines 141-141 @@
+
+```
+  hud.append(scoreLabel, timerLabel);
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+  const arena = document.createElement("div");
+```
+
+@@ lines 144-144 @@
+
+```
+  arena.className = "bug-arena";
+```
+
+@@ lines 145-145 @@
+
+```
+  arena.setAttribute("role", "group");
+```
+
+@@ lines 146-146 @@
+
+```
+  arena.setAttribute("aria-label", "Bug Hunt game arena");
+```
+
+@@ lines 147-147 @@ (deleted)
+
+@@ lines 148-148 @@
+
+```
+  const controls = document.createElement("div");
+```
+
+@@ lines 149-149 @@
+
+```
+  controls.className = "boss-controls";
+```
+
+@@ lines 150-150 @@
+
+```
+  const start = document.createElement("button");
+```
+
+@@ lines 151-151 @@
+
+```
+  start.type = "button";
+```
+
+@@ lines 152-152 @@
+
+```
+  start.className = "button";
+```
+
+@@ lines 153-153 @@
+
+```
+  start.textContent = "Start";
+```
+
+@@ lines 154-154 @@
+
+```
+  const skip = document.createElement("button");
+```
+
+@@ lines 155-155 @@
+
+```
+  skip.type = "button";
+```
+
+@@ lines 156-156 @@
+
+```
+  skip.className = "boss-skip";
+```
+
+@@ lines 157-157 @@
+
+```
+  skip.textContent = "Skip boss and unlock reward";
+```
+
+@@ lines 158-158 @@
+
+```
+  controls.append(start, skip);
+```
+
+@@ lines 159-159 @@ (deleted)
+
+@@ lines 160-160 @@
+
+```
+  const reward = document.createElement("div");
+```
+
+@@ lines 161-161 @@
+
+```
+  reward.dataset.resumeReward = "";
+```
+
+@@ lines 162-162 @@
+
+```
+  reward.hidden = true;
+```
+
+@@ lines 163-163 @@ (deleted)
+
+@@ lines 164-164 @@
+
+```
+  boss.append(intro, hud, status, arena, controls, reward);
+```
+
+@@ lines 165-165 @@ (deleted)
+
+@@ lines 166-166 @@
+
+```
+  function stopTimers() {
+```
+
+@@ lines 167-167 @@
+
+```
+    window.clearInterval(spawnTimer);
+```
+
+@@ lines 168-168 @@
+
+```
+    window.clearInterval(countdownTimer);
+```
+
+@@ lines 169-169 @@
+
+```
+  }
+```
+
+@@ lines 170-170 @@ (deleted)
+
+@@ lines 171-171 @@
+
+```
+  function spawnTarget() {
+```
+
+@@ lines 172-172 @@
+
+```
+    if (!running || document.hidden) return;
+```
+
+@@ lines 173-173 @@
+
+```
+    const target = document.createElement("button");
+```
+
+@@ lines 174-174 @@
+
+```
+    const decoy = Math.random() < 0.28;
+```
+
+@@ lines 175-175 @@
+
+```
+    target.type = "button";
+```
+
+@@ lines 176-176 @@
+
+```
+    target.className = `bug-target ${decoy ? "is-feature" : "is-bug"}`;
+```
+
+@@ lines 177-177 @@
+
+```
+    target.textContent = decoy ? "FEATURE" : "BUG";
+```
+
+@@ lines 178-178 @@
+
+```
+    target.setAttribute("aria-label", decoy ? "Feature decoy, subtract 2 points" : "Squash bug, add 1 point");
+```
+
+@@ lines 179-179 @@ (deleted)
+
+@@ lines 180-180 @@
+
+```
+    const inset = 8;
+```
+
+@@ lines 181-181 @@
+
+```
+    target.style.left = `${inset + Math.random() * 84}%`;
+```
+
+@@ lines 182-182 @@
+
+```
+    target.style.top = `${inset + Math.random() * 74}%`;
+```
+
+@@ lines 183-183 @@
+
+```
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 184-184 @@
+
+```
+    target.style.setProperty("--bug-duration", reducedMotion ? "7000ms" : "2800ms");
+```
+
+@@ lines 185-185 @@ (deleted)
+
+@@ lines 186-186 @@
+
+```
+    target.addEventListener("click", () => {
+```
+
+@@ lines 187-187 @@
+
+```
+      if (!running) return;
+```
+
+@@ lines 188-188 @@
+
+```
+      score = Math.max(0, score + (decoy ? -2 : 1));
+```
+
+@@ lines 189-189 @@
+
+```
+      scoreLabel.textContent = `Score: ${score}`;
+```
+
+@@ lines 190-190 @@
+
+```
+      target.remove();
+```
+
+@@ lines 191-191 @@
+
+```
+      if (score >= TARGET_SCORE) defeatBoss(arena, status, reward, false);
+```
+
+@@ lines 192-192 @@
+
+```
+    });
+```
+
+@@ lines 193-193 @@ (deleted)
+
+@@ lines 194-194 @@
+
+```
+    arena.append(target);
+```
+
+@@ lines 195-195 @@
+
+```
+    window.setTimeout(() => target.remove(), reducedMotion ? 7000 : 2800);
+```
+
+@@ lines 196-196 @@
+
+```
+  }
+```
+
+@@ lines 197-197 @@ (deleted)
+
+@@ lines 198-198 @@
+
+```
+  function startGame() {
+```
+
+@@ lines 199-199 @@
+
+```
+    stopTimers();
+```
+
+@@ lines 200-200 @@
+
+```
+    arena.replaceChildren();
+```
+
+@@ lines 201-201 @@
+
+```
+    arena.classList.remove("is-defeated");
+```
+
+@@ lines 202-202 @@
+
+```
+    running = true;
+```
+
+@@ lines 203-203 @@
+
+```
+    ended = false;
+```
+
+@@ lines 204-204 @@
+
+```
+    score = 0;
+```
+
+@@ lines 205-205 @@
+
+```
+    seconds = 30;
+```
+
+@@ lines 206-206 @@
+
+```
+    scoreLabel.textContent = "Score: 0";
+```
+
+@@ lines 207-207 @@
+
+```
+    timerLabel.textContent = "Time: 30";
+```
+
+@@ lines 208-208 @@
+
+```
+    status.textContent = "Hunt started.";
+```
+
+@@ lines 209-209 @@
+
+```
+    start.textContent = "Retry";
+```
+
+@@ lines 210-210 @@ (deleted)
+
+@@ lines 211-211 @@
+
+```
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 212-212 @@
+
+```
+    spawnInterval = reducedMotion ? 950 : 650;
+```
+
+@@ lines 213-213 @@
+
+```
+    spawnTarget();
+```
+
+@@ lines 214-214 @@
+
+```
+    spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+```
+
+@@ lines 215-215 @@
+
+```
+    countdownTimer = window.setInterval(() => {
+```
+
+@@ lines 216-216 @@
+
+```
+      if (document.hidden) return;
+```
+
+@@ lines 217-217 @@
+
+```
+      seconds -= 1;
+```
+
+@@ lines 218-218 @@
+
+```
+      timerLabel.textContent = `Time: ${seconds}`;
+```
+
+@@ lines 219-219 @@
+
+```
+      if (seconds <= 0) {
+```
+
+@@ lines 220-220 @@
+
+```
+        running = false;
+```
+
+@@ lines 221-221 @@
+
+```
+        stopTimers();
+```
+
+@@ lines 222-222 @@
+
+```
+        status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+```
+
+@@ lines 223-223 @@
+
+```
+        start.textContent = "Retry";
+```
+
+@@ lines 224-224 @@
+
+```
+      }
+```
+
+@@ lines 225-225 @@
+
+```
+    }, 1000);
+```
+
+@@ lines 226-226 @@
+
+```
+  }
+```
+
+@@ lines 227-227 @@ (deleted)
+
+@@ lines 228-228 @@
+
+```
+  start.addEventListener("click", startGame);
+```
+
+@@ lines 229-229 @@
+
+```
+  skip.addEventListener("click", () => defeatBoss(arena, status, reward, true));
+```
+
+@@ lines 230-230 @@
+
+```
+  document.addEventListener("visibilitychange", () => {
+```
+
+@@ lines 231-231 @@
+
+```
+    if (!running) return;
+```
+
+@@ lines 232-232 @@
+
+```
+    if (document.hidden) {
+```
+
+@@ lines 233-233 @@
+
+```
+      stopTimers();
+```
+
+@@ lines 234-234 @@
+
+```
+      status.textContent = "Paused while tab is hidden.";
+```
+
+@@ lines 235-235 @@
+
+```
+    } else {
+```
+
+@@ lines 236-236 @@
+
+```
+      status.textContent = "Resumed.";
+```
+
+@@ lines 237-237 @@
+
+```
+      spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+```
+
+@@ lines 238-238 @@
+
+```
+      countdownTimer = window.setInterval(() => {
+```
+
+@@ lines 239-239 @@
+
+```
+        if (document.hidden) return;
+```
+
+@@ lines 240-240 @@
+
+```
+        seconds -= 1;
+```
+
+@@ lines 241-241 @@
+
+```
+        timerLabel.textContent = `Time: ${seconds}`;
+```
+
+@@ lines 242-242 @@
+
+```
+        if (seconds <= 0) {
+```
+
+@@ lines 243-243 @@
+
+```
+          running = false;
+```
+
+@@ lines 244-244 @@
+
+```
+          stopTimers();
+```
+
+@@ lines 245-245 @@
+
+```
+          status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+```
+
+@@ lines 246-246 @@
+
+```
+        }
+```
+
+@@ lines 247-247 @@
+
+```
+      }, 1000);
+```
+
+@@ lines 248-248 @@
+
+```
+    }
+```
+
+@@ lines 249-249 @@
+
+```
+  });
+```
+
+@@ lines 250-250 @@ (deleted)
+
+@@ lines 251-251 @@
+
+```
+  if (isBossDefeated() || isResumeRewardUnlocked()) {
+```
+
+@@ lines 252-252 @@
+
+```
+    arena.classList.add("is-defeated");
+```
+
+@@ lines 253-253 @@
+
+```
+    status.textContent = "Boss defeated — reward unlocked.";
+```
+
+@@ lines 254-254 @@
+
+```
+    reward.hidden = false;
+```
+
+@@ lines 255-255 @@
+
+```
+    start.textContent = "Retry";
+```
+
+@@ lines 256-256 @@
+
+```
+    createResumeReward(reward);
+```
+
+@@ lines 257-257 @@
+
+```
+  }
+```
+
+@@ lines 258-258 @@
+
+```
+
+}
+```
+
+@@ lines 259-259 @@
+
+```
+
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Now that skipped rewards are semantically separate, I’m testing the terminal and Konami code, then doing one clean reload/final syntax pass.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Browser action failed
+
+**Input:**
+
+- code: `return await page.evaluate(() => { document.querySelector('[data-terminal-open]')?.click(); const dialog = document.querySelector('.terminal-dialog'); const input = dialog?.querySelector('#terminal-command'); input?.focus(); input?.value = 'help'; dialog?.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); return { open: dialog?.open, hasOutput: !!dialog?.querySelector('.terminal-output')?.textContent.includes('Commands:'), active: document.activeElement?.id }; });`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+SyntaxError: Invalid left-hand side in assignment
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- <changed> generic [active] [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - ref=e10 [unchanged]
+  - ref=e25 [unchanged]
+  - ref=e335 [unchanged]
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `return await page.evaluate(() => { document.querySelector('[data-terminal-open]')?.click(); const dialog = document.querySelector('.terminal-dialog'); const input = dialog ? dialog.querySelector('#terminal-command') : null; if (input) { input.focus(); input.value = 'help'; } dialog?.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); return { open: dialog ? dialog.open : false, hasOutput: dialog ? dialog.querySelector('.terminal-output')?.textContent.includes('Commands:') : false, active: document.activeElement?.id }; });`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Result: {"open":true,"hasOutput":true,"active":"terminal-command"}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- <changed> generic [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - ref=e10 [unchanged]
+  - ref=e25 [unchanged]
+  - ref=e335 [unchanged]
+  - dialog "maharram@portfolio:~" [ref=e461]:
+    - generic [ref=e462]:
+      - banner [ref=e463]:
+        - heading "maharram@portfolio:~" [level=2] [ref=e464]
+        - button "Close terminal" [ref=e465] [cursor=pointer]: ×
+      - generic "Terminal output" [ref=e466]:
+        - paragraph [ref=e467]: Type help to list commands.
+        - paragraph [ref=e468]: $ help
+        - paragraph [ref=e469]: "Commands: help, whoami, skills, projects, quests, theme [cyan|violet|green], clear, sudo hire me"
+      - generic [ref=e471]:
+        - text: $
+        - textbox "$" [active] [ref=e472]
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `return await page.evaluate(() => { const dialog = document.querySelector('.terminal-dialog'); dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); return { open: dialog.open }; });`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Result: {"open":false}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- <changed> generic [active] [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - ref=e10 [unchanged]
+  - ref=e25 [unchanged]
+  - ref=e335 [unchanged]
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `return await page.evaluate(() => { const keys = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a']; for (const key of keys) document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); return { open: document.querySelector('.terminal-dialog')?.open, unlocked: document.querySelector('.achievement-badge.is-unlocked') ? [...document.querySelectorAll('.achievement-badge.is-unlocked')].some(card => card.textContent.includes('Secret Seeker')) : false }; });`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Result: {"open":true,"unlocked":true}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- <changed> generic [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - ref=e12 [unchanged]
+      - ref=e13 [unchanged]
+      - generic [ref=e14]: LV 3
+    - generic [ref=e15]:
+      - ref=e16 [unchanged]
+      - generic [ref=e18]: 105 / 180 XP
+    - paragraph [ref=e19]: Achievements 6 / 10
+    - ref=e20 [unchanged]
+  - main [ref=e25]:
+    - ref=e26 [unchanged]
+    - generic [ref=e29]:
+      - ref=e30 [unchanged]
+      - ref=e89 [unchanged]
+      - ref=e211 [unchanged]
+      - region "Achievements" [ref=e271]:
+        - ref=e272 [unchanged]
+        - generic [ref=e273]:
+          - article [ref=e473]:
+            - generic [ref=e474]: "01"
+            - heading "First Steps" [level=3] [ref=e475]
+            - paragraph [ref=e476]: First Steps · +10 XP
+          - article [ref=e477]:
+            - generic [ref=e478]: "?"
+            - heading "Locked" [level=3] [ref=e479]
+            - paragraph [ref=e480]: Unlock 5 skill nodes.
+          - article [ref=e481]:
+            - generic [ref=e482]: "?"
+            - heading "Locked" [level=3] [ref=e483]
+            - paragraph [ref=e484]: Open every quest in the Quest Log.
+          - article [ref=e485]:
+            - generic [ref=e486]: "?"
+            - heading "Locked" [level=3] [ref=e487]
+            - paragraph [ref=e488]: Visit Home, About, and Projects.
+          - article [ref=e489]:
+            - generic [ref=e490]: "NO"
+            - heading "Night Owl" [level=3] [ref=e491]
+            - paragraph [ref=e492]: Night Owl · +15 XP
+          - article [ref=e493]:
+            - generic [ref=e494]: "?"
+            - heading "Locked" [level=3] [ref=e495]
+            - paragraph [ref=e496]: Open details for 3 projects.
+          - article [ref=e497]:
+            - generic [ref=e498]: L2
+            - heading "Level T
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Terminal and Konami checks succeeded: `help` displayed commands, Escape closed the dialog, and the Konami sequence unlocked Secret Seeker. I’m doing the final print CSS and syntax cleanup now.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.css**</summary>
+
+@@ lines 1-1 @@
+
+```
+.resume-section {
+```
+
+@@ lines 2-2 @@
+
+```
+  display: grid;
+```
+
+@@ lines 3-3 @@
+
+```
+  gap: 1rem;
+```
+
+@@ lines 4-4 @@
+
+```
+  padding-block: 1.5rem;
+```
+
+@@ lines 5-5 @@
+
+```
+  border-bottom: 1px solid var(--color-border);
+```
+
+@@ lines 6-6 @@
+
+```
+}
+```
+
+@@ lines 7-7 @@ (deleted)
+
+@@ lines 8-8 @@
+
+```
+.about-page {
+```
+
+@@ lines 9-9 @@
+
+```
+  padding-block: 2rem 5rem;
+```
+
+@@ lines 10-10 @@
+
+```
+}
+```
+
+@@ lines 11-11 @@ (deleted)
+
+@@ lines 12-12 @@
+
+```
+.about-heading {
+```
+
+@@ lines 13-13 @@
+
+```
+  margin-bottom: 2rem;
+```
+
+@@ lines 14-14 @@
+
+```
+}
+```
+
+@@ lines 15-15 @@ (deleted)
+
+@@ lines 16-16 @@
+
+```
+.about-heading .eyebrow {
+```
+
+@@ lines 17-17 @@
+
+```
+  margin-bottom: 0.5rem;
+```
+
+@@ lines 18-18 @@
+
+```
+}
+```
+
+@@ lines 19-19 @@ (deleted)
+
+@@ lines 20-20 @@
+
+```
+.about-heading h1 {
+```
+
+@@ lines 21-21 @@
+
+```
+  margin-bottom: 0;
+```
+
+@@ lines 22-22 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 23-23 @@
+
+```
+  font-size: 2.5rem;
+```
+
+@@ lines 24-24 @@
+
+```
+}
+```
+
+@@ lines 25-25 @@ (deleted)
+
+@@ lines 26-26 @@
+
+```
+.game-sections {
+```
+
+@@ lines 27-27 @@
+
+```
+  display: grid;
+```
+
+@@ lines 28-28 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 29-29 @@
+
+```
+}
+```
+
+@@ lines 30-30 @@ (deleted)
+
+@@ lines 31-31 @@
+
+```
+.game-sections[hidden] {
+```
+
+@@ lines 32-32 @@
+
+```
+  display: none;
+```
+
+@@ lines 33-33 @@
+
+```
+}
+```
+
+@@ lines 34-34 @@ (deleted)
+
+@@ lines 35-35 @@
+
+```
+.game-section {
+```
+
+@@ lines 36-36 @@
+
+```
+  display: grid;
+```
+
+@@ lines 37-37 @@
+
+```
+  min-height: 8rem;
+```
+
+@@ lines 38-38 @@
+
+```
+  padding: 1.25rem;
+```
+
+@@ lines 39-39 @@
+
+```
+  align-content: start;
+```
+
+@@ lines 40-40 @@
+
+```
+  border: 1px dashed var(--color-border);
+```
+
+@@ lines 41-41 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 42-42 @@
+
+```
+  background: rgb(15 18 32 / 62%);
+```
+
+@@ lines 43-43 @@
+
+```
+}
+```
+
+@@ lines 44-44 @@ (deleted)
+
+@@ lines 45-45 @@
+
+```
+.game-section h2,
+```
+
+@@ lines 46-46 @@
+
+```
+.resume-section h2 {
+```
+
+@@ lines 47-47 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 48-48 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 49-49 @@
+
+```
+  font-size: 1.25rem;
+```
+
+@@ lines 50-50 @@
+
+```
+}
+```
+
+@@ lines 51-51 @@ (deleted)
+
+@@ lines 52-52 @@
+
+```
+.classic-controls {
+```
+
+@@ lines 53-53 @@
+
+```
+  margin-bottom: 1rem;
+```
+
+@@ lines 54-54 @@
+
+```
+}
+```
+
+@@ lines 55-55 @@ (deleted)
+
+@@ lines 56-56 @@
+
+```
+.classic-resume {
+```
+
+@@ lines 57-57 @@
+
+```
+  display: grid;
+```
+
+@@ lines 58-58 @@
+
+```
+}
+```
+
+@@ lines 59-59 @@ (deleted)
+
+@@ lines 60-60 @@
+
+```
+.resume-section h2 {
+```
+
+@@ lines 61-61 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 62-62 @@
+
+```
+}
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+.resume-content {
+```
+
+@@ lines 65-65 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 66-66 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 67-67 @@
+
+```
+}
+```
+
+@@ lines 68-68 @@ (deleted)
+
+@@ lines 69-69 @@
+
+```
+.resume-content p {
+```
+
+@@ lines 70-70 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 71-71 @@
+
+```
+}
+```
+
+@@ lines 72-72 @@ (deleted)
+
+@@ lines 73-73 @@
+
+```
+.resume-content h3 {
+```
+
+@@ lines 74-74 @@
+
+```
+  margin-block: 1.25rem 0.5rem;
+```
+
+@@ lines 75-75 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 76-76 @@
+
+```
+  font-size: 1rem;
+```
+
+@@ lines 77-77 @@
+
+```
+}
+```
+
+@@ lines 78-78 @@ (deleted)
+
+@@ lines 79-79 @@
+
+```
+.resume-content ul {
+```
+
+@@ lines 80-80 @@
+
+```
+  margin-block: 0.5rem 1rem;
+```
+
+@@ lines 81-81 @@
+
+```
+  padding-left: 1.25rem;
+```
+
+@@ lines 82-82 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 83-83 @@
+
+```
+}
+```
+
+@@ lines 84-84 @@ (deleted)
+
+@@ lines 85-85 @@
+
+```
+.resume-content a {
+```
+
+@@ lines 86-86 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 87-87 @@
+
+```
+}
+```
+
+@@ lines 88-88 @@ (deleted)
+
+@@ lines 89-89 @@
+
+```
+.resume-content .resume-links {
+```
+
+@@ lines 90-90 @@
+
+```
+  display: flex;
+```
+
+@@ lines 91-91 @@
+
+```
+  padding: 0;
+```
+
+@@ lines 92-92 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 93-93 @@
+
+```
+  gap: 0.75rem 1rem;
+```
+
+@@ lines 94-94 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 95-95 @@
+
+```
+}
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+.resume-content .resume-links a {
+```
+
+@@ lines 98-98 @@
+
+```
+  display: inline-flex;
+```
+
+@@ lines 99-99 @@
+
+```
+  min-height: 2.5rem;
+```
+
+@@ lines 100-100 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 101-101 @@
+
+```
+}
+```
+
+@@ lines 102-102 @@ (deleted)
+
+@@ lines 103-103 @@
+
+```
+.classic-view .game-hud {
+```
+
+@@ lines 104-104 @@
+
+```
+  display: none;
+```
+
+@@ lines 105-105 @@
+
+```
+}
+```
+
+@@ lines 106-106 @@ (deleted)
+
+@@ lines 107-107 @@
+
+```
+.classic-view .game-sections {
+```
+
+@@ lines 108-108 @@
+
+```
+  display: none;
+```
+
+@@ lines 109-109 @@
+
+```
+}
+```
+
+@@ lines 110-110 @@ (deleted)
+
+@@ lines 111-111 @@
+
+```
+.classic-view .classic-resume {
+```
+
+@@ lines 112-112 @@
+
+```
+  display: grid;
+```
+
+@@ lines 113-113 @@
+
+```
+}
+```
+
+@@ lines 114-114 @@ (deleted)
+
+@@ lines 115-115 @@
+
+```
+.quest-log-section,
+```
+
+@@ lines 116-116 @@
+
+```
+.achievements-section {
+```
+
+@@ lines 117-117 @@
+
+```
+  grid-column: 1 / -1;
+```
+
+@@ lines 118-118 @@
+
+```
+}
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+.quest-filters {
+```
+
+@@ lines 121-121 @@
+
+```
+  display: flex;
+```
+
+@@ lines 122-122 @@
+
+```
+  margin: 1rem 0;
+```
+
+@@ lines 123-123 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 124-124 @@
+
+```
+  gap: 0.5rem;
+```
+
+@@ lines 125-125 @@
+
+```
+}
+```
+
+@@ lines 126-126 @@ (deleted)
+
+@@ lines 127-127 @@
+
+```
+.quest-timeline {
+```
+
+@@ lines 128-128 @@
+
+```
+  position: relative;
+```
+
+@@ lines 129-129 @@
+
+```
+  display: grid;
+```
+
+@@ lines 130-130 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 131-131 @@
+
+```
+  padding: 0;
+```
+
+@@ lines 132-132 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 133-133 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 134-134 @@
+
+```
+}
+```
+
+@@ lines 135-135 @@ (deleted)
+
+@@ lines 136-136 @@
+
+```
+.quest-timeline::before {
+```
+
+@@ lines 137-137 @@
+
+```
+  position: absolute;
+```
+
+@@ lines 138-138 @@
+
+```
+  top: 1rem;
+```
+
+@@ lines 139-139 @@
+
+```
+  bottom: 1rem;
+```
+
+@@ lines 140-140 @@
+
+```
+  left: 0.45rem;
+```
+
+@@ lines 141-141 @@
+
+```
+  width: 1px;
+```
+
+@@ lines 142-142 @@
+
+```
+  content: "";
+```
+
+@@ lines 143-143 @@
+
+```
+  background: linear-gradient(var(--color-cyan), var(--color-border));
+```
+
+@@ lines 144-144 @@
+
+```
+}
+```
+
+@@ lines 145-145 @@ (deleted)
+
+@@ lines 146-146 @@
+
+```
+.quest-item {
+```
+
+@@ lines 147-147 @@
+
+```
+  position: relative;
+```
+
+@@ lines 148-148 @@
+
+```
+  padding-left: 1.5rem;
+```
+
+@@ lines 149-149 @@
+
+```
+}
+```
+
+@@ lines 150-150 @@ (deleted)
+
+@@ lines 151-151 @@
+
+```
+.quest-item::before {
+```
+
+@@ lines 152-152 @@
+
+```
+  position: absolute;
+```
+
+@@ lines 153-153 @@
+
+```
+  z-index: 1;
+```
+
+@@ lines 154-154 @@
+
+```
+  top: 1.25rem;
+```
+
+@@ lines 155-155 @@
+
+```
+  left: 0.2rem;
+```
+
+@@ lines 156-156 @@
+
+```
+  width: 0.5rem;
+```
+
+@@ lines 157-157 @@
+
+```
+  height: 0.5rem;
+```
+
+@@ lines 158-158 @@
+
+```
+  border: 2px solid var(--color-background);
+```
+
+@@ lines 159-159 @@
+
+```
+  border-radius: 50%;
+```
+
+@@ lines 160-160 @@
+
+```
+  content: "";
+```
+
+@@ lines 161-161 @@
+
+```
+  background: var(--color-cyan);
+```
+
+@@ lines 162-162 @@
+
+```
+  box-shadow: 0 0 0.6rem rgb(0 229 255 / 60%);
+```
+
+@@ lines 163-163 @@
+
+```
+}
+```
+
+@@ lines 164-164 @@ (deleted)
+
+@@ lines 165-165 @@
+
+```
+.quest-card {
+```
+
+@@ lines 166-166 @@
+
+```
+  overflow: hidden;
+```
+
+@@ lines 167-167 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 168-168 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 169-169 @@
+
+```
+  background: var(--color-surface);
+```
+
+@@ lines 170-170 @@
+
+```
+}
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+.quest-card[open] {
+```
+
+@@ lines 173-173 @@
+
+```
+  border-color: rgb(0 229 255 / 55%);
+```
+
+@@ lines 174-174 @@
+
+```
+}
+```
+
+@@ lines 175-175 @@ (deleted)
+
+@@ lines 176-176 @@
+
+```
+.quest-summary {
+```
+
+@@ lines 177-177 @@
+
+```
+  display: grid;
+```
+
+@@ lines 178-178 @@
+
+```
+  min-height: 5.5rem;
+```
+
+@@ lines 179-179 @@
+
+```
+  padding: 0.9rem;
+```
+
+@@ lines 180-180 @@
+
+```
+  align-content: center;
+```
+
+@@ lines 181-181 @@
+
+```
+  gap: 0.4rem;
+```
+
+@@ lines 182-182 @@
+
+```
+  cursor: pointer;
+```
+
+@@ lines 183-183 @@
+
+```
+  list-style: none;
+```
+
+@@ lines 184-184 @@
+
+```
+}
+```
+
+@@ lines 185-185 @@ (deleted)
+
+@@ lines 186-186 @@
+
+```
+.quest-summary::-webkit-details-marker { display: none; }
+```
+
+@@ lines 187-187 @@ (deleted)
+
+@@ lines 188-188 @@
+
+```
+.quest-summary-top,
+```
+
+@@ lines 189-189 @@
+
+```
+.quest-badges {
+```
+
+@@ lines 190-190 @@
+
+```
+  display: flex;
+```
+
+@@ lines 191-191 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 192-192 @@
+
+```
+  flex-wrap: wrap;
+```
+
+@@ lines 193-193 @@
+
+```
+  gap: 0.35rem;
+```
+
+@@ lines 194-194 @@
+
+```
+}
+```
+
+@@ lines 195-195 @@ (deleted)
+
+@@ lines 196-196 @@
+
+```
+.quest-summary-top { justify-content: space-between; }
+```
+
+@@ lines 197-197 @@ (deleted)
+
+@@ lines 198-198 @@
+
+```
+.quest-type,
+```
+
+@@ lines 199-199 @@
+
+```
+.quest-status,
+```
+
+@@ lines 200-200 @@
+
+```
+.quest-reward,
+```
+
+@@ lines 201-201 @@
+
+```
+.quest-claimed {
+```
+
+@@ lines 202-202 @@
+
+```
+  padding: 0.2rem 0.42rem;
+```
+
+@@ lines 203-203 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 204-204 @@
+
+```
+  border-radius: 999px;
+```
+
+@@ lines 205-205 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 206-206 @@
+
+```
+  font-size: 0.62rem;
+```
+
+@@ lines 207-207 @@
+
+```
+  text-transform: uppercase;
+```
+
+@@ lines 208-208 @@
+
+```
+}
+```
+
+@@ lines 209-209 @@ (deleted)
+
+@@ lines 210-210 @@
+
+```
+.quest-type { color: var(--color-cyan); border-color: rgb(0 229 255 / 35%); }
+```
+
+@@ lines 211-211 @@
+
+```
+.quest-status-in-progress { color: var(--color-violet); border-color: rgb(168 85 247 / 45%); }
+```
+
+@@ lines 212-212 @@
+
+```
+.quest-status-completed { color: var(--color-neon-green); border-color: rgb(57 255 20 / 35%); }
+```
+
+@@ lines 213-213 @@
+
+```
+.quest-reward { color: var(--color-neon-green); }
+```
+
+@@ lines 214-214 @@ (deleted)
+
+@@ lines 215-215 @@
+
+```
+.quest-summary h3 { margin: 0; color: var(--color-text); font-size: 1rem; }
+```
+
+@@ lines 216-216 @@
+
+```
+.quest-period { margin: 0; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.68rem; }
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+.quest-body {
+```
+
+@@ lines 219-219 @@
+
+```
+  display: grid;
+```
+
+@@ lines 220-220 @@
+
+```
+  padding: 0 0.9rem 0.9rem;
+```
+
+@@ lines 221-221 @@
+
+```
+  gap: 0.5rem;
+```
+
+@@ lines 222-222 @@
+
+```
+  border-top: 1px solid var(--color-border);
+```
+
+@@ lines 223-223 @@
+
+```
+}
+```
+
+@@ lines 224-224 @@ (deleted)
+
+@@ lines 225-225 @@
+
+```
+.quest-body p { margin: 0.65rem 0 0; color: var(--color-muted); }
+```
+
+@@ lines 226-226 @@
+
+```
+.quest-body h4 { margin: 0.7rem 0 -0.25rem; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.72rem; }
+```
+
+@@ lines 227-227 @@ (deleted)
+
+@@ lines 228-228 @@
+
+```
+.quest-claimed {
+```
+
+@@ lines 229-229 @@
+
+```
+  width: fit-content;
+```
+
+@@ lines 230-230 @@
+
+```
+  margin-top: 0.5rem;
+```
+
+@@ lines 231-231 @@
+
+```
+  transform: rotate(-2deg);
+```
+
+@@ lines 232-232 @@
+
+```
+  color: var(--color-neon-green);
+```
+
+@@ lines 233-233 @@
+
+```
+  border-color: var(--color-neon-green);
+```
+
+@@ lines 234-234 @@
+
+```
+}
+```
+
+@@ lines 235-235 @@ (deleted)
+
+@@ lines 236-236 @@
+
+```
+.quest-claimed[hidden] { display: none; }
+```
+
+@@ lines 237-237 @@ (deleted)
+
+@@ lines 238-238 @@
+
+```
+.achievement-grid {
+```
+
+@@ lines 239-239 @@
+
+```
+  display: grid;
+```
+
+@@ lines 240-240 @@
+
+```
+  margin-top: 1rem;
+```
+
+@@ lines 241-241 @@
+
+```
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+```
+
+@@ lines 242-242 @@
+
+```
+  gap: 0.65rem;
+```
+
+@@ lines 243-243 @@
+
+```
+}
+```
+
+@@ lines 244-244 @@ (deleted)
+
+@@ lines 245-245 @@
+
+```
+.achievement-badge {
+```
+
+@@ lines 246-246 @@
+
+```
+  display: grid;
+```
+
+@@ lines 247-247 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 248-248 @@
+
+```
+  min-height: 9.5rem;
+```
+
+@@ lines 249-249 @@
+
+```
+  padding: 0.75rem;
+```
+
+@@ lines 250-250 @@
+
+```
+  place-items: center;
+```
+
+@@ lines 251-251 @@
+
+```
+  align-content: center;
+```
+
+@@ lines 252-252 @@
+
+```
+  gap: 0.45rem;
+```
+
+@@ lines 253-253 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 254-254 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 255-255 @@
+
+```
+  background: var(--color-surface);
+```
+
+@@ lines 256-256 @@
+
+```
+  text-align: center;
+```
+
+@@ lines 257-257 @@
+
+```
+}
+```
+
+@@ lines 258-258 @@ (deleted)
+
+@@ lines 259-259 @@
+
+```
+.achievement-badge.is-unlocked { border-color: rgb(57 255 20 / 55%); box-shadow: inset 0 0 1.25rem rgb(57 255 20 / 7%); }
+```
+
+@@ lines 260-260 @@
+
+```
+.achievement-badge.is-locked { filter: saturate(0.3); opacity: 0.72; }
+```
+
+@@ lines 261-261 @@ (deleted)
+
+@@ lines 262-262 @@
+
+```
+.achievement-icon {
+```
+
+@@ lines 263-263 @@
+
+```
+  display: grid;
+```
+
+@@ lines 264-264 @@
+
+```
+  width: 3.25rem;
+```
+
+@@ lines 265-265 @@
+
+```
+  aspect-ratio: 1;
+```
+
+@@ lines 266-266 @@
+
+```
+  place-items: center;
+```
+
+@@ lines 267-267 @@
+
+```
+  border: 1px solid var(--color-cyan);
+```
+
+@@ lines 268-268 @@
+
+```
+  border-radius: 50%;
+```
+
+@@ lines 269-269 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 270-270 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 271-271 @@
+
+```
+  font-weight: 700;
+```
+
+@@ lines 272-272 @@
+
+```
+}
+```
+
+@@ lines 273-273 @@ (deleted)
+
+@@ lines 274-274 @@
+
+```
+.is-locked .achievement-icon {
+```
+
+@@ lines 275-275 @@
+
+```
+  border-style: dashed;
+```
+
+@@ lines 276-276 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 277-277 @@
+
+```
+  background: linear-gradient(45deg, transparent 48%, var(--color-border) 49%, var(--color-border) 51%, transparent 52%);
+```
+
+@@ lines 278-278 @@
+
+```
+}
+```
+
+@@ lines 279-279 @@ (deleted)
+
+@@ lines 280-280 @@
+
+```
+.achievement-badge h3 { margin: 0; font-size: 0.82rem; }
+```
+
+@@ lines 281-281 @@
+
+```
+.achievement-badge p { margin: 0; color: var(--color-muted); font-size: 0.68rem; }
+```
+
+@@ lines 282-282 @@ (deleted)
+
+@@ lines 283-283 @@
+
+```
+.boss-fight-section { grid-column: 1 / -1; }
+```
+
+@@ lines 284-284 @@
+
+```
+.boss-fight { display: grid; margin-top: 1rem; gap: 0.75rem; }
+```
+
+@@ lines 285-285 @@
+
+```
+.boss-intro h3 { margin: 0 0 0.35rem; color: var(--color-cyan); font-family: var(--font-mono); }
+```
+
+@@ lines 286-286 @@
+
+```
+.boss-intro p, .boss-status { margin: 0; color: var(--color-muted); }
+```
+
+@@ lines 287-287 @@
+
+```
+.boss-hud { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; color: var(--color-neon-green); font-family: var(--font-mono); font-size: 0.78rem; }
+```
+
+@@ lines 288-288 @@
+
+```
+.bug-arena { position: relative; min-height: 17rem; overflow: hidden; border: 1px solid var(--color-border); border-radius: 0.35rem; background: linear-gradient(rgb(0 229 255 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(0 229 255 / 4%) 1px, transparent 1px), rgb(7 8 13 / 75%); background-size: 1.5rem 1.5rem; touch-action: manipulation; }
+```
+
+@@ lines 289-289 @@
+
+```
+.bug-arena.is-defeated { border-color: var(--color-neon-green); box-shadow: inset 0 0 2rem rgb(57 255 20 / 8%); }
+```
+
+@@ lines 290-290 @@
+
+```
+.bug-target { position: absolute; z-index: 2; min-width: 3.25rem; min-height: 2.75rem; padding: 0.45rem; border-radius: 999px; font-family: var(--font-mono); font-size: 0.58rem; cursor: crosshair; touch-action: manipulation; animation: bug-crawl var(--bug-duration, 2800ms) ease-in-out infinite alternate; }
+```
+
+@@ lines 291-291 @@
+
+```
+.bug-target.is-bug { border: 1px solid var(--color-cyan); color: var(--color-cyan); background: rgb(0 229 255 / 12%); }
+```
+
+@@ lines 292-292 @@
+
+```
+.bug-target.is-feature { border: 1px dashed var(--color-violet); color: var(--color-violet); background: rgb(168 85 247 / 12%); }
+```
+
+@@ lines 293-293 @@
+
+```
+.bug-target:active { transform: scale(0.88); }
+```
+
+@@ lines 294-294 @@
+
+```
+@keyframes bug-crawl { from { margin-left: -0.5rem; margin-top: -0.25rem; } to { margin-left: 0.75rem; margin-top: 0.5rem; } }
+```
+
+@@ lines 295-295 @@
+
+```
+.boss-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+```
+
+@@ lines 296-296 @@
+
+```
+.boss-skip { min-height: 2.5rem; border: 0; color: var(--color-muted); background: transparent; cursor: pointer; text-decoration: underline; text-underline-offset: 0.25rem; }
+```
+
+@@ lines 297-297 @@
+
+```
+.boss-skip:hover { color: var(--color-cyan); }
+```
+
+@@ lines 298-298 @@
+
+```
+.resume-reward { display: grid; gap: 0.75rem; }
+```
+
+@@ lines 299-299 @@
+
+```
+.resume-reward[hidden] { display: none; }
+```
+
+@@ lines 300-300 @@
+
+```
+.resume-reward-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
+```
+
+@@ lines 301-301 @@
+
+```
+.resume-reward-heading h3 { margin: 0; color: var(--color-neon-green); }
+```
+
+@@ lines 302-302 @@
+
+```
+.print-resume { display: grid; padding: clamp(1rem, 4vw, 1.75rem); gap: 0.8rem; border: 1px solid var(--color-border); border-radius: 0.35rem; color: var(--color-text); background: var(--color-surface); }
+```
+
+@@ lines 303-303 @@
+
+```
+.print-resume-header { padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-border); }
+```
+
+@@ lines 304-304 @@
+
+```
+.print-resume h2, .print-resume h3 { margin: 0; color: var(--color-cyan); }
+```
+
+@@ lines 305-305 @@
+
+```
+.print-resume h2 { font-size: 1.5rem; }
+```
+
+@@ lines 306-306 @@
+
+```
+.print-resume h3 { font-family: var(--font-mono); font-size: 0.78rem; }
+```
+
+@@ lines 307-307 @@
+
+```
+.print-resume p { margin: 0.35rem 0 0; }
+```
+
+@@ lines 308-308 @@
+
+```
+.print-resume ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+```
+
+@@ lines 309-309 @@
+
+```
+.terminal-dialog { width: min(42rem, calc(100% - 1.5rem)); max-width: none; max-height: min(32rem, calc(100% - 1.5rem)); padding: 0; border: 1px solid var(--color-cyan); border-radius: 0.35rem; color: var(--color-text); background: rgb(7 8 13 / 97%); box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 75%), 0 0 1.5rem rgb(0 229 255 / 12%); }
+```
+
+@@ lines 310-310 @@
+
+```
+.terminal-dialog::backdrop { background: rgb(3 4 9 / 82%); backdrop-filter: blur(5px); }
+```
+
+@@ lines 311-311 @@
+
+```
+.terminal-shell { display: grid; min-height: 18rem; grid-template-rows: auto minmax(10rem, 1fr) auto; }
+```
+
+@@ lines 312-312 @@
+
+```
+.terminal-header { display: flex; padding: 0.7rem 0.8rem; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); }
+```
+
+@@ lines 313-313 @@
+
+```
+.terminal-header h2 { margin: 0; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.78rem; }
+```
+
+@@ lines 314-314 @@
+
+```
+.terminal-close { width: 2.25rem; height: 2.25rem; border: 1px solid var(--color-border); color: var(--color-muted); background: transparent; cursor: pointer; }
+```
+
+@@ lines 315-315 @@
+
+```
+.terminal-output { overflow: auto; padding: 0.8rem; font-family: var(--font-mono); font-size: 0.72rem; }
+```
+
+@@ lines 316-316 @@
+
+```
+.terminal-line { margin: 0 0 0.45rem; overflow-wrap: anywhere; }
+```
+
+@@ lines 317-317 @@
+
+```
+.terminal-command { color: var(--color-neon-green); }
+```
+
+@@ lines 318-318 @@
+
+```
+.terminal-error { color: #ff7b72; }
+```
+
+@@ lines 319-319 @@
+
+```
+.terminal-notice { color: var(--color-muted); }
+```
+
+@@ lines 320-320 @@
+
+```
+.terminal-links { margin: 0.2rem 0 0.5rem; padding-left: 1.2rem; }
+```
+
+@@ lines 321-321 @@
+
+```
+.terminal-links a { color: var(--terminal-cyan, var(--color-cyan)); }
+```
+
+@@ lines 322-322 @@
+
+```
+.terminal-form { display: flex; padding: 0.6rem 0.8rem; align-items: center; border-top: 1px solid var(--color-border); }
+```
+
+@@ lines 323-323 @@
+
+```
+.terminal-prompt { display: flex; width: 100%; align-items: center; gap: 0.5rem; color: var(--terminal-cyan, var(--color-cyan)); font-family: var(--font-mono); }
+```
+
+@@ lines 324-324 @@
+
+```
+.terminal-prompt input { width: 100%; min-height: 2.25rem; border: 0; outline: 0; color: var(--color-text); background: transparent; font-family: var(--font-mono); }
+```
+
+@@ lines 325-325 @@ (deleted)
+
+@@ lines 326-326 @@
+
+```
+@media (prefers-reduced-motion: reduce) {
+```
+
+@@ lines 327-327 @@
+
+```
+  .bug-target { animation-duration: 7000ms; }
+```
+
+@@ lines 328-328 @@
+
+```
+}
+```
+
+@@ lines 329-329 @@ (deleted)
+
+@@ lines 330-330 @@
+
+```
+@media print {
+```
+
+@@ lines 331-331 @@
+
+```
+  .site-header, .game-hud, .about-heading, .classic-controls, .start-screen, .toast-region, .terminal-dialog, .site-footer, .skip-link { display: none !important; }
+```
+
+@@ lines 332-332 @@
+
+```
+  .game-sections { display: block !important; }
+```
+
+@@ lines 333-333 @@
+
+```
+  .game-section:not(.boss-fight-section) { display: none !important; }
+```
+
+@@ lines 334-334 @@
+
+```
+  .boss-fight-section > h2, .boss-fight > .boss-intro, .boss-fight > .boss-hud, .boss-fight > .boss-status, .boss-fight > .bug-arena, .boss-fight > .boss-controls { display: none !important; }
+```
+
+@@ lines 335-335 @@
+
+```
+  body, body * { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+```
+
+@@ lines 336-336 @@
+
+```
+  .about-page { padding: 0; }
+```
+
+@@ lines 337-337 @@
+
+```
+  .resume-reward { display: block !important; }
+```
+
+@@ lines 338-338 @@
+
+```
+  .resume-reward-heading { display: none !important; }
+```
+
+@@ lines 339-339 @@
+
+```
+  .print-resume { display: block; max-height: 250mm; padding: 8mm; border: 0; }
+```
+
+@@ lines 340-340 @@
+
+```
+  .print-resume section { margin-top: 3mm; break-inside: avoid; }
+```
+
+@@ lines 341-341 @@
+
+```
+  .print-resume-header { margin-bottom: 4mm; }
+```
+
+@@ lines 342-342 @@
+
+```
+  .print-resume a { text-decoration: none; }
+```
+
+@@ lines 343-343 @@
+
+```
+}
+```
+
+@@ lines 344-344 @@ (deleted)
+
+@@ lines 345-345 @@
+
+```
+@media (min-width: 30rem) {
+```
+
+@@ lines 346-346 @@
+
+```
+  .achievement-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+```
+
+@@ lines 347-347 @@
+
+```
+}
+```
+
+@@ lines 348-348 @@ (deleted)
+
+@@ lines 349-349 @@
+
+```
+@media (min-width: 48rem) {
+```
+
+@@ lines 350-350 @@
+
+```
+  .resume-section {
+```
+
+@@ lines 351-351 @@
+
+```
+    grid-template-columns: 12rem minmax(0, 1fr);
+```
+
+@@ lines 352-352 @@
+
+```
+    gap: 2rem;
+```
+
+@@ lines 353-353 @@
+
+```
+  }
+```
+
+@@ lines 354-354 @@ (deleted)
+
+@@ lines 355-355 @@
+
+```
+  .game-sections {
+```
+
+@@ lines 356-356 @@
+
+```
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+```
+
+@@ lines 357-357 @@
+
+```
+  }
+```
+
+@@ lines 358-358 @@ (deleted)
+
+@@ lines 359-359 @@
+
+```
+  .about-heading h1 {
+```
+
+@@ lines 360-360 @@
+
+```
+    font-size: 3.5rem;
+```
+
+@@ lines 361-361 @@
+
+```
+  }
+```
+
+@@ lines 362-362 @@
+
+```
+}
+```
+
+@@ lines 363-363 @@ (deleted)
+
+@@ lines 364-364 @@
+
+```
+@media (min-width: 72rem) {
+```
+
+@@ lines 365-365 @@
+
+```
+  .game-sections {
+```
+
+@@ lines 366-366 @@
+
+```
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+```
+
+@@ lines 367-367 @@
+
+```
+  }
+```
+
+@@ lines 368-368 @@
+
+```
+}
+```
+
+@@ lines 369-369 @@ (deleted)
+
+@@ lines 370-370 @@
+
+```
+.game-section[aria-labelledby="character-heading"],
+```
+
+@@ lines 371-371 @@
+
+```
+
+.skill-tree-section {
+```
+
+@@ lines 372-372 @@
+
+```
+
+  grid-column: 1 / -1;
+```
+
+@@ lines 373-373 @@
+
+```
+
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **minigame.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { skills } from "../data/skills.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { quests } from "../data/quests.js";
+```
+
+@@ lines 4-4 @@
+
+```
+import {
+```
+
+@@ lines 5-5 @@
+
+```
+  addXP,
+```
+
+@@ lines 6-6 @@
+
+```
+  isBossDefeated,
+```
+
+@@ lines 7-7 @@
+
+```
+  isResumeRewardUnlocked,
+```
+
+@@ lines 8-8 @@
+
+```
+  unlockBossReward,
+```
+
+@@ lines 9-9 @@
+
+```
+  unlockAchievement,
+```
+
+@@ lines 10-10 @@
+
+```
+} from "./xp.js";
+```
+
+@@ lines 11-11 @@
+
+```
+import { launchConfetti } from "./confetti.js";
+```
+
+@@ lines 12-12 @@
+
+```
+import { showAchievementToast, showToast } from "./toast.js";
+```
+
+@@ lines 13-13 @@ (deleted)
+
+@@ lines 14-14 @@
+
+```
+const TARGET_SCORE = 20;
+```
+
+@@ lines 15-15 @@
+
+```
+let running = false;
+```
+
+@@ lines 16-16 @@
+
+```
+let ended = false;
+```
+
+@@ lines 17-17 @@
+
+```
+let score = 0;
+```
+
+@@ lines 18-18 @@
+
+```
+let seconds = 30;
+```
+
+@@ lines 19-19 @@
+
+```
+let spawnTimer = null;
+```
+
+@@ lines 20-20 @@
+
+```
+let countdownTimer = null;
+```
+
+@@ lines 21-21 @@
+
+```
+let spawnInterval = 650;
+```
+
+@@ lines 22-22 @@ (deleted)
+
+@@ lines 23-23 @@
+
+```
+function createResumeReward(container) {
+```
+
+@@ lines 24-24 @@
+
+```
+  container.replaceChildren();
+```
+
+@@ lines 25-25 @@
+
+```
+  container.className = "resume-reward";
+```
+
+@@ lines 26-26 @@ (deleted)
+
+@@ lines 27-27 @@
+
+```
+  const heading = document.createElement("div");
+```
+
+@@ lines 28-28 @@
+
+```
+  heading.className = "resume-reward-heading";
+```
+
+@@ lines 29-29 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 30-30 @@
+
+```
+  title.textContent = "Resume Reward";
+```
+
+@@ lines 31-31 @@
+
+```
+  const download = document.createElement("a");
+```
+
+@@ lines 32-32 @@
+
+```
+  download.className = "button";
+```
+
+@@ lines 33-33 @@
+
+```
+  download.href = "assets/docs/resume.pdf";
+```
+
+@@ lines 34-34 @@
+
+```
+  download.download = "Maharram-Verdiyev-Resume.pdf";
+```
+
+@@ lines 35-35 @@
+
+```
+  download.textContent = "Download PDF";
+```
+
+@@ lines 36-36 @@
+
+```
+  heading.append(title, download);
+```
+
+@@ lines 37-37 @@ (deleted)
+
+@@ lines 38-38 @@
+
+```
+  const print = document.createElement("article");
+```
+
+@@ lines 39-39 @@
+
+```
+  print.className = "print-resume";
+```
+
+@@ lines 40-40 @@
+
+```
+  print.setAttribute("aria-label", "Printable resume summary");
+```
+
+@@ lines 41-41 @@ (deleted)
+
+@@ lines 42-42 @@
+
+```
+  const identity = document.createElement("header");
+```
+
+@@ lines 43-43 @@
+
+```
+  identity.className = "print-resume-header";
+```
+
+@@ lines 44-44 @@
+
+```
+  const name = document.createElement("h2");
+```
+
+@@ lines 45-45 @@
+
+```
+  name.textContent = profile.name;
+```
+
+@@ lines 46-46 @@
+
+```
+  const tagline = document.createElement("p");
+```
+
+@@ lines 47-47 @@
+
+```
+  tagline.textContent = profile.tagline;
+```
+
+@@ lines 48-48 @@
+
+```
+  identity.append(name, tagline);
+```
+
+@@ lines 49-49 @@ (deleted)
+
+@@ lines 50-50 @@
+
+```
+  const education = document.createElement("section");
+```
+
+@@ lines 51-51 @@
+
+```
+  const educationTitle = document.createElement("h3");
+```
+
+@@ lines 52-52 @@
+
+```
+  educationTitle.textContent = "Education";
+```
+
+@@ lines 53-53 @@
+
+```
+  const educationText = document.createElement("p");
+```
+
+@@ lines 54-54 @@
+
+```
+  educationText.textContent = `${profile.education.status}: ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`;
+```
+
+@@ lines 55-55 @@
+
+```
+  education.append(educationTitle, educationText);
+```
+
+@@ lines 56-56 @@ (deleted)
+
+@@ lines 57-57 @@
+
+```
+  const skillsSection = document.createElement("section");
+```
+
+@@ lines 58-58 @@
+
+```
+  const skillsTitle = document.createElement("h3");
+```
+
+@@ lines 59-59 @@
+
+```
+  skillsTitle.textContent = "Skills";
+```
+
+@@ lines 60-60 @@
+
+```
+  const skillsText = document.createElement("p");
+```
+
+@@ lines 61-61 @@
+
+```
+  skillsText.textContent = [...skills.areas, ...skills.tools].join(" · ");
+```
+
+@@ lines 62-62 @@
+
+```
+  skillsSection.append(skillsTitle, skillsText);
+```
+
+@@ lines 63-63 @@ (deleted)
+
+@@ lines 64-64 @@
+
+```
+  const languages = document.createElement("section");
+```
+
+@@ lines 65-65 @@
+
+```
+  const languagesTitle = document.createElement("h3");
+```
+
+@@ lines 66-66 @@
+
+```
+  languagesTitle.textContent = "Languages";
+```
+
+@@ lines 67-67 @@
+
+```
+  const languagesText = document.createElement("p");
+```
+
+@@ lines 68-68 @@
+
+```
+  languagesText.textContent = skills.languages.map((item) => `${item.name} ${item.level}`).join(" · ");
+```
+
+@@ lines 69-69 @@
+
+```
+  languages.append(languagesTitle, languagesText);
+```
+
+@@ lines 70-70 @@ (deleted)
+
+@@ lines 71-71 @@
+
+```
+  const activities = document.createElement("section");
+```
+
+@@ lines 72-72 @@
+
+```
+  const activitiesTitle = document.createElement("h3");
+```
+
+@@ lines 73-73 @@
+
+```
+  activitiesTitle.textContent = "Activities";
+```
+
+@@ lines 74-74 @@
+
+```
+  const activityList = document.createElement("ul");
+```
+
+@@ lines 75-75 @@
+
+```
+  for (const quest of quests) {
+```
+
+@@ lines 76-76 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 77-77 @@
+
+```
+    item.textContent = `${quest.title} — ${quest.period}; ${quest.description}`;
+```
+
+@@ lines 78-78 @@
+
+```
+    activityList.append(item);
+```
+
+@@ lines 79-79 @@
+
+```
+  }
+```
+
+@@ lines 80-80 @@
+
+```
+  activities.append(activitiesTitle, activityList);
+```
+
+@@ lines 81-81 @@ (deleted)
+
+@@ lines 82-82 @@
+
+```
+  const links = document.createElement("section");
+```
+
+@@ lines 83-83 @@
+
+```
+  const linksTitle = document.createElement("h3");
+```
+
+@@ lines 84-84 @@
+
+```
+  linksTitle.textContent = "Links";
+```
+
+@@ lines 85-85 @@
+
+```
+  const linksList = document.createElement("ul");
+```
+
+@@ lines 86-86 @@
+
+```
+  for (const [label, url] of Object.entries(profile.links)) {
+```
+
+@@ lines 87-87 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 88-88 @@
+
+```
+    const link = document.createElement("a");
+```
+
+@@ lines 89-89 @@
+
+```
+    link.href = url;
+```
+
+@@ lines 90-90 @@
+
+```
+    link.textContent = `${label === "github" ? "GitHub" : "LinkedIn"}: ${url}`;
+```
+
+@@ lines 91-91 @@
+
+```
+    item.append(link);
+```
+
+@@ lines 92-92 @@
+
+```
+    linksList.append(item);
+```
+
+@@ lines 93-93 @@
+
+```
+  }
+```
+
+@@ lines 94-94 @@
+
+```
+  links.append(linksList);
+```
+
+@@ lines 95-95 @@
+
+```
+  links.prepend(linksTitle);
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+  print.append(identity, education, skillsSection, languages, activities, links);
+```
+
+@@ lines 98-98 @@
+
+```
+  container.append(heading, print);
+```
+
+@@ lines 99-99 @@
+
+```
+}
+```
+
+@@ lines 100-100 @@ (deleted)
+
+@@ lines 101-101 @@
+
+```
+function defeatBoss(arena, status, reward, skipped = false) {
+```
+
+@@ lines 102-102 @@
+
+```
+  running = false;
+```
+
+@@ lines 103-103 @@
+
+```
+  ended = true;
+```
+
+@@ lines 104-104 @@
+
+```
+  window.clearInterval(spawnTimer);
+```
+
+@@ lines 105-105 @@
+
+```
+  window.clearInterval(countdownTimer);
+```
+
+@@ lines 106-106 @@
+
+```
+  arena.querySelectorAll(".bug-target").forEach((target) => target.remove());
+```
+
+@@ lines 107-107 @@
+
+```
+  unlockBossReward({ skipped });
+```
+
+@@ lines 108-108 @@
+
+```
+  if (!skipped) {
+```
+
+@@ lines 109-109 @@
+
+```
+    unlockAchievement("bug-slayer", 0);
+```
+
+@@ lines 110-110 @@
+
+```
+    showAchievementToast("Bug Slayer");
+```
+
+@@ lines 111-111 @@
+
+```
+  }
+```
+
+@@ lines 112-112 @@
+
+```
+  launchConfetti();
+```
+
+@@ lines 113-113 @@
+
+```
+  status.textContent = skipped ? "Boss skipped — reward unlocked." : "Boss defeated!";
+```
+
+@@ lines 114-114 @@
+
+```
+  arena.classList.add("is-defeated");
+```
+
+@@ lines 115-115 @@
+
+```
+  reward.hidden = false;
+```
+
+@@ lines 116-116 @@
+
+```
+  createResumeReward(reward);
+```
+
+@@ lines 117-117 @@
+
+```
+}
+```
+
+@@ lines 118-118 @@ (deleted)
+
+@@ lines 119-119 @@
+
+```
+export function initMiniGame() {
+```
+
+@@ lines 120-120 @@
+
+```
+  const boss = document.querySelector("[data-boss-fight]");
+```
+
+@@ lines 121-121 @@
+
+```
+  if (!boss) return;
+```
+
+@@ lines 122-122 @@ (deleted)
+
+@@ lines 123-123 @@
+
+```
+  boss.className = "boss-fight";
+```
+
+@@ lines 124-124 @@
+
+```
+  const intro = document.createElement("div");
+```
+
+@@ lines 125-125 @@
+
+```
+  intro.className = "boss-intro";
+```
+
+@@ lines 126-126 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 127-127 @@
+
+```
+  title.textContent = "BUG HUNT";
+```
+
+@@ lines 128-128 @@
+
+```
+  const instructions = document.createElement("p");
+```
+
+@@ lines 129-129 @@
+
+```
+  instructions.textContent = `Squash bugs for +1. Avoid feature decals: they subtract 2. Reach ${TARGET_SCORE} before time expires.`;
+```
+
+@@ lines 130-130 @@
+
+```
+  intro.append(title, instructions);
+```
+
+@@ lines 131-131 @@ (deleted)
+
+@@ lines 132-132 @@
+
+```
+  const hud = document.createElement("div");
+```
+
+@@ lines 133-133 @@
+
+```
+  hud.className = "boss-hud";
+```
+
+@@ lines 134-134 @@
+
+```
+  const scoreLabel = document.createElement("strong");
+```
+
+@@ lines 135-135 @@
+
+```
+  scoreLabel.textContent = "Score: 0";
+```
+
+@@ lines 136-136 @@
+
+```
+  const timerLabel = document.createElement("strong");
+```
+
+@@ lines 137-137 @@
+
+```
+  timerLabel.textContent = "Time: 30";
+```
+
+@@ lines 138-138 @@
+
+```
+  const status = document.createElement("p");
+```
+
+@@ lines 139-139 @@
+
+```
+  status.className = "boss-status";
+```
+
+@@ lines 140-140 @@
+
+```
+  status.setAttribute("aria-live", "polite");
+```
+
+@@ lines 141-141 @@
+
+```
+  hud.append(scoreLabel, timerLabel);
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+  const arena = document.createElement("div");
+```
+
+@@ lines 144-144 @@
+
+```
+  arena.className = "bug-arena";
+```
+
+@@ lines 145-145 @@
+
+```
+  arena.setAttribute("role", "group");
+```
+
+@@ lines 146-146 @@
+
+```
+  arena.setAttribute("aria-label", "Bug Hunt game arena");
+```
+
+@@ lines 147-147 @@ (deleted)
+
+@@ lines 148-148 @@
+
+```
+  const controls = document.createElement("div");
+```
+
+@@ lines 149-149 @@
+
+```
+  controls.className = "boss-controls";
+```
+
+@@ lines 150-150 @@
+
+```
+  const start = document.createElement("button");
+```
+
+@@ lines 151-151 @@
+
+```
+  start.type = "button";
+```
+
+@@ lines 152-152 @@
+
+```
+  start.className = "button";
+```
+
+@@ lines 153-153 @@
+
+```
+  start.textContent = "Start";
+```
+
+@@ lines 154-154 @@
+
+```
+  const skip = document.createElement("button");
+```
+
+@@ lines 155-155 @@
+
+```
+  skip.type = "button";
+```
+
+@@ lines 156-156 @@
+
+```
+  skip.className = "boss-skip";
+```
+
+@@ lines 157-157 @@
+
+```
+  skip.textContent = "Skip boss and unlock reward";
+```
+
+@@ lines 158-158 @@
+
+```
+  controls.append(start, skip);
+```
+
+@@ lines 159-159 @@ (deleted)
+
+@@ lines 160-160 @@
+
+```
+  const reward = document.createElement("div");
+```
+
+@@ lines 161-161 @@
+
+```
+  reward.dataset.resumeReward = "";
+```
+
+@@ lines 162-162 @@
+
+```
+  reward.hidden = true;
+```
+
+@@ lines 163-163 @@ (deleted)
+
+@@ lines 164-164 @@
+
+```
+  boss.append(intro, hud, status, arena, controls, reward);
+```
+
+@@ lines 165-165 @@ (deleted)
+
+@@ lines 166-166 @@
+
+```
+  function stopTimers() {
+```
+
+@@ lines 167-167 @@
+
+```
+    window.clearInterval(spawnTimer);
+```
+
+@@ lines 168-168 @@
+
+```
+    window.clearInterval(countdownTimer);
+```
+
+@@ lines 169-169 @@
+
+```
+  }
+```
+
+@@ lines 170-170 @@ (deleted)
+
+@@ lines 171-171 @@
+
+```
+  function spawnTarget() {
+```
+
+@@ lines 172-172 @@
+
+```
+    if (!running || document.hidden) return;
+```
+
+@@ lines 173-173 @@
+
+```
+    const target = document.createElement("button");
+```
+
+@@ lines 174-174 @@
+
+```
+    const decoy = Math.random() < 0.28;
+```
+
+@@ lines 175-175 @@
+
+```
+    target.type = "button";
+```
+
+@@ lines 176-176 @@
+
+```
+    target.className = `bug-target ${decoy ? "is-feature" : "is-bug"}`;
+```
+
+@@ lines 177-177 @@
+
+```
+    target.textContent = decoy ? "FEATURE" : "BUG";
+```
+
+@@ lines 178-178 @@
+
+```
+    target.setAttribute("aria-label", decoy ? "Feature decoy, subtract 2 points" : "Squash bug, add 1 point");
+```
+
+@@ lines 179-179 @@ (deleted)
+
+@@ lines 180-180 @@
+
+```
+    const inset = 8;
+```
+
+@@ lines 181-181 @@
+
+```
+    target.style.left = `${inset + Math.random() * 84}%`;
+```
+
+@@ lines 182-182 @@
+
+```
+    target.style.top = `${inset + Math.random() * 74}%`;
+```
+
+@@ lines 183-183 @@
+
+```
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 184-184 @@
+
+```
+    target.style.setProperty("--bug-duration", reducedMotion ? "7000ms" : "2800ms");
+```
+
+@@ lines 185-185 @@ (deleted)
+
+@@ lines 186-186 @@
+
+```
+    target.addEventListener("click", () => {
+```
+
+@@ lines 187-187 @@
+
+```
+      if (!running) return;
+```
+
+@@ lines 188-188 @@
+
+```
+      score = Math.max(0, score + (decoy ? -2 : 1));
+```
+
+@@ lines 189-189 @@
+
+```
+      scoreLabel.textContent = `Score: ${score}`;
+```
+
+@@ lines 190-190 @@
+
+```
+      target.remove();
+```
+
+@@ lines 191-191 @@
+
+```
+      if (score >= TARGET_SCORE) defeatBoss(arena, status, reward, false);
+```
+
+@@ lines 192-192 @@
+
+```
+    });
+```
+
+@@ lines 193-193 @@ (deleted)
+
+@@ lines 194-194 @@
+
+```
+    arena.append(target);
+```
+
+@@ lines 195-195 @@
+
+```
+    window.setTimeout(() => target.remove(), reducedMotion ? 7000 : 2800);
+```
+
+@@ lines 196-196 @@
+
+```
+  }
+```
+
+@@ lines 197-197 @@ (deleted)
+
+@@ lines 198-198 @@
+
+```
+  function startGame() {
+```
+
+@@ lines 199-199 @@
+
+```
+    stopTimers();
+```
+
+@@ lines 200-200 @@
+
+```
+    arena.replaceChildren();
+```
+
+@@ lines 201-201 @@
+
+```
+    arena.classList.remove("is-defeated");
+```
+
+@@ lines 202-202 @@
+
+```
+    running = true;
+```
+
+@@ lines 203-203 @@
+
+```
+    ended = false;
+```
+
+@@ lines 204-204 @@
+
+```
+    score = 0;
+```
+
+@@ lines 205-205 @@
+
+```
+    seconds = 30;
+```
+
+@@ lines 206-206 @@
+
+```
+    scoreLabel.textContent = "Score: 0";
+```
+
+@@ lines 207-207 @@
+
+```
+    timerLabel.textContent = "Time: 30";
+```
+
+@@ lines 208-208 @@
+
+```
+    status.textContent = "Hunt started.";
+```
+
+@@ lines 209-209 @@
+
+```
+    start.textContent = "Retry";
+```
+
+@@ lines 210-210 @@ (deleted)
+
+@@ lines 211-211 @@
+
+```
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 212-212 @@
+
+```
+    spawnInterval = reducedMotion ? 950 : 650;
+```
+
+@@ lines 213-213 @@
+
+```
+    spawnTarget();
+```
+
+@@ lines 214-214 @@
+
+```
+    spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+```
+
+@@ lines 215-215 @@
+
+```
+    countdownTimer = window.setInterval(() => {
+```
+
+@@ lines 216-216 @@
+
+```
+      if (document.hidden) return;
+```
+
+@@ lines 217-217 @@
+
+```
+      seconds -= 1;
+```
+
+@@ lines 218-218 @@
+
+```
+      timerLabel.textContent = `Time: ${seconds}`;
+```
+
+@@ lines 219-219 @@
+
+```
+      if (seconds <= 0) {
+```
+
+@@ lines 220-220 @@
+
+```
+        running = false;
+```
+
+@@ lines 221-221 @@
+
+```
+        stopTimers();
+```
+
+@@ lines 222-222 @@
+
+```
+        status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+```
+
+@@ lines 223-223 @@
+
+```
+        start.textContent = "Retry";
+```
+
+@@ lines 224-224 @@
+
+```
+      }
+```
+
+@@ lines 225-225 @@
+
+```
+    }, 1000);
+```
+
+@@ lines 226-226 @@
+
+```
+  }
+```
+
+@@ lines 227-227 @@ (deleted)
+
+@@ lines 228-228 @@
+
+```
+  start.addEventListener("click", startGame);
+```
+
+@@ lines 229-229 @@
+
+```
+  skip.addEventListener("click", () => defeatBoss(arena, status, reward, true));
+```
+
+@@ lines 230-230 @@
+
+```
+  document.addEventListener("visibilitychange", () => {
+```
+
+@@ lines 231-231 @@
+
+```
+    if (!running) return;
+```
+
+@@ lines 232-232 @@
+
+```
+    if (document.hidden) {
+```
+
+@@ lines 233-233 @@
+
+```
+      stopTimers();
+```
+
+@@ lines 234-234 @@
+
+```
+      status.textContent = "Paused while tab is hidden.";
+```
+
+@@ lines 235-235 @@
+
+```
+    } else {
+```
+
+@@ lines 236-236 @@
+
+```
+      status.textContent = "Resumed.";
+```
+
+@@ lines 237-237 @@
+
+```
+      spawnTimer = window.setInterval(spawnTarget, spawnInterval);
+```
+
+@@ lines 238-238 @@
+
+```
+      countdownTimer = window.setInterval(() => {
+```
+
+@@ lines 239-239 @@
+
+```
+        if (document.hidden) return;
+```
+
+@@ lines 240-240 @@
+
+```
+        seconds -= 1;
+```
+
+@@ lines 241-241 @@
+
+```
+        timerLabel.textContent = `Time: ${seconds}`;
+```
+
+@@ lines 242-242 @@
+
+```
+        if (seconds <= 0) {
+```
+
+@@ lines 243-243 @@
+
+```
+          running = false;
+```
+
+@@ lines 244-244 @@
+
+```
+          stopTimers();
+```
+
+@@ lines 245-245 @@
+
+```
+          status.textContent = `Time! Final score: ${score}. Try again or skip.`;
+```
+
+@@ lines 246-246 @@
+
+```
+        }
+```
+
+@@ lines 247-247 @@
+
+```
+      }, 1000);
+```
+
+@@ lines 248-248 @@
+
+```
+    }
+```
+
+@@ lines 249-249 @@
+
+```
+  });
+```
+
+@@ lines 250-250 @@ (deleted)
+
+@@ lines 251-251 @@
+
+```
+  if (isBossDefeated() || isResumeRewardUnlocked()) {
+```
+
+@@ lines 252-252 @@
+
+```
+    arena.classList.add("is-defeated");
+```
+
+@@ lines 253-253 @@
+
+```
+    status.textContent = "Boss defeated — reward unlocked.";
+```
+
+@@ lines 254-254 @@
+
+```
+    reward.hidden = false;
+```
+
+@@ lines 255-255 @@
+
+```
+    start.textContent = "Retry";
+```
+
+@@ lines 256-256 @@
+
+```
+    createResumeReward(reward);
+```
+
+@@ lines 257-257 @@
+
+```
+  }
+```
+
+@@ lines 258-258 @@
+
+```
+}
+```
+
+@@ lines 259-259 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/pages/about.js','js/game/xp.js','js/game/minigame.js','js/game...`
+
+Complete the final syntax check across all Step 8 modules.
+
+```bash
+$files = @('js/pages/about.js','js/game/xp.js','js/game/minigame.js','js/game/terminal.js','js/game/achievements.js','js/data/achievements.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: Step 8 final syntax validation.'
+```
+
+**Result:**
+
+```
+Passed: Step 8 final syntax validation.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_errors"><details>
+<summary>Tool use: **get_errors**</summary>
+
+Checked `about.js`, `xp.js`, `minigame.js`, `terminal.js`, `achievements.js`, `achievements.js`, `about.html`, `about.css`, no problems found
+
+**Input:**
+
+- filePaths:
+
+```
+[
+  "e:\\z\\amahala\\js/pages/about.js",
+  "e:\\z\\amahala\\js/game/xp.js",
+  "e:\\z\\amahala\\js/game/minigame.js",
+  "e:\\z\\amahala\\js/game/terminal.js",
+  "e:\\z\\amahala\\js/game/achievements.js",
+  "e:\\z\\amahala\\js/data/achievements.js",
+  "e:\\z\\amahala\\about.html",
+  "e:\\z\\amahala\\css/pages/about.css"
+]
+```
+
+
+**Result:**
+
+```
+<errors path="e:\\z\\amahala\\js\\pages\\about.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\xp.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\minigame.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\terminal.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\achievements.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\data\\achievements.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\about.html">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\pages\\about.css">
+No errors found
+</errors>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Completed: *Build Bug Hunt mini-game* (2/6)
+
+- [x] Inspect boss and reward area
+- [x] Build Bug Hunt mini-game
+- [x] Add resume reward and print view
+- [x] Create terminal overlay and commands
+- [x] Add Konami easter egg
+- [x] Validate gameplay and accessibility
+
+**Result:**
+
+```
+Successfully wrote todo list
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+## Step 8 complete
+
+### Added
+- 30-second DOM-based **Bug Hunt** boss mini-game.
+- Bug scoring and feature decoys.
+- Start, Retry, and visible skip controls.
+- Tab-hidden pause behavior and reduced-motion timing.
+- Persisted boss/reward state and **Bug Slayer** badge.
+- Printable, data-driven Resume Reward panel.
+- PDF download link to `assets/docs/resume.pdf`.
+- Print-specific one-page resume styles.
+- Accessible terminal dialog with focus trap and Escape handling.
+- Terminal commands and theme switching.
+- Konami Code Secret Seeker easter egg.
+
+### Updated
+- `minigame.js`
+- `terminal.js`
+- `xp.js`
+- `achievements.js`
+- `achievements.js`
+- `about.js`
+- `about.html`
+- `about.css`
+
+### Validated
+- All Step 8 modules passed syntax checks.
+- No editor diagnostics.
+- Mobile remains at 375px with no overflow.
+- Skip boss unlocks the resume reward.
+- Terminal opens, executes `help`, and closes with Escape.
+- Konami code unlocks Secret Seeker.
+- Skip does not incorrectly award Bug Slayer or Pathfinder.
+
+Add `assets/docs/resume.pdf` when ready.
+
+Preview: `http://localhost:5509/about.html`
+
+Suggested commit:
+
+```text
+Add boss fight, resume reward, and secrets
+```

@@ -3,6 +3,10 @@ import { skills } from "../data/skills.js";
 import { quests } from "../data/quests.js";
 import { initHUD } from "../game/hud.js";
 import { initSkillTree } from "../game/skilltree.js";
+import { initQuestLog } from "../game/quests.js";
+import { initAchievements } from "../game/achievements.js";
+import { initMiniGame } from "../game/minigame.js";
+import { initTerminal } from "../game/terminal.js";
 import {
   awardFirstVisitXP,
   getGameState,
@@ -88,7 +92,8 @@ function renderQuests() {
     appendElement(questContent, "h3", quest.title);
     appendElement(questContent, "p", quest.period, "quest-period");
     appendElement(questContent, "p", quest.description);
-    appendElement(questContent, "p", quest.learned);
+    appendElement(questContent, "h4", "Loot: what I learned");
+    appendElement(questContent, "p", quest.loot);
   }
 }
 
@@ -199,6 +204,10 @@ function applyViewMode(classicView) {
 
 renderCharacterCard();
 initSkillTree();
+initQuestLog();
+initAchievements();
+initMiniGame();
+initTerminal();
 initHUD();
 
 const savedProgressExists = hasSavedProgressOnLoad();

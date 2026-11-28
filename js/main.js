@@ -1,3 +1,7 @@
+import { initVisits } from "./game/visits.js";
+
+initVisits();
+
 const header = document.querySelector(".site-header");
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#primary-navigation");

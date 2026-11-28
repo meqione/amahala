@@ -1,4 +1,5 @@
 import { projects } from "../data/projects.js";
+import { recordOpenedProject } from "../game/xp.js";
 
 const projectGrid = document.querySelector("[data-project-grid]");
 const filterContainer = document.querySelector("[data-project-filters]");
@@ -233,6 +234,7 @@ function openProject(project, trigger) {
       detail: { projectId: project.id },
     }),
   );
+  recordOpenedProject(project.id);
 }
 
 function getFocusableElements(dialog) {

@@ -58,6 +58,7 @@
         <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
         <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
         <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+        <button class="hud-button terminal-open-button" type="button" aria-label="Open command terminal" data-terminal-open>&gt;_</button>
       </div>
     </aside>
     <main class="container page-content about-page" id="main-content">
@@ -121,14 +122,17 @@
             </aside>
           </div>
         </section>
-        <section class="game-section" aria-labelledby="quest-log-heading">
+        <section class="game-section quest-log-section" aria-labelledby="quest-log-heading">
           <h2 id="quest-log-heading">Quest Log</h2>
+          <div data-quest-log></div>
         </section>
-        <section class="game-section" aria-labelledby="achievements-heading">
+        <section class="game-section achievements-section" aria-labelledby="achievements-heading">
           <h2 id="achievements-heading">Achievements</h2>
+          <div class="achievement-grid" data-achievement-grid></div>
         </section>
-        <section class="game-section" aria-labelledby="boss-fight-heading">
+        <section class="game-section boss-fight-section" aria-labelledby="boss-fight-heading">
           <h2 id="boss-fight-heading">Boss Fight</h2>
+          <div data-boss-fight></div>
         </section>
       </div>
       <div class="classic-resume" data-classic-resume hidden>
