@@ -1,0 +1,40 @@
+{
+  "instagram": {
+    "posts": 0,
+    "followers": 0,
+    "following": 0
+  },
+  "discord": {
+    "status": "",
+    "memberSince": 0,
+    "serversRun": 0
+  },
+  "spotify": {
+    "publicPlaylists": 0,
+    "followers": 0,
+    "onRepeat": {
+      "track": "",
+      "artist": ""
+    },
+    "topGenre": ""
+  },
+  "letterboxd": {
+    "filmsWatchedThisYear": 0,
+    "totalFilms": 0,
+    "averageRating": 0,
+    "lastWatched": []
+  },
+  "telegram": {
+    "isChannel": false,
+    "subscribers": null
+  },
+  "youtube": {
+    "subscribers": 0,
+    "totalVideos": 0,
+    "totalViews": 0,
+    "latestVideo": {
+      "title": "",
+      "link": ""
+    }
+  }
+}

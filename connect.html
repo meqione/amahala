@@ -68,8 +68,19 @@
       </section>
 
       <section class="social-section" aria-label="Social accounts">
+        <h2 class="stats-section-heading">Party lobby</h2>
         <div class="social-grid" data-social-grid></div>
-        <article class="github-stats" data-github-stats aria-live="polite"></article>
+
+        <section class="stats-section" aria-labelledby="stats-heading">
+          <div class="stats-section-title-row">
+            <h2 id="stats-heading">Platform stats</h2>
+            <p>Live where available, manual elsewhere.</p>
+          </div>
+          <div class="platform-stats-grid">
+            <article class="github-stats platform-stats is-loading" data-github-stats aria-live="polite"></article>
+            <div class="manual-stats-grid" data-platform-stats aria-live="polite"></div>
+          </div>
+        </section>
       </section>
     </main>
 

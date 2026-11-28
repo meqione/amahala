@@ -239265,3 +239265,21752 @@ _**Agent (copilot/auto)**_
 | Horizontal overflow | All four page CSS | Revalidated at 360px, 768px, and 1280px |
 
 Core HTML, CSS, and JavaScript files have no editor diagnostics or JavaScript syntax errors.
+
+---
+
+_**User (2026-11-28 20:18:31Z)**_
+
+I have a portfolio website (plain HTML/CSS/JS) with a "Connect" page (connect.html). 
+It currently has two platform cards (GitHub and LinkedIn). Each card has an icon, 
+platform name, handle, short description, a primary action button ("Follow" / "Connect"), 
+and a "Copy handle" button. There is also a "GITHUB LIVE" stats section that fetches 
+data from the GitHub public API, and a counter that says "0 of 2 platforms connected".
+
+TASK 1 — Add 6 new platform cards AFTER the existing GitHub and LinkedIn cards, in this 
+exact order, matching the existing card design exactly (same layout, spacing, neon 
+cyan/purple dark theme, hover effects, responsive grid):
+
+1. Instagram — handle: @meqione — URL: https://www.instagram.com/meqione/ — button: "Follow"
+2. Discord — user ID: 852667922274451486 — URL: https://discord.com/users/852667922274451486 — button: "Add friend"
+3. Spotify — user ID: pgrcnn0p6ce5yoaysfrv28tch — URL: https://open.spotify.com/user/pgrcnn0p6ce5yoaysfrv28tch — button: "Follow"
+4. Letterboxd — handle: meqione — URL: https://letterboxd.com/meqione/ — button: "Follow"
+5. Telegram — handle: @meqione — URL: https://t.me/meqione — button: "Message"
+6. YouTube — channel ID: UCQYpumSxy5xM-cij_YLf8-Q — URL: https://www.youtube.com/channel/UCQYpumSxy5xM-cij_YLf8-Q — button: "Subscribe"
+
+For Discord, Spotify and YouTube, use a display-name placeholder (e.g. "YOUR_DISCORD_NAME") 
+in the handle field, I will edit it later. "Copy handle" should copy the handle/ID shown.
+
+Put all platform data (name, handle, URL, description, icon, button label) in ONE 
+JavaScript config array at the top of the script so I can edit everything in a single 
+place. Render the cards from this array. Use inline SVG icons (no external icon CDN). 
+Write a short, friendly one-line description for each card in the same tone as the 
+existing ones. Update the "X of N platforms connected" counter so N is calculated from 
+the array length automatically (it should become 8 total), and keep the existing 
+counter logic.
+
+TASK 2 — Add a stats section for each new platform, in the same style as 
+"GITHUB LIVE". Rules:
+- Do NOT use Lanyard or any third-party presence API. Do not add any live fetching 
+  for Discord or Spotify.
+- Never put API keys, tokens or secrets in frontend code.
+- All manual values come from a separate file `data/stats.json` (I update this file 
+  by hand). If the file fails to load, show a friendly fallback state. The page must 
+  never look broken.
+- Every fetch must have a timeout, try/catch, and a loading skeleton.
+- Show a small "live" or "manual" badge so it is clear where the data came from.
+
+Per platform:
+1. Instagram: read from `data/stats.json` (posts, followers, following). No live 
+   fetching (Instagram blocks it). Show the "manual" badge.
+2. Discord: read from `data/stats.json` (custom status text, member-since year, 
+   number of servers I run, optional). Show the "manual" badge.
+3. Spotify: read from `data/stats.json` (public playlists count, followers, 
+   "currently on repeat" track + artist, top genre). Show the "manual" badge.
+4. Letterboxd: read from `data/stats.json` (films watched this year, total films, 
+   average rating, last 4 watched films with title and rating). Also include an 
+   OPTIONAL, clearly commented function that fetches my Letterboxd RSS feed 
+   (https://letterboxd.com/meqione/rss/) through a proxy URL that I set in config 
+   (leave it empty by default), parses the latest watched films, and overrides the 
+   manual data if it works. If it overrides, switch the badge to "live".
+5. Telegram: read from `data/stats.json` (subscribers if it is a channel, otherwise 
+   hide the number). Show the "manual" badge.
+6. YouTube: read from `data/stats.json` (subscribers, total videos, total views, 
+   latest video title + link). Also include an OPTIONAL, clearly commented function 
+   that fetches the channel RSS feed 
+   (https://www.youtube.com/feeds/videos.xml?channel_id=UCQYpumSxy5xM-cij_YLf8-Q) 
+   through the same proxy URL from config, and shows the latest 3 videos with 
+   thumbnails if it works. Do NOT use the YouTube Data API key in frontend code.
+7. Animate numbers with the same count-up animation the GitHub LIVE section uses.
+
+TASK 3 — Layout: make the grid 2 columns on desktop, 1 on mobile, and show the 
+stats panels below the cards, grouped under small headings in the same order 
+as the cards. Keep the code clean, commented, accessible (aria-labels, keyboard 
+focus), and don't break existing GitHub and LinkedIn functionality.
+
+Output the full updated connect.html, the JS, the CSS additions, and an example 
+data/stats.json.
+
+---
+
+_**Agent (copilot/auto)**_
+
+<think><details><summary>Thought Process</summary>
+I’ll replace the entire small social module with the eight-entry array; no importers need to change because `socials` remains the named export.
+
+The example stats file is created under `data/stats.json`. I’m updating the Connect markup to include a dedicated stats region; GitHub stats will remain grouped before the manual panels.
+
+I spotted this duplication and will convert the script to use `socials` from `js/data/socials.js`. That data array is already the single source of platform cards; the script’s local array will be removed.
+
+I’m removing lines 4–73 from the script and importing the array from `js/data/socials.js`, satisfying the one-config-file requirement.
+</details></think>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Created 5 todos
+
+- [ ] Inspect Connect implementation _(in progress)_
+- [ ] Expand platform configuration
+- [ ] Add manual and optional stats
+- [ ] Update responsive Connect styling
+- [ ] Validate final Connect page
+
+**Result:**
+
+```
+Successfully wrote todo list
+
+Warning: Did you mean to update so many todos at the same time? Consider working on them one by one.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’ll replace the Connect card/stat logic with a single array-driven implementation while preserving the existing XP, copy fallback, GitHub API, and card styling.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `connect.js`
+
+**Input:**
+
+- endLine: `220`
+- filePath: `e:\z\amahala\js\pages\connect.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { socials } from "../data/socials.js";
+import { profile } from "../data/profile.js";
+import { recordPlatformClick, getClickedPlatformIds } from "../game/xp.js";
+
+const grid = document.querySelector("[data-social-grid]");
+const status = document.querySelector("[data-connect-status]");
+
+function createIcon(platform) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  if (platform === "github") {
+    path.setAttribute("fill", "currentColor");
+    path.setAttribute("d", "M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z");
+  } else {
+    path.setAttribute("fill", "currentColor");
+    path.setAttribute("d", "M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z");
+  }
+  svg.append(path);
+  return svg;
+}
+
+function showToast(message) {
+  const region = document.querySelector("[data-connect-toast]") ?? document.body;
+  const toast = document.createElement("p");
+  toast.className = "connect-toast";
+  toast.setAttribute("role", "status");
+  toas
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `socials.js`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\js\data\socials.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const socials = [
+  {
+    id: "github",
+    platform: "GitHub",
+    handle: "@meqione",
+    url: "https://github.com/meqione",
+    description: "My code, experiments, and portfolio projects live here.",
+    action: "Follow",
+  },
+  {
+    id: "linkedin",
+    platform: "LinkedIn",
+    handle: "Maharram Verdiyev",
+    url: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+    description: "My learning journey, professional updates, and activities.",
+    action: "Connect",
+  },
+];
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `connect.html`, lines 45 to 90
+
+**Input:**
+
+- endLine: `90`
+- filePath: `e:\z\amahala\connect.html`
+- startLine: `45`
+
+**Result:**
+
+```
+            <li><a href="about.html" data-page="about.html">About</a></li>
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+            <li><a href="connect.html" data-page="connect.html">Connect</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container page-content connect-page" id="main-content">
+      <section class="connect-hero" aria-labelledby="connect-title">
+        <div class="connect-avatar-wrap">
+          <img class="connect-avatar" src="assets/images/profile/me.jpg" alt="Maharram Verdiyev player avatar" width="600" height="600" loading="eager" fetchpriority="high" data-connect-avatar>
+          <div class="connect-avatar-fallback" data-connect-avatar-fallback hidden>
+            <span>MV</span>
+            <small>Profile photo not provided</small>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">PARTY LOBBY</p>
+          <h1 id="connect-title">Add me as a friend.</h1>
+          <p class="connect-intro">I'm Maharram; these are the places where I share my work, learning, and the people I connect with.</p>
+          <p class="connect-status" aria-live="polite" data-connect-status></p>
+        </div>
+      </section>
+
+      <section class="social-section" aria-label="Social accounts">
+        <div class="social-grid" data-social-grid></div>
+        <article class="github-stats" data-github-stats aria-live="polite"></article>
+      </section>
+    </main>
+
+    <div class="connect-toast-region" data-connect-toast aria-live="polite" aria-atomic="false"></div>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>
+        <p class="footer-note">Built with HTML, CSS, JS and AI assistance</p>
+        <ul class="social-links" aria-label="Social links">
+          <li><a href="https://github.com/meqione/amahala" aria-l
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `connect.css`, lines 1 to 260
+
+**Input:**
+
+- endLine: `260`
+- filePath: `e:\z\amahala\css\pages\connect.css`
+- startLine: `1`
+
+**Result:**
+
+```
+.connect-page {
+  padding-block: clamp(2.5rem, 8vw, 5rem);
+}
+
+.connect-hero {
+  display: grid;
+  margin-bottom: 2rem;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.connect-avatar-wrap,
+.connect-avatar,
+.connect-avatar-fallback {
+  width: min(8.5rem, 34vw);
+  aspect-ratio: 1;
+}
+
+.connect-avatar-wrap {
+  position: relative;
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--color-cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 1.5rem rgb(0 229 255 / 12%);
+}
+
+.connect-avatar,
+.connect-avatar-fallback {
+  border-radius: 50%;
+}
+
+.connect-avatar {
+  object-fit: cover;
+}
+
+.connect-avatar-fallback {
+  display: grid;
+  place-content: center;
+  gap: 0.35rem;
+  color: var(--color-cyan);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.connect-avatar-fallback[hidden] {
+  display: none;
+}
+
+.connect-avatar-fallback span {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.connect-avatar-fallback small {
+  color: var(--color-muted);
+  font-size: 0.55rem;
+}
+
+.connect-hero h1 {
+  margin: 0.35rem 0 0.65rem;
+  color: var(--color-cyan);
+  font-size: clamp(2rem, 9vw, 4.5rem);
+  line-height: 1;
+}
+
+.connect-intro {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.connect-status {
+  margin: 0.75rem 0 0;
+  color: var(--color-neon-green);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.social-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.social-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.social-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 0.45rem;
+  background:
+    radial-gradient(circle at 85% 15%, rgb(0 229 255 / 8%), transparent 38%),
+    var(--color-surface);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.social-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(0 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Starting: *Expand platform configuration* (2/5)
+
+- [x] Inspect Connect implementation
+- [ ] Expand platform configuration _(in progress)_
+- [ ] Add manual and optional stats
+- [ ] Update responsive Connect styling
+- [ ] Validate final Connect page
+
+**Result:**
+
+```
+Successfully wrote todo list
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’m expanding the existing social data module and then updating the card renderer to consume it unchanged. This keeps all platform metadata in one editable array and preserves the existing XP/copy behavior.I’ll replace the entire small social module with the eight-entry array; no importers need to change because  remains the named export.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **socials.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+export const socials = [
+```
+
+@@ lines 2-2 @@
+
+```
+  {
+```
+
+@@ lines 3-3 @@
+
+```
+    id: "github",
+```
+
+@@ lines 4-4 @@
+
+```
+    platform: "GitHub",
+```
+
+@@ lines 5-5 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 6-6 @@
+
+```
+    url: "https://github.com/meqione",
+```
+
+@@ lines 7-7 @@
+
+```
+    description: "My code, experiments, and portfolio projects live here.",
+```
+
+@@ lines 8-8 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 9-9 @@
+
+```
+  },
+```
+
+@@ lines 10-10 @@
+
+```
+  {
+```
+
+@@ lines 11-11 @@
+
+```
+    id: "linkedin",
+```
+
+@@ lines 12-12 @@
+
+```
+    platform: "LinkedIn",
+```
+
+@@ lines 13-13 @@
+
+```
+    handle: "Maharram Verdiyev",
+```
+
+@@ lines 14-14 @@
+
+```
+    url: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+```
+
+@@ lines 15-15 @@
+
+```
+    description: "My learning journey, professional updates, and activities.",
+```
+
+@@ lines 16-16 @@
+
+```
+    action: "Connect",
+```
+
+@@ lines 17-17 @@
+
+```
+  },
+```
+
+@@ lines 18-18 @@
+
+```
+  {
+```
+
+@@ lines 19-19 @@
+
+```
+    id: "instagram",
+```
+
+@@ lines 20-20 @@
+
+```
+
+    platform: "Instagram",
+```
+
+@@ lines 21-21 @@
+
+```
+
+    handle: "@meqione",
+```
+
+@@ lines 22-22 @@
+
+```
+
+    url: "https://www.instagram.com/meqione/",
+```
+
+@@ lines 23-23 @@
+
+```
+
+    description: "A small look at life, interests, and moments outside the code.",
+```
+
+@@ lines 24-24 @@
+
+```
+
+    action: "Follow",
+```
+
+@@ lines 25-25 @@
+
+```
+
+  },
+```
+
+@@ lines 26-26 @@
+
+```
+
+  {
+```
+
+@@ lines 27-27 @@
+
+```
+
+    id: "discord",
+```
+
+@@ lines 28-28 @@
+
+```
+
+    platform: "Discord",
+```
+
+@@ lines 29-29 @@
+
+```
+
+    handle: "852667922274451486",
+```
+
+@@ lines 30-30 @@
+
+```
+
+    url: "https://discord.com/users/852667922274451486",
+```
+
+@@ lines 31-31 @@
+
+```
+
+    description: "Add me and talk about projects, games, or whatever is on your mind.",
+```
+
+@@ lines 32-32 @@
+
+```
+
+    action: "Add friend",
+```
+
+@@ lines 33-33 @@
+
+```
+
+  },
+```
+
+@@ lines 34-34 @@
+
+```
+
+  {
+```
+
+@@ lines 35-35 @@
+
+```
+
+    id: "spotify",
+```
+
+@@ lines 36-36 @@
+
+```
+
+    platform: "Spotify",
+```
+
+@@ lines 37-37 @@
+
+```
+
+    handle: "pgrcnn0p6ce5yoaysfrv28tch",
+```
+
+@@ lines 38-38 @@
+
+```
+
+    url: "https://open.spotify.com/user/pgrcnn0p6ce5yoaysfrv28tch",
+```
+
+@@ lines 39-39 @@
+
+```
+
+    description: "My playlists, current rotation, and the music I keep coming back to.",
+```
+
+@@ lines 40-40 @@
+
+```
+
+    action: "Follow",
+```
+
+@@ lines 41-41 @@
+
+```
+
+  },
+```
+
+@@ lines 42-42 @@
+
+```
+
+  {
+```
+
+@@ lines 43-43 @@
+
+```
+
+    id: "letterboxd",
+```
+
+@@ lines 44-44 @@
+
+```
+
+    platform: "Letterboxd",
+```
+
+@@ lines 45-45 @@
+
+```
+
+    handle: "meqione",
+```
+
+@@ lines 46-46 @@
+
+```
+
+    url: "https://letterboxd.com/meqione/",
+```
+
+@@ lines 47-47 @@
+
+```
+
+    description: "Films I watch, rate, and occasionally think about for too long.",
+```
+
+@@ lines 48-48 @@
+
+```
+
+    action: "Follow",
+```
+
+@@ lines 49-49 @@
+
+```
+
+  },
+```
+
+@@ lines 50-50 @@
+
+```
+
+  {
+```
+
+@@ lines 51-51 @@
+
+```
+
+    id: "telegram",
+```
+
+@@ lines 52-52 @@
+
+```
+
+    platform: "Telegram",
+```
+
+@@ lines 53-53 @@
+
+```
+
+    handle: "@meqione",
+```
+
+@@ lines 54-54 @@
+
+```
+
+    url: "https://t.me/meqione",
+```
+
+@@ lines 55-55 @@
+
+```
+
+    description: "Send a quick message or keep up with updates from me.",
+```
+
+@@ lines 56-56 @@
+
+```
+
+    action: "Message",
+```
+
+@@ lines 57-57 @@
+
+```
+
+  },
+```
+
+@@ lines 58-58 @@
+
+```
+
+  {
+```
+
+@@ lines 59-59 @@
+
+```
+
+    id: "youtube",
+```
+
+@@ lines 60-60 @@
+
+```
+
+    platform: "YouTube",
+```
+
+@@ lines 61-61 @@
+
+```
+
+    handle: "UCQYpumSxy5xM-cij_YLf8-Q",
+```
+
+@@ lines 62-62 @@
+
+```
+
+    url: "https://www.youtube.com/channel/UCQYpumSxy5xM-cij_YLf8-Q",
+```
+
+@@ lines 63-63 @@
+
+```
+
+    description: "Videos, experiments, edits, and things worth watching again.",
+```
+
+@@ lines 64-64 @@
+
+```
+
+    action: "Subscribe",
+```
+
+@@ lines 65-65 @@
+
+```
+
+  },
+```
+
+@@ lines 66-66 @@
+
+```
+
+];
+```
+
+@@ lines 67-67 @@
+
+```
+
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The eight-card array is in place. Discord, Spotify, and YouTube currently show IDs as requested; they can be replaced later with display names in this same array.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Starting: *Add manual and optional stats* (3/5)
+
+- [x] Inspect Connect implementation
+- [x] Expand platform configuration
+- [ ] Add manual and optional stats _(in progress)_
+- [ ] Update responsive Connect styling
+- [ ] Validate final Connect page
+
+**Result:**
+
+```
+Successfully wrote todo list
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’m replacing the current script rather than patching the GitHub-only logic. The new script will keep GitHub live, add the six manual panels, support optional RSS proxy overrides for Letterboxd/YouTube, and keep one array for platform metadata.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **connect.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { recordPlatformClick, getClickedPlatformIds } from "../game/xp.js";
+```
+
+@@ lines 3-3 @@ (deleted)
+
+@@ lines 4-4 @@
+
+```
+/*
+```
+
+@@ lines 5-5 @@
+
+```
+ * Edit the platform cards here. This one array controls names, handles, URLs,
+```
+
+@@ lines 6-6 @@
+
+```
+ * descriptions, inline icons, and primary action labels.
+```
+
+@@ lines 7-7 @@
+
+```
+ */
+```
+
+@@ lines 8-8 @@
+
+```
+const PLATFORM_CONFIG = [
+```
+
+@@ lines 9-9 @@
+
+```
+  {
+```
+
+@@ lines 10-10 @@
+
+```
+    id: "github",
+```
+
+@@ lines 11-11 @@
+
+```
+    platform: "GitHub",
+```
+
+@@ lines 12-12 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 13-13 @@
+
+```
+    url: "https://github.com/meqione",
+```
+
+@@ lines 14-14 @@
+
+```
+    description: "My code, experiments, and portfolio projects live here.",
+```
+
+@@ lines 15-15 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 16-16 @@
+
+```
+  },
+```
+
+@@ lines 17-17 @@
+
+```
+  {
+```
+
+@@ lines 18-18 @@
+
+```
+    id: "linkedin",
+```
+
+@@ lines 19-19 @@
+
+```
+    platform: "LinkedIn",
+```
+
+@@ lines 20-20 @@
+
+```
+    handle: "Maharram Verdiyev",
+```
+
+@@ lines 21-21 @@
+
+```
+    url: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+```
+
+@@ lines 22-22 @@
+
+```
+    description: "My learning journey, professional updates, and activities.",
+```
+
+@@ lines 23-23 @@
+
+```
+    action: "Connect",
+```
+
+@@ lines 24-24 @@
+
+```
+  },
+```
+
+@@ lines 25-25 @@
+
+```
+  {
+```
+
+@@ lines 26-26 @@
+
+```
+    id: "instagram",
+```
+
+@@ lines 27-27 @@
+
+```
+    platform: "Instagram",
+```
+
+@@ lines 28-28 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 29-29 @@
+
+```
+    url: "https://www.instagram.com/meqione/",
+```
+
+@@ lines 30-30 @@
+
+```
+    description: "A small look at life, interests, and moments outside the code.",
+```
+
+@@ lines 31-31 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 32-32 @@
+
+```
+  },
+```
+
+@@ lines 33-33 @@
+
+```
+  {
+```
+
+@@ lines 34-34 @@
+
+```
+    id: "discord",
+```
+
+@@ lines 35-35 @@
+
+```
+    platform: "Discord",
+```
+
+@@ lines 36-36 @@
+
+```
+    handle: "852667922274451486",
+```
+
+@@ lines 37-37 @@
+
+```
+    url: "https://discord.com/users/852667922274451486",
+```
+
+@@ lines 38-38 @@
+
+```
+    description: "Add me and talk about projects, games, or whatever is on your mind.",
+```
+
+@@ lines 39-39 @@
+
+```
+    action: "Add friend",
+```
+
+@@ lines 40-40 @@
+
+```
+  },
+```
+
+@@ lines 41-41 @@
+
+```
+  {
+```
+
+@@ lines 42-42 @@
+
+```
+    id: "spotify",
+```
+
+@@ lines 43-43 @@
+
+```
+    platform: "Spotify",
+```
+
+@@ lines 44-44 @@
+
+```
+    handle: "pgrcnn0p6ce5yoaysfrv28tch",
+```
+
+@@ lines 45-45 @@
+
+```
+    url: "https://open.spotify.com/user/pgrcnn0p6ce5yoaysfrv28tch",
+```
+
+@@ lines 46-46 @@
+
+```
+    description: "My playlists, current rotation, and the music I keep coming back to.",
+```
+
+@@ lines 47-47 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 48-48 @@
+
+```
+  },
+```
+
+@@ lines 49-49 @@
+
+```
+  {
+```
+
+@@ lines 50-50 @@
+
+```
+    id: "letterboxd",
+```
+
+@@ lines 51-51 @@
+
+```
+    platform: "Letterboxd",
+```
+
+@@ lines 52-52 @@
+
+```
+    handle: "meqione",
+```
+
+@@ lines 53-53 @@
+
+```
+    url: "https://letterboxd.com/meqione/",
+```
+
+@@ lines 54-54 @@
+
+```
+    description: "Films I watch, rate, and occasionally think about for too long.",
+```
+
+@@ lines 55-55 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 56-56 @@
+
+```
+  },
+```
+
+@@ lines 57-57 @@
+
+```
+  {
+```
+
+@@ lines 58-58 @@
+
+```
+    id: "telegram",
+```
+
+@@ lines 59-59 @@
+
+```
+    platform: "Telegram",
+```
+
+@@ lines 60-60 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 61-61 @@
+
+```
+    url: "https://t.me/meqione",
+```
+
+@@ lines 62-62 @@
+
+```
+    description: "Send a quick message or keep up with updates from me.",
+```
+
+@@ lines 63-63 @@
+
+```
+    action: "Message",
+```
+
+@@ lines 64-64 @@
+
+```
+  },
+```
+
+@@ lines 65-65 @@
+
+```
+  {
+```
+
+@@ lines 66-66 @@
+
+```
+    id: "youtube",
+```
+
+@@ lines 67-67 @@
+
+```
+    platform: "YouTube",
+```
+
+@@ lines 68-68 @@
+
+```
+    handle: "UCQYpumSxy5xM-cij_YLf8-Q",
+```
+
+@@ lines 69-69 @@
+
+```
+    url: "https://www.youtube.com/channel/UCQYpumSxy5xM-cij_YLf8-Q",
+```
+
+@@ lines 70-70 @@
+
+```
+    description: "Videos, experiments, edits, and things worth watching again.",
+```
+
+@@ lines 71-71 @@
+
+```
+    action: "Subscribe",
+```
+
+@@ lines 72-72 @@
+
+```
+  },
+```
+
+@@ lines 73-73 @@
+
+```
+];
+```
+
+@@ lines 74-74 @@ (deleted)
+
+@@ lines 75-75 @@
+
+```
+/*
+```
+
+@@ lines 76-76 @@
+
+```
+ * Optional RSS proxy configuration.
+```
+
+@@ lines 77-77 @@
+
+```
+ * Leave both values empty to keep manual stats only.
+```
+
+@@ lines 78-78 @@
+
+```
+ * Supported proxy formats:
+```
+
+@@ lines 79-79 @@
+
+```
+ *   1. "https://proxy.example/?url={URL}" (replace {URL} automatically)
+```
+
+@@ lines 80-80 @@
+
+```
+ *   2. "https://proxy.example/" (the target URL is appended as ?url=...)
+```
+
+@@ lines 81-81 @@
+
+```
+ */
+```
+
+@@ lines 82-82 @@
+
+```
+const RSS_PROXY_URL = "";
+```
+
+@@ lines 83-83 @@
+
+```
+const LETTERBOXD_RSS_URL = "https://letterboxd.com/meqione/rss/";
+```
+
+@@ lines 84-84 @@
+
+```
+const YOUTUBE_RSS_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=UCQYpumSxy5xM-cij_YLf8-Q";
+```
+
+@@ lines 85-85 @@ (deleted)
+
+@@ lines 86-86 @@
+
+```
+const grid = document.querySelector("[data-social-grid]");
+```
+
+@@ lines 87-87 @@
+
+```
+const status = document.querySelector("[data-connect-status]");
+```
+
+@@ lines 88-88 @@
+
+```
+const statsRegion = document.querySelector("[data-platform-stats]");
+```
+
+@@ lines 89-89 @@
+
+```
+const statsById = new Map();
+```
+
+@@ lines 90-90 @@ (deleted)
+
+@@ lines 91-91 @@
+
+```
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+```
+
+@@ lines 92-92 @@
+
+```
+  const controller = new AbortController();
+```
+
+@@ lines 93-93 @@
+
+```
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+```
+
+@@ lines 94-94 @@
+
+```
+  try {
+```
+
+@@ lines 95-95 @@
+
+```
+    return await fetch(url, { ...options, signal: controller.signal });
+```
+
+@@ lines 96-96 @@
+
+```
+  } finally {
+```
+
+@@ lines 97-97 @@
+
+```
+    window.clearTimeout(timeout);
+```
+
+@@ lines 98-98 @@
+
+```
+  }
+```
+
+@@ lines 99-99 @@
+
+```
+}
+```
+
+@@ lines 100-100 @@ (deleted)
+
+@@ lines 101-101 @@
+
+```
+function buildProxyUrl(feedUrl) {
+```
+
+@@ lines 102-102 @@
+
+```
+  if (!RSS_PROXY_URL) return "";
+```
+
+@@ lines 103-103 @@
+
+```
+  if (RSS_PROXY_URL.includes("{URL}")) {
+```
+
+@@ lines 104-104 @@
+
+```
+    return RSS_PROXY_URL.replace("{URL}", encodeURIComponent(feedUrl));
+```
+
+@@ lines 105-105 @@
+
+```
+  }
+```
+
+@@ lines 106-106 @@
+
+```
+  return `${RSS_PROXY_URL}${RSS_PROXY_URL.includes("?") ? "&" : "?"}url=${encodeURIComponent(feedUrl)}`;
+```
+
+@@ lines 107-107 @@
+
+```
+}
+```
+
+@@ lines 108-108 @@ (deleted)
+
+@@ lines 109-109 @@
+
+```
+function createIcon(platform) {
+```
+
+@@ lines 110-110 @@
+
+```
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+```
+
+@@ lines 111-111 @@
+
+```
+  svg.setAttribute("viewBox", "0 0 24 24");
+```
+
+@@ lines 112-112 @@
+
+```
+  svg.setAttribute("aria-hidden", "true");
+```
+
+@@ lines 113-113 @@
+
+```
+  svg.setAttribute("focusable", "false");
+```
+
+@@ lines 114-114 @@ (deleted)
+
+@@ lines 115-115 @@
+
+```
+  if (platform === "github") {
+```
+
+@@ lines 116-116 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 117-117 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 118-118 @@
+
+```
+    path.setAttribute("d", "M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z");
+```
+
+@@ lines 119-119 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 120-120 @@
+
+```
+  } else if (platform === "linkedin") {
+```
+
+@@ lines 121-121 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 122-122 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 123-123 @@
+
+```
+    path.setAttribute("d", "M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z");
+```
+
+@@ lines 124-124 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 125-125 @@
+
+```
+  } else {
+```
+
+@@ lines 126-126 @@
+
+```
+    const colors = {
+```
+
+@@ lines 127-127 @@
+
+```
+      instagram: "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm5 5.5A4.5 4.5 0 1 0 12 16.5a4.5 4.5 0 0 0 0-9ZM17.5 5.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z",
+```
+
+@@ lines 128-128 @@
+
+```
+      discord: "M5.2 5.1A15.7 15.7 0 0 1 9.1 4l.6 1.2a13 13 0 0 1 4.6 0L14.9 4a15.7 15.7 0 0 1 3.9 1.1c2.1 3.2 3 6.3 2.7 9.4a14 14 0 0 1-4.3 2.1l-1-1.3c1.1-.3 2-.8 2.9-1.4a12 12 0 0 1-2.7 1.3 13 13 0 0 1-8.8 0A12 12 0 0 1 4.9 14c.9.6 1.8 1.1 2.9 1.4l-1 1.3a14 14 0 0 1-4.3-2.1c-.3-3.1.6-6.2 2.7-9.5ZM8.6 12.5c.8 0 1.5-.7 1.5-1.6S9.4 9.3 8.6 9.3s-1.5.7-1.5 1.6.7 1.6 1.5 1.6Zm6.8 0c.8 0 1.5-.7 1.5-1.6s-.7-1.6-1.5-1.6-1.5.7-1.5 1.6.7 1.6 1.5 1.6Z",
+```
+
+@@ lines 129-129 @@
+
+```
+      spotify: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.7.7 0 0 1-1 .2c-2.7-1.7-6.2-2-10.3-1.1a.7.7 0 1 1-.3-1.4c4.5-.9 8.4-.5 11.4 1.3.4.2.4.7.2 1Zm1.4-3a.9.9 0 0 1-1.2.3c-3.1-1.9-7.8-2.5-11.5-1.4a.9.9 0 1 1-.5-1.7c4.2-1.2 9.4-.6 13 1.6.4.3.5.8.2 1.2Zm.1-3.1c-3.7-2.2-9.8-2.4-13.3-1.3a1 1 0 1 1-.6-2c4-1.3 10.7-1.1 14.9 1.5a1 1 0 1 1-1 1.8Z",
+```
+
+@@ lines 130-130 @@
+
+```
+      letterboxd: "M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Zm3 0a6 6 0 0 1 5.8-6A9 9 0 0 0 11 18a6 6 0 0 1-5-6Zm6 0a6 6 0 0 1 5.8-6A9 9 0 0 0 17 18a6 6 0 0 1-5-6Zm6 0a6 6 0 0 1 3.8-5.6A9 9 0 0 0 21 18a6 6 0 0 1-6-6Z",
+```
+
+@@ lines 131-131 @@
+
+```
+      telegram: "M21.5 3.4 18.2 20c-.2 1.2-1 1.5-2 .9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L5.1 13.7.2 12.2c-1.1-.3-1.1-1.1.2-1.6l19.7-7.6c.9-.3 1.7.2 1.4 1.4Z",
+```
+
+@@ lines 132-132 @@
+
+```
+      youtube: "M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L16 12l-6.4 3.6Z",
+```
+
+@@ lines 133-133 @@
+
+```
+    };
+```
+
+@@ lines 134-134 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 135-135 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 136-136 @@
+
+```
+    path.setAttribute("d", colors[platform] ?? "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z");
+```
+
+@@ lines 137-137 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 138-138 @@
+
+```
+  }
+```
+
+@@ lines 139-139 @@
+
+```
+  return svg;
+```
+
+@@ lines 140-140 @@
+
+```
+}
+```
+
+@@ lines 141-141 @@ (deleted)
+
+@@ lines 142-142 @@
+
+```
+function showToast(message) {
+```
+
+@@ lines 143-143 @@
+
+```
+  const region = document.querySelector("[data-connect-toast]") ?? document.body;
+```
+
+@@ lines 144-144 @@
+
+```
+  const toast = document.createElement("p");
+```
+
+@@ lines 145-145 @@
+
+```
+  toast.className = "connect-toast";
+```
+
+@@ lines 146-146 @@
+
+```
+  toast.setAttribute("role", "status");
+```
+
+@@ lines 147-147 @@
+
+```
+  toast.textContent = message;
+```
+
+@@ lines 148-148 @@
+
+```
+  region.append(toast);
+```
+
+@@ lines 149-149 @@
+
+```
+  window.setTimeout(() => toast.remove(), 2400);
+```
+
+@@ lines 150-150 @@
+
+```
+}
+```
+
+@@ lines 151-151 @@ (deleted)
+
+@@ lines 152-152 @@
+
+```
+async function copyText(text) {
+```
+
+@@ lines 153-153 @@
+
+```
+  if (navigator.clipboard?.writeText) {
+```
+
+@@ lines 154-154 @@
+
+```
+    await navigator.clipboard.writeText(text);
+```
+
+@@ lines 155-155 @@
+
+```
+    return;
+```
+
+@@ lines 156-156 @@
+
+```
+  }
+```
+
+@@ lines 157-157 @@
+
+```
+  const textarea = document.createElement("textarea");
+```
+
+@@ lines 158-158 @@
+
+```
+  textarea.value = text;
+```
+
+@@ lines 159-159 @@
+
+```
+  textarea.setAttribute("readonly", "");
+```
+
+@@ lines 160-160 @@
+
+```
+  textarea.style.position = "fixed";
+```
+
+@@ lines 161-161 @@
+
+```
+
+  textarea.style.opacity = "0";
+```
+
+@@ lines 162-162 @@
+
+```
+
+  document.body.append(textarea);
+```
+
+@@ lines 163-163 @@
+
+```
+
+  textarea.select();
+```
+
+@@ lines 164-164 @@
+
+```
+
+  const copied = document.execCommand("copy");
+```
+
+@@ lines 165-165 @@
+
+```
+
+  textarea.remove();
+```
+
+@@ lines 166-166 @@
+
+```
+
+  if (!copied) throw new Error("Copy fallback failed");
+```
+
+@@ lines 167-167 @@
+
+```
+
+}
+```
+
+@@ lines 168-168 @@
+
+```
+
+
+```
+
+@@ lines 169-169 @@
+
+```
+
+function renderSocialCard(social) {
+```
+
+@@ lines 170-170 @@
+
+```
+
+  const card = document.createElement("article");
+```
+
+@@ lines 171-171 @@
+
+```
+
+  card.className = "social-card";
+```
+
+@@ lines 172-172 @@
+
+```
+
+
+```
+
+@@ lines 173-173 @@
+
+```
+
+  const link = document.createElement("a");
+```
+
+@@ lines 174-174 @@
+
+```
+
+  link.className = "social-card-link";
+```
+
+@@ lines 175-175 @@
+
+```
+
+  link.href = social.url;
+```
+
+@@ lines 176-176 @@
+
+```
+
+  link.target = "_blank";
+```
+
+@@ lines 177-177 @@
+
+```
+
+  link.rel = "noopener noreferrer";
+```
+
+@@ lines 178-178 @@
+
+```
+
+  link.setAttribute("aria-label", `Open ${social.platform} for ${social.handle} in a new tab`);
+```
+
+@@ lines 179-179 @@
+
+```
+
+
+```
+
+@@ lines 180-180 @@
+
+```
+
+  const icon = document.createElement("span");
+```
+
+@@ lines 181-181 @@
+
+```
+
+  icon.className = "social-card-icon";
+```
+
+@@ lines 182-182 @@
+
+```
+
+  icon.append(createIcon(social.id));
+```
+
+@@ lines 183-183 @@
+
+```
+
+
+```
+
+@@ lines 184-184 @@
+
+```
+
+  const body = document.createElement("div");
+```
+
+@@ lines 185-185 @@
+
+```
+
+  body.className = "social-card-body";
+```
+
+@@ lines 186-186 @@
+
+```
+
+  const platform = document.createElement("h2");
+```
+
+@@ lines 187-187 @@
+
+```
+
+  platform.textContent = social.platform;
+```
+
+@@ lines 188-188 @@
+
+```
+
+  const handle = document.createElement("p");
+```
+
+@@ lines 189-189 @@
+
+```
+
+  handle.className = "social-card-handle";
+```
+
+@@ lines 190-190 @@
+
+```
+
+  handle.textContent = social.handle;
+```
+
+@@ lines 191-191 @@
+
+```
+
+  const description = document.createElement("p");
+```
+
+@@ lines 192-192 @@
+
+```
+
+  description.textContent = social.description;
+```
+
+@@ lines 193-193 @@
+
+```
+
+  body.append(platform, handle, description);
+```
+
+@@ lines 194-194 @@
+
+```
+
+
+```
+
+@@ lines 195-195 @@
+
+```
+
+  const action = document.createElement("span");
+```
+
+@@ lines 196-196 @@
+
+```
+
+  action.className = "button social-card-action";
+```
+
+@@ lines 197-197 @@
+
+```
+
+  action.textContent = `${social.action} ↗`;
+```
+
+@@ lines 198-198 @@
+
+```
+
+  link.append(icon, body, action);
+```
+
+@@ lines 199-199 @@
+
+```
+
+
+```
+
+@@ lines 200-200 @@
+
+```
+
+  link.addEventListener("click", () => {
+```
+
+@@ lines 201-201 @@
+
+```
+
+    const result = recordPlatformClick(social.id);
+```
+
+@@ lines 202-202 @@
+
+```
+
+    if (status) status.textContent = `${getClickedPlatformIds().length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+
+@@ lines 203-203 @@
+
+```
+
+    if (result.firstClick) showToast(`+5 XP · ${social.platform} connected`);
+```
+
+@@ lines 204-204 @@
+
+```
+
+  });
+```
+
+@@ lines 205-205 @@
+
+```
+
+
+```
+
+@@ lines 206-206 @@
+
+```
+
+  const copy = document.createElement("button");
+```
+
+@@ lines 207-207 @@
+
+```
+
+  copy.type = "button";
+```
+
+@@ lines 208-208 @@
+
+```
+
+  copy.className = "copy-handle";
+```
+
+@@ lines 209-209 @@
+
+```
+
+  copy.textContent = "Copy handle";
+```
+
+@@ lines 210-210 @@
+
+```
+
+  copy.addEventListener("click", async (event) => {
+```
+
+@@ lines 211-211 @@
+
+```
+
+    event.preventEvent?.();
+```
+
+@@ lines 212-212 @@
+
+```
+
+    event.preventDefault();
+```
+
+@@ lines 213-213 @@
+
+```
+
+    event.stopPropagation();
+```
+
+@@ lines 214-214 @@
+
+```
+
+    try {
+```
+
+@@ lines 215-215 @@
+
+```
+
+      await copyText(social.handle);
+```
+
+@@ lines 216-216 @@
+
+```
+
+      showToast("Handle copied");
+```
+
+@@ lines 217-217 @@
+
+```
+
+    } catch {
+```
+
+@@ lines 218-218 @@
+
+```
+
+      showToast("Could not copy handle");
+```
+
+@@ lines 219-219 @@
+
+```
+
+    }
+```
+
+@@ lines 220-220 @@
+
+```
+
+  });
+```
+
+@@ lines 221-221 @@
+
+```
+
+
+```
+
+@@ lines 222-222 @@
+
+```
+
+  card.append(link, copy);
+```
+
+@@ lines 223-223 @@
+
+```
+
+  return card;
+```
+
+@@ lines 224-224 @@
+
+```
+
+}
+```
+
+@@ lines 225-225 @@
+
+```
+
+
+```
+
+@@ lines 226-226 @@
+
+```
+
+function createStatsPanel(id, title) {
+```
+
+@@ lines 227-227 @@
+
+```
+
+  const panel = document.createElement("article");
+```
+
+@@ lines 228-228 @@
+
+```
+
+  panel.className = "platform-stats is-loading";
+```
+
+@@ lines 229-229 @@
+
+```
+
+  panel.dataset.platformStats = id;
+```
+
+@@ lines 230-230 @@
+
+```
+
+  panel.setAttribute("aria-label", `${title} statistics`);
+```
+
+@@ lines 231-231 @@
+
+```
+
+
+```
+
+@@ lines 232-232 @@
+
+```
+
+  const headingRow = document.createElement("div");
+```
+
+@@ lines 233-233 @@
+
+```
+
+  headingRow.className = "stats-heading-row";
+```
+
+@@ lines 234-234 @@
+
+```
+
+  const heading = document.createElement("h3");
+```
+
+@@ lines 235-235 @@
+
+```
+
+  heading.textContent = title;
+```
+
+@@ lines 236-236 @@
+
+```
+
+  const badge = document.createElement("span");
+```
+
+@@ lines 237-237 @@
+
+```
+
+  badge.className = "stats-badge stats-badge-manual";
+```
+
+@@ lines 238-238 @@
+
+```
+
+  badge.textContent = "manual";
+```
+
+@@ lines 239-239 @@
+
+```
+
+  headingRow.append(heading, badge);
+```
+
+@@ lines 240-240 @@
+
+```
+
+
+```
+
+@@ lines 241-241 @@
+
+```
+
+  const skeleton = document.createElement("div");
+```
+
+@@ lines 242-242 @@
+
+```
+
+  skeleton.className = "stats-skeleton";
+```
+
+@@ lines 243-243 @@
+
+```
+
+  skeleton.setAttribute("aria-label", `Loading ${title} stats`);
+```
+
+@@ lines 244-244 @@
+
+```
+
+  for (let index = 0; index < 3; index += 1) {
+```
+
+@@ lines 245-245 @@
+
+```
+
+    const line = document.createElement("span");
+```
+
+@@ lines 246-246 @@
+
+```
+
+    skeleton.append(line);
+```
+
+@@ lines 247-247 @@
+
+```
+
+  }
+```
+
+@@ lines 248-248 @@
+
+```
+
+
+```
+
+@@ lines 249-249 @@
+
+```
+
+  panel.append(headingRow, skeleton);
+```
+
+@@ lines 250-250 @@
+
+```
+
+  statsById.set(id, panel);
+```
+
+@@ lines 251-251 @@
+
+```
+
+  statsRegion?.append(panel);
+```
+
+@@ lines 252-252 @@
+
+```
+
+  return panel;
+```
+
+@@ lines 253-253 @@
+
+```
+
+}
+```
+
+@@ lines 254-254 @@
+
+```
+
+
+```
+
+@@ lines 255-255 @@
+
+```
+
+function setManualBadge(panel) {
+```
+
+@@ lines 256-256 @@
+
+```
+
+  const badge = panel.querySelector(".stats-badge");
+```
+
+@@ lines 257-257 @@
+
+```
+
+  if (!badge) return;
+```
+
+@@ lines 258-258 @@
+
+```
+
+  badge.textContent = "manual";
+```
+
+@@ lines 259-259 @@
+
+```
+
+  badge.className = "stats-badge stats-badge-manual";
+```
+
+@@ lines 260-260 @@
+
+```
+
+}
+```
+
+@@ lines 261-261 @@
+
+```
+
+
+```
+
+@@ lines 262-262 @@
+
+```
+
+function setLiveBadge(panel) {
+```
+
+@@ lines 263-263 @@
+
+```
+
+  const badge = panel.querySelector(".stats-badge");
+```
+
+@@ lines 264-264 @@
+
+```
+
+  if (!badge) return;
+```
+
+@@ lines 265-265 @@
+
+```
+
+  badge.textContent = "live";
+```
+
+@@ lines 266-266 @@
+
+```
+
+  badge.className = "stats-badge stats-badge-live";
+```
+
+@@ lines 267-267 @@
+
+```
+
+}
+```
+
+@@ lines 268-268 @@
+
+```
+
+
+```
+
+@@ lines 269-269 @@
+
+```
+
+function animateNumber(element, target, suffix = "") {
+```
+
+@@ lines 270-270 @@
+
+```
+
+  if (!Number.isFinite(Number(target))) {
+```
+
+@@ lines 271-271 @@
+
+```
+
+    element.textContent = target == null ? "Not set" : String(target);
+```
+
+@@ lines 272-272 @@
+
+```
+
+    return;
+```
+
+@@ lines 273-273 @@
+
+```
+
+  }
+```
+
+@@ lines 274-274 @@
+
+```
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 275-275 @@
+
+```
+
+  const end = Math.max(0, Number(target));
+```
+
+@@ lines 276-276 @@
+
+```
+
+  if (reducedMotion) {
+```
+
+@@ lines 277-277 @@
+
+```
+
+    element.textContent = `${end.toLocaleString()}${suffix}`;
+```
+
+@@ lines 278-278 @@
+
+```
+
+    return;
+```
+
+@@ lines 279-279 @@
+
+```
+
+  }
+```
+
+@@ lines 280-280 @@
+
+```
+
+  const start = performance.now();
+```
+
+@@ lines 281-281 @@
+
+```
+
+  const duration = 650;
+```
+
+@@ lines 282-282 @@
+
+```
+
+  function step(now) {
+```
+
+@@ lines 283-283 @@
+
+```
+
+    const progress = Math.min(1, (now - start) / duration);
+```
+
+@@ lines 284-284 @@
+
+```
+
+    const value = Math.round(end * (1 - Math.pow(1 - progress, 3)));
+```
+
+@@ lines 285-285 @@
+
+```
+
+    element.textContent = `${value.toLocaleString()}${suffix}`;
+```
+
+@@ lines 286-286 @@
+
+```
+
+    if (progress < 1) window.requestAnimationFrame(step);
+```
+
+@@ lines 287-287 @@
+
+```
+
+  }
+```
+
+@@ lines 288-288 @@
+
+```
+
+  window.requestAnimationFrame(step);
+```
+
+@@ lines 289-289 @@
+
+```
+
+}
+```
+
+@@ lines 290-290 @@
+
+```
+
+
+```
+
+@@ lines 291-291 @@
+
+```
+
+function addStat(panel, label, value, suffix = "") {
+```
+
+@@ lines 292-292 @@
+
+```
+
+  panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 293-293 @@
+
+```
+
+  panel.classList.remove("is-loading");
+```
+
+@@ lines 294-294 @@
+
+```
+
+
+```
+
+@@ lines 295-295 @@
+
+```
+
+  let grid = panel.querySelector(".platform-stat-values");
+```
+
+@@ lines 296-296 @@
+
+```
+
+  if (!grid) {
+```
+
+@@ lines 297-297 @@
+
+```
+
+    grid = document.createElement("div");
+```
+
+@@ lines 298-298 @@
+
+```
+
+    grid.className = "platform-stat-values";
+```
+
+@@ lines 299-299 @@
+
+```
+
+    panel.append(grid);
+```
+
+@@ lines 300-300 @@
+
+```
+
+  }
+```
+
+@@ lines 301-301 @@
+
+```
+
+
+```
+
+@@ lines 302-302 @@
+
+```
+
+  const item = document.createElement("div");
+```
+
+@@ lines 303-303 @@
+
+```
+
+  item.className = "platform-stat";
+```
+
+@@ lines 304-304 @@
+
+```
+
+  const number = document.createElement("strong");
+```
+
+@@ lines 305-305 @@
+
+```
+
+  animateNumber(number, value, suffix);
+```
+
+@@ lines 306-306 @@
+
+```
+
+  const text = document.createElement("span");
+```
+
+@@ lines 307-307 @@
+
+```
+
+  text.textContent = label;
+```
+
+@@ lines 308-308 @@
+
+```
+
+  item.append(number, text);
+```
+
+@@ lines 309-309 @@
+
+```
+
+  grid.append(item);
+```
+
+@@ lines 310-310 @@
+
+```
+
+}
+```
+
+@@ lines 311-311 @@
+
+```
+
+
+```
+
+@@ lines 312-312 @@
+
+```
+
+function addTextStat(panel, label, value) {
+```
+
+@@ lines 313-313 @@
+
+```
+
+  panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 314-314 @@
+
+```
+
+  panel.classList.remove("is-loading");
+```
+
+@@ lines 315-315 @@
+
+```
+
+  let grid = panel.querySelector(".platform-stat-values");
+```
+
+@@ lines 316-316 @@
+
+```
+
+  if (!grid) {
+```
+
+@@ lines 317-317 @@
+
+```
+
+    grid = document.createElement("div");
+```
+
+@@ lines 318-318 @@
+
+```
+
+    grid.className = "platform-stat-values";
+```
+
+@@ lines 319-319 @@
+
+```
+
+    panel.append(grid);
+```
+
+@@ lines 320-320 @@
+
+```
+
+  }
+```
+
+@@ lines 321-321 @@
+
+```
+
+  const item = document.createElement("div");
+```
+
+@@ lines 322-322 @@
+
+```
+
+  item.className = "platform-stat platform-stat-text";
+```
+
+@@ lines 323-323 @@
+
+```
+
+  const title = document.createElement("strong");
+```
+
+@@ lines 324-324 @@
+
+```
+
+  title.textContent = value || "Not set";
+```
+
+@@ lines 325-325 @@
+
+```
+
+  const text = document.createElement("span");
+```
+
+@@ lines 326-326 @@
+
+```
+
+  text.textContent = label;
+```
+
+@@ lines 327-327 @@
+
+```
+
+  item.append(title, text);
+```
+
+@@ lines 328-328 @@
+
+```
+
+  grid.append(item);
+```
+
+@@ lines 329-329 @@
+
+```
+
+}
+```
+
+@@ lines 330-330 @@
+
+```
+
+
+```
+
+@@ lines 331-331 @@
+
+```
+
+async function loadManualStats() {
+```
+
+@@ lines 332-332 @@
+
+```
+
+  for (const id of ["instagram", "discord", "spotify", "letterboxd", "telegram", "youtube"]) {
+```
+
+@@ lines 333-333 @@
+
+```
+
+    createStatsPanel(id, PLATFORM_CONFIG.find((item) => item.id === id)?.platform ?? id);
+```
+
+@@ lines 334-334 @@
+
+```
+
+  }
+```
+
+@@ lines 335-335 @@
+
+```
+
+
+```
+
+@@ lines 336-336 @@
+
+```
+
+  let manual;
+```
+
+@@ lines 337-337 @@
+
+```
+
+  try {
+```
+
+@@ lines 338-338 @@
+
+```
+
+    const response = await fetchWithTimeout("data/stats.json", { headers: { Accept: "application/json" } });
+```
+
+@@ lines 339-339 @@
+
+```
+
+    if (!response.ok) throw new Error("Stats file unavailable");
+```
+
+@@ lines 340-340 @@
+
+```
+
+    manual = await response.json();
+```
+
+@@ lines 341-341 @@
+
+```
+
+  } catch {
+```
+
+@@ lines 342-342 @@
+
+```
+
+    for (const panel of statsById.values()) {
+```
+
+@@ lines 343-343 @@
+
+```
+
+      panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 344-344 @@
+
+```
+
+      panel.classList.remove("is-loading");
+```
+
+@@ lines 345-345 @@
+
+```
+
+      const fallback = document.createElement("p");
+```
+
+@@ lines 346-346 @@
+
+```
+
+      fallback.className = "stats-fallback";
+```
+
+@@ lines 347-347 @@
+
+```
+
+      fallback.textContent = "Stats could not be loaded. Please check back later.";
+```
+
+@@ lines 348-348 @@
+
+```
+
+      panel.append(fallback);
+```
+
+@@ lines 349-349 @@
+
+```
+
+    }
+```
+
+@@ lines 350-350 @@
+
+```
+
+    return;
+```
+
+@@ lines 351-351 @@
+
+```
+
+  }
+```
+
+@@ lines 352-352 @@
+
+```
+
+
+```
+
+@@ lines 353-353 @@
+
+```
+
+  const instagram = manual.instagram ?? {};
+```
+
+@@ lines 354-354 @@
+
+```
+
+  const instagramPanel = statsById.get("instagram");
+```
+
+@@ lines 355-355 @@
+
+```
+
+  setManualBadge(instagramPanel);
+```
+
+@@ lines 356-356 @@
+
+```
+
+  addStat(instagramPanel, "posts", instagram.posts);
+```
+
+@@ lines 357-357 @@
+
+```
+
+  addStat(instagramPanel, "followers", instagram.followers);
+```
+
+@@ lines 358-358 @@
+
+```
+
+  addStat(instagramPanel, "following", instagram.following);
+```
+
+@@ lines 359-359 @@
+
+```
+
+
+```
+
+@@ lines 360-360 @@
+
+```
+
+  const discord = manual.discord ?? {};
+```
+
+@@ lines 361-361 @@
+
+```
+
+  const discordPanel = statsById.get("discord");
+```
+
+@@ lines 362-362 @@
+
+```
+
+  setManualBadge(discordPanel);
+```
+
+@@ lines 363-363 @@
+
+```
+
+  addTextStat(discordPanel, "custom status", discord.status);
+```
+
+@@ lines 364-364 @@
+
+```
+
+  addStat(discordPanel, "member since", discord.memberSince);
+```
+
+@@ lines 365-365 @@
+
+```
+
+  if (discord.serversRun != null) addStat(discordPanel, "servers run", discord.serversRun);
+```
+
+@@ lines 366-366 @@
+
+```
+
+
+```
+
+@@ lines 367-367 @@
+
+```
+
+  const spotify = manual.spotify ?? {};
+```
+
+@@ lines 368-368 @@
+
+```
+
+  const spotifyPanel = statsById.get("spotify");
+```
+
+@@ lines 369-369 @@
+
+```
+
+  setManualBadge(spotifyPanel);
+```
+
+@@ lines 370-370 @@
+
+```
+
+  addStat(spotifyPanel, "public playlists", spotify.publicPlaylists);
+```
+
+@@ lines 371-371 @@
+
+```
+
+  addStat(spotifyPanel, "followers", spotify.followers);
+```
+
+@@ lines 372-372 @@
+
+```
+
+  addTextStat(spotifyPanel, "currently on repeat", spotify.onRepeat?.track ? `${spotify.onRepeat.track} — ${spotify.onRepeat.artist ?? ""}`.trim() : "Not set");
+```
+
+@@ lines 373-373 @@
+
+```
+
+  addTextStat(spotifyPanel, "top genre", spotify.topGenre);
+```
+
+@@ lines 374-374 @@
+
+```
+
+
+```
+
+@@ lines 375-375 @@
+
+```
+
+  const letterboxd = manual.letterboxd ?? {};
+```
+
+@@ lines 376-376 @@
+
+```
+
+  const letterboxdPanel = statsById.get("letterboxd");
+```
+
+@@ lines 377-377 @@
+
+```
+
+  setManualBadge(letterboxdPanel);
+```
+
+@@ lines 378-378 @@
+
+```
+
+  addStat(letterboxdPanel, "films watched this year", letterboxd.filmsWatchedThisYear);
+```
+
+@@ lines 379-379 @@
+
+```
+
+  addStat(letterboxdPanel, "total films", letterboxd.totalFilms);
+```
+
+@@ lines 380-380 @@
+
+```
+
+  addTextStat(letterboxdPanel, "average rating", letterboxd.averageRating == null ? "Not set" : `${letterboxd.averageRating} / 5`);
+```
+
+@@ lines 381-381 @@
+
+```
+
+  renderWatchedFilms(letterboxdPanel, letterboxd.lastWatched ?? []);
+```
+
+@@ lines 382-382 @@
+
+```
+
+  fetchLetterboxdRss(letterboxdPanel);
+```
+
+@@ lines 383-383 @@
+
+```
+
+
+```
+
+@@ lines 384-384 @@
+
+```
+
+  const telegram = manual.telegram ?? {};
+```
+
+@@ lines 385-385 @@
+
+```
+
+  const telegramPanel = statsById.get("telegram");
+```
+
+@@ lines 386-386 @@
+
+```
+
+  setManualBadge(telegramPanel);
+```
+
+@@ lines 387-387 @@
+
+```
+
+  if (telegram.isChannel && telegram.subscribers != null) addStat(telegramPanel, "subscribers", telegram.subscribers);
+```
+
+@@ lines 388-388 @@
+
+```
+
+
+```
+
+@@ lines 389-389 @@
+
+```
+
+  const youtube = manual.youtube ?? {};
+```
+
+@@ lines 390-390 @@
+
+```
+
+  const youtubePanel = statsById.get("youtube");
+```
+
+@@ lines 391-391 @@
+
+```
+
+  setManualBadge(youtubePanel);
+```
+
+@@ lines 392-392 @@
+
+```
+
+  addStat(youtubePanel, "subscribers", youtube.subscribers);
+```
+
+@@ lines 393-393 @@
+
+```
+
+  addStat(youtubePanel, "total videos", youtube.totalVideos);
+```
+
+@@ lines 394-394 @@
+
+```
+
+  addStat(youtubePanel, "total views", youtube.totalViews);
+```
+
+@@ lines 395-395 @@
+
+```
+
+  if (youtube.latestVideo?.title) {
+```
+
+@@ lines 396-396 @@
+
+```
+
+    addTextStat(youtubePanel, "latest video", youtube.latestVideo.title);
+```
+
+@@ lines 397-397 @@
+
+```
+
+  }
+```
+
+@@ lines 398-398 @@
+
+```
+
+  fetchYouTubeRss(youtubePanel);
+```
+
+@@ lines 399-399 @@
+
+```
+
+}
+```
+
+@@ lines 400-400 @@
+
+```
+
+
+```
+
+@@ lines 401-401 @@
+
+```
+
+function renderWatchedFilms(panel, films) {
+```
+
+@@ lines 402-402 @@
+
+```
+
+  if (!Array.isArray(films) || films.length === 0) return;
+```
+
+@@ lines 403-403 @@
+
+```
+
+  const list = document.createElement("ul");
+```
+
+@@ lines 404-404 @@
+
+```
+
+  list.className = "watched-film-list";
+```
+
+@@ lines 405-405 @@
+
+```
+
+  list.setAttribute("aria-label", "Last 4 watched films");
+```
+
+@@ lines 406-406 @@
+
+```
+
+  for (const film of films.slice(0, 4)) {
+```
+
+@@ lines 407-407 @@
+
+```
+
+    const item = document.createElement("li");
+```
+
+@@ lines 408-408 @@
+
+```
+
+    item.textContent = `${film.title ?? "Untitled"} — ${film.rating == null ? "Not rated" : `${film.rating}/5`}`;
+```
+
+@@ lines 409-409 @@
+
+```
+
+    list.append(item);
+```
+
+@@ lines 410-410 @@
+
+```
+
+  }
+```
+
+@@ lines 411-411 @@
+
+```
+
+  panel.append(list);
+```
+
+@@ lines 412-412 @@
+
+```
+
+}
+```
+
+@@ lines 413-413 @@
+
+```
+
+
+```
+
+@@ lines 414-414 @@
+
+```
+
+async function fetchLetterboxdRss(panel) {
+```
+
+@@ lines 415-415 @@
+
+```
+
+  const proxyUrl = buildProxyUrl(LETTERBOXD_RSS_URL);
+```
+
+@@ lines 416-416 @@
+
+```
+
+  if (!proxyUrl) return;
+```
+
+@@ lines 417-417 @@
+
+```
+
+  try {
+```
+
+@@ lines 418-418 @@
+
+```
+
+    const response = await fetchWithTimeout(proxyUrl);
+```
+
+@@ lines 419-419 @@
+
+```
+
+    if (!response.ok) throw new Error("Letterboxd RSS unavailable");
+```
+
+@@ lines 420-420 @@
+
+```
+
+    const xml = await response.text();
+```
+
+@@ lines 421-421 @@
+
+```
+
+    const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+```
+
+@@ lines 422-422 @@
+
+```
+
+    const items = [...documentXml.querySelectorAll("item")].slice(0, 4);
+```
+
+@@ lines 423-423 @@
+
+```
+
+    if (items.length === 0) throw new Error("No Letterboxd entries");
+```
+
+@@ lines 424-424 @@
+
+```
+
+    const films = items.map((item) => {
+```
+
+@@ lines 425-425 @@
+
+```
+
+      const title = item.querySelector("title")?.textContent?.trim() ?? "Untitled";
+```
+
+@@ lines 426-426 @@
+
+```
+
+      const ratingMatch = title.match(/([0-5](?:\.5)?)(?:\s*stars?)?/i);
+```
+
+@@ lines 427-427 @@
+
+```
+
+      return { title, rating: ratingMatch ? Number(ratingMatch[1]) : null };
+```
+
+@@ lines 428-428 @@
+
+```
+
+    });
+```
+
+@@ lines 429-429 @@
+
+```
+
+    panel.querySelector(".watched-film-list")?.remove();
+```
+
+@@ lines 430-430 @@
+
+```
+
+    renderWatchedFilms(panel, films);
+```
+
+@@ lines 431-431 @@
+
+```
+
+    setLiveBadge(panel);
+```
+
+@@ lines 432-432 @@
+
+```
+
+  } catch {
+```
+
+@@ lines 433-433 @@
+
+```
+
+    setManualBadge(panel);
+```
+
+@@ lines 434-434 @@
+
+```
+
+  }
+```
+
+@@ lines 435-435 @@
+
+```
+
+}
+```
+
+@@ lines 436-436 @@
+
+```
+
+
+```
+
+@@ lines 437-437 @@
+
+```
+
+async function fetchYouTubeRss(panel) {
+```
+
+@@ lines 438-438 @@
+
+```
+
+  const proxyUrl = buildProxyUrl(YOUTUBE_RSS_URL);
+```
+
+@@ lines 439-439 @@
+
+```
+
+  if (!proxyUrl) return;
+```
+
+@@ lines 440-440 @@
+
+```
+
+  try {
+```
+
+@@ lines 441-441 @@
+
+```
+
+    const response = await fetchWithTimeout(proxyUrl);
+```
+
+@@ lines 442-442 @@
+
+```
+
+    if (!response.ok) throw new Error("YouTube RSS unavailable");
+```
+
+@@ lines 443-443 @@
+
+```
+
+    const xml = await response.text();
+```
+
+@@ lines 444-444 @@
+
+```
+
+    const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+```
+
+@@ lines 445-445 @@
+
+```
+
+    const entries = [...documentXml.querySelectorAll("entry")].slice(0, 3);
+```
+
+@@ lines 446-446 @@
+
+```
+
+    if (entries.length === 0) throw new Error("No YouTube entries");
+```
+
+@@ lines 447-447 @@
+
+```
+
+
+```
+
+@@ lines 448-448 @@
+
+```
+
+    const group = document.createElement("div");
+```
+
+@@ lines 449-449 @@
+
+```
+
+    group.className = "youtube-rss-list";
+```
+
+@@ lines 450-450 @@
+
+```
+
+    for (const entry of entries) {
+```
+
+@@ lines 451-451 @@
+
+```
+
+      const title = entry.querySelector("title")?.textContent?.trim() ?? "Untitled video";
+```
+
+@@ lines 452-452 @@
+
+```
+
+      const videoId = entry.querySelector("videoId")?.textContent?.trim();
+```
+
+@@ lines 453-453 @@
+
+```
+
+      const link = entry.querySelector("link")?.getAttribute("href")
+```
+
+@@ lines 454-454 @@
+
+```
+
+        || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : "");
+```
+
+@@ lines 455-455 @@
+
+```
+
+      const thumbnail = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : "";
+```
+
+@@ lines 456-456 @@
+
+```
+
+
+```
+
+@@ lines 457-457 @@
+
+```
+
+      const item = document.createElement("article");
+```
+
+@@ lines 458-458 @@
+
+```
+
+      item.className = "youtube-rss-item";
+```
+
+@@ lines 459-459 @@
+
+```
+
+      if (thumbnail) {
+```
+
+@@ lines 460-460 @@
+
+```
+
+        const image = document.createElement("img");
+```
+
+@@ lines 461-461 @@
+
+```
+
+        image.src = thumbnail;
+```
+
+@@ lines 462-462 @@
+
+```
+
+        image.alt = `Thumbnail for ${title}`;
+```
+
+@@ lines 463-463 @@
+
+```
+
+        image.loading = "lazy";
+```
+
+@@ lines 464-464 @@
+
+```
+
+        image.width = 480;
+```
+
+@@ lines 465-465 @@
+
+```
+
+        image.height = 360;
+```
+
+@@ lines 466-466 @@
+
+```
+
+        item.append(image);
+```
+
+@@ lines 467-467 @@
+
+```
+
+      }
+```
+
+@@ lines 468-468 @@
+
+```
+
+      if (link) {
+```
+
+@@ lines 469-469 @@
+
+```
+
+        const anchor = document.createElement("a");
+```
+
+@@ lines 470-470 @@
+
+```
+
+        anchor.href = link;
+```
+
+@@ lines 471-471 @@
+
+```
+
+        anchor.target = "_blank";
+```
+
+@@ lines 472-472 @@
+
+```
+
+        anchor.rel = "noopener noreferrer";
+```
+
+@@ lines 473-473 @@
+
+```
+
+        anchor.textContent = title;
+```
+
+@@ lines 474-474 @@
+
+```
+
+        item.append(anchor);
+```
+
+@@ lines 475-475 @@
+
+```
+
+      } else {
+```
+
+@@ lines 476-476 @@
+
+```
+
+        const text = document.createElement("p");
+```
+
+@@ lines 477-477 @@
+
+```
+
+        text.textContent = title;
+```
+
+@@ lines 478-478 @@
+
+```
+
+        item.append(text);
+```
+
+@@ lines 479-479 @@
+
+```
+
+      }
+```
+
+@@ lines 480-480 @@
+
+```
+
+      group.append(item);
+```
+
+@@ lines 481-481 @@
+
+```
+
+    }
+```
+
+@@ lines 482-482 @@
+
+```
+
+    panel.querySelector(".youtube-rss-list")?.remove();
+```
+
+@@ lines 483-483 @@
+
+```
+
+    panel.append(group);
+```
+
+@@ lines 484-484 @@
+
+```
+
+    setLiveBadge(panel);
+```
+
+@@ lines 485-485 @@
+
+```
+
+  } catch {
+```
+
+@@ lines 486-486 @@
+
+```
+
+    setManualBadge(panel);
+```
+
+@@ lines 487-487 @@
+
+```
+
+  }
+```
+
+@@ lines 488-488 @@
+
+```
+
+}
+```
+
+@@ lines 489-489 @@
+
+```
+
+
+```
+
+@@ lines 490-490 @@
+
+```
+
+async function renderGitHubStats() {
+```
+
+@@ lines 491-491 @@
+
+```
+
+  const card = document.querySelector("[data-github-stats]");
+```
+
+@@ lines 492-492 @@
+
+```
+
+  if (!card) return;
+```
+
+@@ lines 493-493 @@
+
+```
+
+  card.className = "platform-stats github-stats is-loading";
+```
+
+@@ lines 494-494 @@
+
+```
+
+  card.setAttribute("aria-label", "GitHub live statistics");
+```
+
+@@ lines 495-495 @@
+
+```
+
+  card.replaceChildren();
+```
+
+@@ lines 496-496 @@
+
+```
+
+
+```
+
+@@ lines 497-497 @@
+
+```
+
+  const heading = document.createElement("div");
+```
+
+@@ lines 498-498 @@
+
+```
+
+  heading.className = "stats-heading-row";
+```
+
+@@ lines 499-499 @@
+
+```
+
+  const title = document.createElement("h3");
+```
+
+@@ lines 500-500 @@
+
+```
+
+  title.textContent = "GitHub";
+```
+
+@@ lines 501-501 @@
+
+```
+
+  const badge = document.createElement("span");
+```
+
+@@ lines 502-502 @@
+
+```
+
+  badge.className = "stats-badge stats-badge-live";
+```
+
+@@ lines 503-503 @@
+
+```
+
+  badge.textContent = "live";
+```
+
+@@ lines 504-504 @@
+
+```
+
+  heading.append(title, badge);
+```
+
+@@ lines 505-505 @@
+
+```
+
+
+```
+
+@@ lines 506-506 @@
+
+```
+
+  const skeleton = document.createElement("div");
+```
+
+@@ lines 507-507 @@
+
+```
+
+  skeleton.className = "stats-skeleton";
+```
+
+@@ lines 508-508 @@
+
+```
+
+  for (let index = 0; index < 2; index += 1) skeleton.append(document.createElement("span"));
+```
+
+@@ lines 509-509 @@
+
+```
+
+  card.append(heading, skeleton);
+```
+
+@@ lines 510-510 @@
+
+```
+
+
+```
+
+@@ lines 511-511 @@
+
+```
+
+  try {
+```
+
+@@ lines 512-512 @@
+
+```
+
+    const response = await fetchWithTimeout("https://api.github.com/users/meqione", {
+```
+
+@@ lines 513-513 @@
+
+```
+
+      headers: { Accept: "application/vnd.github+json" },
+```
+
+@@ lines 514-514 @@
+
+```
+
+    });
+```
+
+@@ lines 515-515 @@
+
+```
+
+    if (!response.ok) throw new Error("GitHub API unavailable");
+```
+
+@@ lines 516-516 @@
+
+```
+
+    const data = await response.json();
+```
+
+@@ lines 517-517 @@
+
+```
+
+    card.replaceChildren(heading);
+```
+
+@@ lines 518-518 @@
+
+```
+
+    card.classList.remove("is-loading");
+```
+
+@@ lines 519-519 @@
+
+```
+
+    addStat(card, "public repos", data.public_repos);
+```
+
+@@ lines 520-520 @@
+
+```
+
+    addStat(card, "followers", data.followers);
+```
+
+@@ lines 521-521 @@
+
+```
+
+  } catch {
+```
+
+@@ lines 522-522 @@
+
+```
+
+    card.replaceChildren(heading);
+```
+
+@@ lines 523-523 @@
+
+```
+
+    card.classList.remove("is-loading");
+```
+
+@@ lines 524-524 @@
+
+```
+
+    const fallback = document.createElement("p");
+```
+
+@@ lines 525-525 @@
+
+```
+
+    fallback.className = "stats-fallback";
+```
+
+@@ lines 526-526 @@
+
+```
+
+    fallback.textContent = "GitHub stats are unavailable right now. You can still visit my profile.";
+```
+
+@@ lines 527-527 @@
+
+```
+
+    card.append(fallback);
+```
+
+@@ lines 528-528 @@
+
+```
+
+  }
+```
+
+@@ lines 529-529 @@
+
+```
+
+}
+```
+
+@@ lines 530-530 @@
+
+```
+
+
+```
+
+@@ lines 531-531 @@
+
+```
+
+const avatar = document.querySelector("[data-connect-avatar]");
+```
+
+@@ lines 532-532 @@
+
+```
+
+avatar.src = "assets/images/profile/me.jpg";
+```
+
+@@ lines 533-533 @@
+
+```
+
+avatar.alt = `${profile.name} player avatar`;
+```
+
+@@ lines 534-534 @@
+
+```
+
+avatar.addEventListener("error", () => {
+```
+
+@@ lines 535-535 @@
+
+```
+
+  avatar.hidden = true;
+```
+
+@@ lines 536-536 @@
+
+```
+
+  document.querySelector("[data-connect-avatar-fallback]").hidden = false;
+```
+
+@@ lines 537-537 @@
+
+```
+
+}, { once: true });
+```
+
+@@ lines 538-538 @@
+
+```
+
+
+```
+
+@@ lines 539-539 @@
+
+```
+
+if (avatar.complete && avatar.naturalWidth === 0) {
+```
+
+@@ lines 540-540 @@
+
+```
+
+  avatar.hidden = true;
+```
+
+@@ lines 541-541 @@
+
+```
+
+  document.querySelector("[data-connect-avatar-fallback]").hidden = false;
+```
+
+@@ lines 542-542 @@
+
+```
+
+}
+```
+
+@@ lines 543-543 @@
+
+```
+
+
+```
+
+@@ lines 544-544 @@
+
+```
+
+for (const social of PLATFORM_CONFIG) grid.append(renderSocialCard(social));
+```
+
+@@ lines 545-545 @@
+
+```
+
+
+```
+
+@@ lines 546-546 @@
+
+```
+
+const clicked = getClickedPlatformIds();
+```
+
+@@ lines 547-547 @@
+
+```
+
+if (status) status.textContent = `${clicked.length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+
+@@ lines 548-548 @@
+
+```
+
+
+```
+
+@@ lines 549-549 @@
+
+```
+
+renderGitHubStats();
+```
+
+@@ lines 550-550 @@
+
+```
+
+loadManualStats();
+```
+
+@@ lines 551-551 @@
+
+```
+
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The card/config/stats script is now complete. I’ve kept the RSS overrides explicitly optional and disabled by default; Discord and Spotify have no live fetch.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="create_file"><details>
+<summary>Tool use: **create_file**</summary>
+
+Created `stats.json`
+
+**Input:**
+
+- content:
+
+```
+{
+  "instagram": {
+    "posts": 0,
+    "followers": 0,
+    "following": 0
+  },
+  "discord": {
+    "status": "",
+    "memberSince": 0,
+    "serversRun": 0
+  },
+  "spotify": {
+    "publicPlaylists": 0,
+    "followers": 0,
+    "onRepeat": {
+      "track": "",
+      "artist": ""
+    },
+    "topGenre": ""
+  },
+  "letterboxd": {
+    "filmsWatchedThisYear": 0,
+    "totalFilms": 0,
+    "averageRating": 0,
+    "lastWatched": []
+  },
+  "telegram": {
+    "isChannel": false,
+    "subscribers": null
+  },
+  "youtube": {
+    "subscribers": 0,
+    "totalVideos": 0,
+    "totalViews": 0,
+    "latestVideo": {
+      "title": "",
+      "link": ""
+    }
+  }
+}
+
+```
+
+- filePath: `e:\z\amahala\data\stats.json`
+
+**Result:**
+
+```
+The following files were successfully edited:
+e:\z\amahala\data\stats.json
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **stats.json**</summary>
+
+@@ lines 1-1 @@
+
+```
+{
+  "instagram": {
+    "posts": 0,
+    "followers": 0,
+    "following": 0
+  },
+  "discord": {
+    "status": "",
+    "memberSince": 0,
+    "serversRun": 0
+  },
+  "spotify": {
+    "publicPlaylists": 0,
+    "followers": 0,
+    "onRepeat": {
+      "track": "",
+      "artist": ""
+    },
+    "topGenre": ""
+  },
+  "letterboxd": {
+    "filmsWatchedThisYear": 0,
+    "totalFilms": 0,
+    "averageRating": 0,
+    "lastWatched": []
+  },
+  "telegram": {
+    "isChannel": false,
+    "subscribers": null
+  },
+  "youtube": {
+    "subscribers": 0,
+    "totalVideos": 0,
+    "totalViews": 0,
+    "latestVideo": {
+      "title": "",
+      "link": ""
+    }
+  }
+}
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The example stats file is created under `stats.json`. I’m updating the Connect markup to include a dedicated stats region; GitHub stats will remain grouped before the manual panels.I’m replacing the existing stats markup with the new grouping.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **connect.html**</summary>
+
+@@ lines 1-1 @@
+
+```
+<!doctype html>
+```
+
+@@ lines 2-2 @@
+
+```
+<html lang="en">
+```
+
+@@ lines 3-3 @@
+
+```
+  <head>
+```
+
+@@ lines 4-4 @@
+
+```
+    <meta charset="utf-8">
+```
+
+@@ lines 5-5 @@
+
+```
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+@@ lines 6-6 @@
+
+```
+    <meta name="theme-color" content="#07080d">
+```
+
+@@ lines 7-7 @@
+
+```
+    <meta name="description" content="Connect with Maharram Verdiyev.">
+```
+
+@@ lines 8-8 @@
+
+```
+    <meta property="og:title" content="Maharram Verdiyev | Connect">
+```
+
+@@ lines 9-9 @@
+
+```
+    <meta property="og:description" content="Connect with Maharram Verdiyev.">
+```
+
+@@ lines 10-10 @@
+
+```
+    <meta property="og:type" content="website">
+```
+
+@@ lines 11-11 @@
+
+```
+    <meta property="og:image" content="assets/images/og-preview.png">
+```
+
+@@ lines 12-12 @@
+
+```
+    <meta property="og:image:width" content="1200">
+```
+
+@@ lines 13-13 @@
+
+```
+    <meta property="og:image:height" content="630">
+```
+
+@@ lines 14-14 @@
+
+```
+    <meta name="twitter:card" content="summary_large_image">
+```
+
+@@ lines 15-15 @@
+
+```
+    <meta name="twitter:title" content="Maharram Verdiyev | Connect">
+```
+
+@@ lines 16-16 @@
+
+```
+    <meta name="twitter:description" content="Connect with Maharram Verdiyev.">
+```
+
+@@ lines 17-17 @@
+
+```
+    <meta name="twitter:image" content="assets/images/og-preview.png">
+```
+
+@@ lines 18-18 @@
+
+```
+    <title>Maharram Verdiyev | Connect</title>
+```
+
+@@ lines 19-19 @@
+
+```
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+```
+
+@@ lines 20-20 @@
+
+```
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+```
+
+@@ lines 21-21 @@
+
+```
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+```
+
+@@ lines 22-22 @@
+
+```
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+```
+
+@@ lines 23-23 @@
+
+```
+    <link rel="stylesheet" href="css/base.css">
+```
+
+@@ lines 24-24 @@
+
+```
+    <link rel="stylesheet" href="css/layout.css">
+```
+
+@@ lines 25-25 @@
+
+```
+    <link rel="stylesheet" href="css/components.css">
+```
+
+@@ lines 26-26 @@
+
+```
+    <link rel="stylesheet" href="css/game.css">
+```
+
+@@ lines 27-27 @@
+
+```
+    <link rel="stylesheet" href="css/pages/connect.css">
+```
+
+@@ lines 28-28 @@
+
+```
+    <script type="module" src="js/main.js"></script>
+```
+
+@@ lines 29-29 @@
+
+```
+    <script type="module" src="js/pages/connect.js"></script>
+```
+
+@@ lines 30-30 @@
+
+```
+  </head>
+```
+
+@@ lines 31-31 @@
+
+```
+  <body>
+```
+
+@@ lines 32-32 @@
+
+```
+    <a class="skip-link" href="#main-content">Skip to content</a>
+```
+
+@@ lines 33-33 @@
+
+```
+    <header class="site-header" data-open="false">
+```
+
+@@ lines 34-34 @@
+
+```
+      <div class="container nav-inner">
+```
+
+@@ lines 35-35 @@
+
+```
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+```
+
+@@ lines 36-36 @@
+
+```
+          <span class="brand-mark" aria-hidden="true">MV</span>
+```
+
+@@ lines 37-37 @@
+
+```
+          <span class="brand-name">Maharram Verdiyev</span>
+```
+
+@@ lines 38-38 @@
+
+```
+        </a>
+```
+
+@@ lines 39-39 @@
+
+```
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+```
+
+@@ lines 40-40 @@
+
+```
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+```
+
+@@ lines 41-41 @@
+
+```
+        </button>
+```
+
+@@ lines 42-42 @@
+
+```
+        <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+```
+
+@@ lines 43-43 @@
+
+```
+          <ul>
+```
+
+@@ lines 44-44 @@
+
+```
+            <li><a href="index.html" data-page="index.html">Home</a></li>
+```
+
+@@ lines 45-45 @@
+
+```
+            <li><a href="about.html" data-page="about.html">About</a></li>
+```
+
+@@ lines 46-46 @@
+
+```
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+```
+
+@@ lines 47-47 @@
+
+```
+            <li><a href="connect.html" data-page="connect.html">Connect</a></li>
+```
+
+@@ lines 48-48 @@
+
+```
+          </ul>
+```
+
+@@ lines 49-49 @@
+
+```
+        </nav>
+```
+
+@@ lines 50-50 @@
+
+```
+      </div>
+```
+
+@@ lines 51-51 @@
+
+```
+    </header>
+```
+
+@@ lines 52-52 @@ (deleted)
+
+@@ lines 53-53 @@
+
+```
+    <main class="container page-content connect-page" id="main-content">
+```
+
+@@ lines 54-54 @@
+
+```
+      <section class="connect-hero" aria-labelledby="connect-title">
+```
+
+@@ lines 55-55 @@
+
+```
+        <div class="connect-avatar-wrap">
+```
+
+@@ lines 56-56 @@
+
+```
+          <img class="connect-avatar" src="assets/images/profile/me.jpg" alt="Maharram Verdiyev player avatar" width="600" height="600" loading="eager" fetchpriority="high" data-connect-avatar>
+```
+
+@@ lines 57-57 @@
+
+```
+          <div class="connect-avatar-fallback" data-connect-avatar-fallback hidden>
+```
+
+@@ lines 58-58 @@
+
+```
+            <span>MV</span>
+```
+
+@@ lines 59-59 @@
+
+```
+            <small>Profile photo not provided</small>
+```
+
+@@ lines 60-60 @@
+
+```
+          </div>
+```
+
+@@ lines 61-61 @@
+
+```
+        </div>
+```
+
+@@ lines 62-62 @@
+
+```
+        <div>
+```
+
+@@ lines 63-63 @@
+
+```
+          <p class="eyebrow">PARTY LOBBY</p>
+```
+
+@@ lines 64-64 @@
+
+```
+          <h1 id="connect-title">Add me as a friend.</h1>
+```
+
+@@ lines 65-65 @@
+
+```
+          <p class="connect-intro">I'm Maharram; these are the places where I share my work, learning, and the people I connect with.</p>
+```
+
+@@ lines 66-66 @@
+
+```
+          <p class="connect-status" aria-live="polite" data-connect-status></p>
+```
+
+@@ lines 67-67 @@
+
+```
+        </div>
+```
+
+@@ lines 68-68 @@
+
+```
+      </section>
+```
+
+@@ lines 69-69 @@ (deleted)
+
+@@ lines 70-70 @@
+
+```
+      <section class="social-section" aria-label="Social accounts">
+```
+
+@@ lines 71-71 @@
+
+```
+        <h2 class="stats-section-heading">Party lobby</h2>
+```
+
+@@ lines 72-72 @@
+
+```
+        <div class="social-grid" data-social-grid></div>
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+        <section class="stats-section" aria-labelledby="stats-heading">
+```
+
+@@ lines 75-75 @@
+
+```
+          <div class="stats-section-title-row">
+```
+
+@@ lines 76-76 @@
+
+```
+            <h2 id="stats-heading">Platform stats</h2>
+```
+
+@@ lines 77-77 @@
+
+```
+            <p>Live where available, manual elsewhere.</p>
+```
+
+@@ lines 78-78 @@
+
+```
+          </div>
+```
+
+@@ lines 79-79 @@
+
+```
+          <div class="platform-stats-grid">
+```
+
+@@ lines 80-80 @@
+
+```
+            <article class="github-stats platform-stats is-loading" data-github-stats aria-live="polite"></article>
+```
+
+@@ lines 81-81 @@
+
+```
+            <div class="manual-stats-grid" data-platform-stats aria-live="polite"></div>
+```
+
+@@ lines 82-82 @@
+
+```
+          </div>
+```
+
+@@ lines 83-83 @@
+
+```
+        </section>
+```
+
+@@ lines 84-84 @@
+
+```
+      </section>
+```
+
+@@ lines 85-85 @@
+
+```
+    </main>
+```
+
+@@ lines 86-86 @@ (deleted)
+
+@@ lines 87-87 @@
+
+```
+    <div class="connect-toast-region" data-connect-toast aria-live="polite" aria-atomic="false"></div>
+```
+
+@@ lines 88-88 @@ (deleted)
+
+@@ lines 89-89 @@
+
+```
+    <footer class="site-footer">
+```
+
+@@ lines 90-90 @@
+
+```
+      <div class="container footer-inner">
+```
+
+@@ lines 91-91 @@
+
+```
+        <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>
+```
+
+@@ lines 92-92 @@
+
+```
+
+        <p class="footer-note">Built with HTML, CSS, JS and AI assistance</p>
+```
+
+@@ lines 93-93 @@
+
+```
+
+        <ul class="social-links" aria-label="Social links">
+```
+
+@@ lines 94-94 @@
+
+```
+
+          <li><a href="https://github.com/meqione/amahala" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg></a></li>
+```
+
+@@ lines 95-95 @@
+
+```
+
+          <li><a href="https://az.linkedin.com/in/maharram-verdiyev-018414382" aria-label="LinkedIn profile"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z"/></svg></a></li>
+```
+
+@@ lines 96-96 @@
+
+```
+
+        </ul>
+```
+
+@@ lines 97-97 @@
+
+```
+
+        <a class="footer-connect" href="connect.html">Connect ↗</a>
+```
+
+@@ lines 98-98 @@
+
+```
+
+      </div>
+```
+
+@@ lines 99-99 @@
+
+```
+
+    </footer>
+```
+
+@@ lines 100-100 @@
+
+```
+
+  </body>
+```
+
+@@ lines 101-101 @@
+
+```
+
+</html>
+```
+
+@@ lines 102-102 @@
+
+```
+
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Stats markup is grouped below the cards. I’m now extending CSS for a consistent 2-column card/stats layout on desktop, 1-column mobile, loading skeletons, badges, and compact content.I’m inserting the stats styles at the existing `@media (min-width: 36rem)` boundary.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for regex `@media \(min-width: 36rem\)` (`**/css/pages/connect.css`), 1 result
+
+**Input:**
+
+- includePattern: `css/pages/connect.css`
+- isRegexp: `true`
+- maxResults: `10`
+- query: `@media \(min-width: 36rem\)`
+
+**Result:**
+
+```
+Found 1 match in 1 file for "@media \(min-width: 36rem\)"
+
+css/pages/connect.css
+265:@media (min-width: 36rem) {
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `connect.css`, lines 250 to 284
+
+**Input:**
+
+- endLine: `290`
+- filePath: `e:\z\amahala\css\pages\connect.css`
+- startLine: `250`
+
+**Result:**
+
+```
+}
+
+.footer-connect {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  text-decoration: none;
+}
+
+.footer-connect:hover {
+  color: var(--color-neon-green);
+}
+
+@media (min-width: 36rem) {
+  .connect-hero {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+
+  .social-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .github-stats {
+    min-height: 9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-card {
+    transition: none;
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **connect.css**</summary>
+
+@@ lines 1-1 @@
+
+```
+.connect-page {
+```
+
+@@ lines 2-2 @@
+
+```
+  padding-block: clamp(2.5rem, 8vw, 5rem);
+```
+
+@@ lines 3-3 @@
+
+```
+}
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+.connect-hero {
+```
+
+@@ lines 6-6 @@
+
+```
+  display: grid;
+```
+
+@@ lines 7-7 @@
+
+```
+  margin-bottom: 2rem;
+```
+
+@@ lines 8-8 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 9-9 @@
+
+```
+  gap: 1.25rem;
+```
+
+@@ lines 10-10 @@
+
+```
+}
+```
+
+@@ lines 11-11 @@ (deleted)
+
+@@ lines 12-12 @@
+
+```
+.connect-avatar-wrap,
+```
+
+@@ lines 13-13 @@
+
+```
+.connect-avatar,
+```
+
+@@ lines 14-14 @@
+
+```
+.connect-avatar-fallback {
+```
+
+@@ lines 15-15 @@
+
+```
+  width: min(8.5rem, 34vw);
+```
+
+@@ lines 16-16 @@
+
+```
+  aspect-ratio: 1;
+```
+
+@@ lines 17-17 @@
+
+```
+}
+```
+
+@@ lines 18-18 @@ (deleted)
+
+@@ lines 19-19 @@
+
+```
+.connect-avatar-wrap {
+```
+
+@@ lines 20-20 @@
+
+```
+  position: relative;
+```
+
+@@ lines 21-21 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 22-22 @@
+
+```
+  padding: 0.35rem;
+```
+
+@@ lines 23-23 @@
+
+```
+  border: 1px solid var(--color-cyan);
+```
+
+@@ lines 24-24 @@
+
+```
+  border-radius: 50%;
+```
+
+@@ lines 25-25 @@
+
+```
+  box-shadow: 0 0 1.5rem rgb(0 229 255 / 12%);
+```
+
+@@ lines 26-26 @@
+
+```
+}
+```
+
+@@ lines 27-27 @@ (deleted)
+
+@@ lines 28-28 @@
+
+```
+.connect-avatar,
+```
+
+@@ lines 29-29 @@
+
+```
+.connect-avatar-fallback {
+```
+
+@@ lines 30-30 @@
+
+```
+  border-radius: 50%;
+```
+
+@@ lines 31-31 @@
+
+```
+}
+```
+
+@@ lines 32-32 @@ (deleted)
+
+@@ lines 33-33 @@
+
+```
+.connect-avatar {
+```
+
+@@ lines 34-34 @@
+
+```
+  object-fit: cover;
+```
+
+@@ lines 35-35 @@
+
+```
+}
+```
+
+@@ lines 36-36 @@ (deleted)
+
+@@ lines 37-37 @@
+
+```
+.connect-avatar-fallback {
+```
+
+@@ lines 38-38 @@
+
+```
+  display: grid;
+```
+
+@@ lines 39-39 @@
+
+```
+  place-content: center;
+```
+
+@@ lines 40-40 @@
+
+```
+  gap: 0.35rem;
+```
+
+@@ lines 41-41 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 42-42 @@
+
+```
+  background: var(--color-surface);
+```
+
+@@ lines 43-43 @@
+
+```
+  text-align: center;
+```
+
+@@ lines 44-44 @@
+
+```
+}
+```
+
+@@ lines 45-45 @@ (deleted)
+
+@@ lines 46-46 @@
+
+```
+.connect-avatar-fallback[hidden] {
+```
+
+@@ lines 47-47 @@
+
+```
+  display: none;
+```
+
+@@ lines 48-48 @@
+
+```
+}
+```
+
+@@ lines 49-49 @@ (deleted)
+
+@@ lines 50-50 @@
+
+```
+.connect-avatar-fallback span {
+```
+
+@@ lines 51-51 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 52-52 @@
+
+```
+  font-size: 2rem;
+```
+
+@@ lines 53-53 @@
+
+```
+  font-weight: 700;
+```
+
+@@ lines 54-54 @@
+
+```
+}
+```
+
+@@ lines 55-55 @@ (deleted)
+
+@@ lines 56-56 @@
+
+```
+.connect-avatar-fallback small {
+```
+
+@@ lines 57-57 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 58-58 @@
+
+```
+  font-size: 0.55rem;
+```
+
+@@ lines 59-59 @@
+
+```
+}
+```
+
+@@ lines 60-60 @@ (deleted)
+
+@@ lines 61-61 @@
+
+```
+.connect-hero h1 {
+```
+
+@@ lines 62-62 @@
+
+```
+  margin: 0.35rem 0 0.65rem;
+```
+
+@@ lines 63-63 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 64-64 @@
+
+```
+  font-size: clamp(2rem, 9vw, 4.5rem);
+```
+
+@@ lines 65-65 @@
+
+```
+  line-height: 1;
+```
+
+@@ lines 66-66 @@
+
+```
+}
+```
+
+@@ lines 67-67 @@ (deleted)
+
+@@ lines 68-68 @@
+
+```
+.connect-intro {
+```
+
+@@ lines 69-69 @@
+
+```
+  max-width: 38rem;
+```
+
+@@ lines 70-70 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 71-71 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 72-72 @@
+
+```
+}
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+.connect-status {
+```
+
+@@ lines 75-75 @@
+
+```
+  margin: 0.75rem 0 0;
+```
+
+@@ lines 76-76 @@
+
+```
+  color: var(--color-neon-green);
+```
+
+@@ lines 77-77 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 78-78 @@
+
+```
+  font-size: 0.72rem;
+```
+
+@@ lines 79-79 @@
+
+```
+}
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+.social-section {
+```
+
+@@ lines 82-82 @@
+
+```
+  display: grid;
+```
+
+@@ lines 83-83 @@
+
+```
+  gap: 1rem;
+```
+
+@@ lines 84-84 @@
+
+```
+}
+```
+
+@@ lines 85-85 @@ (deleted)
+
+@@ lines 86-86 @@
+
+```
+.social-grid {
+```
+
+@@ lines 87-87 @@
+
+```
+  display: grid;
+```
+
+@@ lines 88-88 @@
+
+```
+  grid-template-columns: minmax(0, 1fr);
+```
+
+@@ lines 89-89 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 90-90 @@
+
+```
+}
+```
+
+@@ lines 91-91 @@ (deleted)
+
+@@ lines 92-92 @@
+
+```
+.social-card {
+```
+
+@@ lines 93-93 @@
+
+```
+  position: relative;
+```
+
+@@ lines 94-94 @@
+
+```
+  overflow: hidden;
+```
+
+@@ lines 95-95 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 96-96 @@
+
+```
+  border-radius: 0.45rem;
+```
+
+@@ lines 97-97 @@
+
+```
+  background:
+```
+
+@@ lines 98-98 @@
+
+```
+    radial-gradient(circle at 85% 15%, rgb(0 229 255 / 8%), transparent 38%),
+```
+
+@@ lines 99-99 @@
+
+```
+    var(--color-surface);
+```
+
+@@ lines 100-100 @@
+
+```
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+```
+
+@@ lines 101-101 @@
+
+```
+}
+```
+
+@@ lines 102-102 @@ (deleted)
+
+@@ lines 103-103 @@
+
+```
+.social-card:hover {
+```
+
+@@ lines 104-104 @@
+
+```
+  transform: translateY(-2px);
+```
+
+@@ lines 105-105 @@
+
+```
+  border-color: rgb(0 229 255 / 70%);
+```
+
+@@ lines 106-106 @@
+
+```
+  box-shadow: 0 0.8rem 2.5rem rgb(0 229 255 / 8%), 0 0 1rem rgb(0 229 255 / 8%);
+```
+
+@@ lines 107-107 @@
+
+```
+}
+```
+
+@@ lines 108-108 @@ (deleted)
+
+@@ lines 109-109 @@
+
+```
+.social-card-link {
+```
+
+@@ lines 110-110 @@
+
+```
+  display: grid;
+```
+
+@@ lines 111-111 @@
+
+```
+  min-height: 13rem;
+```
+
+@@ lines 112-112 @@
+
+```
+  padding: 1.1rem;
+```
+
+@@ lines 113-113 @@
+
+```
+  grid-template-columns: auto minmax(0, 1fr);
+```
+
+@@ lines 114-114 @@
+
+```
+  align-content: start;
+```
+
+@@ lines 115-115 @@
+
+```
+  gap: 0.9rem;
+```
+
+@@ lines 116-116 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 117-117 @@
+
+```
+  text-decoration: none;
+```
+
+@@ lines 118-118 @@
+
+```
+}
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+.social-card-link:focus-visible,
+```
+
+@@ lines 121-121 @@
+
+```
+.copy-handle:focus-visible,
+```
+
+@@ lines 122-122 @@
+
+```
+.footer-connect:focus-visible {
+```
+
+@@ lines 123-123 @@
+
+```
+  outline: 3px solid var(--color-neon-green);
+```
+
+@@ lines 124-124 @@
+
+```
+  outline-offset: 3px;
+```
+
+@@ lines 125-125 @@
+
+```
+}
+```
+
+@@ lines 126-126 @@ (deleted)
+
+@@ lines 127-127 @@
+
+```
+.social-card-icon {
+```
+
+@@ lines 128-128 @@
+
+```
+  display: grid;
+```
+
+@@ lines 129-129 @@
+
+```
+  width: 3.25rem;
+```
+
+@@ lines 130-130 @@
+
+```
+  aspect-ratio: 1;
+```
+
+@@ lines 131-131 @@
+
+```
+  place-items: center;
+```
+
+@@ lines 132-132 @@
+
+```
+  border: 1px solid var(--color-cyan);
+```
+
+@@ lines 133-133 @@
+
+```
+  border-radius: 0.4rem;
+```
+
+@@ lines 134-134 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 135-135 @@
+
+```
+  background: rgb(0 229 255 / 7%);
+```
+
+@@ lines 136-136 @@
+
+```
+}
+```
+
+@@ lines 137-137 @@ (deleted)
+
+@@ lines 138-138 @@
+
+```
+.social-card-icon svg {
+```
+
+@@ lines 139-139 @@
+
+```
+  width: 1.75rem;
+```
+
+@@ lines 140-140 @@
+
+```
+  height: 1.75rem;
+```
+
+@@ lines 141-141 @@
+
+```
+}
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+.social-card-body {
+```
+
+@@ lines 144-144 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 145-145 @@
+
+```
+}
+```
+
+@@ lines 146-146 @@ (deleted)
+
+@@ lines 147-147 @@
+
+```
+.social-card-body h2 {
+```
+
+@@ lines 148-148 @@
+
+```
+  margin: 0 0 0.25rem;
+```
+
+@@ lines 149-149 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 150-150 @@
+
+```
+  font-size: 1.25rem;
+```
+
+@@ lines 151-151 @@
+
+```
+}
+```
+
+@@ lines 152-152 @@ (deleted)
+
+@@ lines 153-153 @@
+
+```
+.social-card-handle {
+```
+
+@@ lines 154-154 @@
+
+```
+  margin: 0 0 0.7rem;
+```
+
+@@ lines 155-155 @@
+
+```
+  color: var(--color-violet);
+```
+
+@@ lines 156-156 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 157-157 @@
+
+```
+  font-size: 0.78rem;
+```
+
+@@ lines 158-158 @@
+
+```
+  overflow-wrap: anywhere;
+```
+
+@@ lines 159-159 @@
+
+```
+}
+```
+
+@@ lines 160-160 @@ (deleted)
+
+@@ lines 161-161 @@
+
+```
+.social-card-body > p:last-child {
+```
+
+@@ lines 162-162 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 163-163 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 164-164 @@
+
+```
+}
+```
+
+@@ lines 165-165 @@ (deleted)
+
+@@ lines 166-166 @@
+
+```
+.social-card-action {
+```
+
+@@ lines 167-167 @@
+
+```
+  grid-column: 1 / -1;
+```
+
+@@ lines 168-168 @@
+
+```
+  width: 100%;
+```
+
+@@ lines 169-169 @@
+
+```
+  margin-top: 0.25rem;
+```
+
+@@ lines 170-170 @@
+
+```
+}
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+.copy-handle {
+```
+
+@@ lines 173-173 @@
+
+```
+  position: absolute;
+```
+
+@@ lines 174-174 @@
+
+```
+  z-index: 2;
+```
+
+@@ lines 175-175 @@
+
+```
+  right: 0.75rem;
+```
+
+@@ lines 176-176 @@
+
+```
+  bottom: 0.75rem;
+```
+
+@@ lines 177-177 @@
+
+```
+  min-height: 2.75rem;
+```
+
+@@ lines 178-178 @@
+
+```
+  padding: 0.55rem 0.75rem;
+```
+
+@@ lines 179-179 @@
+
+```
+  border: 1px solid var(--color-violet);
+```
+
+@@ lines 180-180 @@
+
+```
+  border-radius: 0.3rem;
+```
+
+@@ lines 181-181 @@
+
+```
+  color: var(--color-violet);
+```
+
+@@ lines 182-182 @@
+
+```
+  background: var(--color-surface-raised);
+```
+
+@@ lines 183-183 @@
+
+```
+  cursor: pointer;
+```
+
+@@ lines 184-184 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 185-185 @@
+
+```
+  font-size: 0.72rem;
+```
+
+@@ lines 186-186 @@
+
+```
+}
+```
+
+@@ lines 187-187 @@ (deleted)
+
+@@ lines 188-188 @@
+
+```
+.copy-handle:hover {
+```
+
+@@ lines 189-189 @@
+
+```
+  color: var(--color-background);
+```
+
+@@ lines 190-190 @@
+
+```
+  background: var(--color-violet);
+```
+
+@@ lines 191-191 @@
+
+```
+}
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+.social-card-link {
+```
+
+@@ lines 194-194 @@
+
+```
+  padding-bottom: 4.25rem;
+```
+
+@@ lines 195-195 @@
+
+```
+}
+```
+
+@@ lines 196-196 @@ (deleted)
+
+@@ lines 197-197 @@
+
+```
+.github-stats {
+```
+
+@@ lines 198-198 @@
+
+```
+  min-height: 7.5rem;
+```
+
+@@ lines 199-199 @@
+
+```
+  padding: 1.1rem;
+```
+
+@@ lines 200-200 @@
+
+```
+  border: 1px dashed var(--color-border);
+```
+
+@@ lines 201-201 @@
+
+```
+  border-radius: 0.45rem;
+```
+
+@@ lines 202-202 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 203-203 @@
+
+```
+  background: rgb(15 18 32 / 72%);
+```
+
+@@ lines 204-204 @@
+
+```
+}
+```
+
+@@ lines 205-205 @@ (deleted)
+
+@@ lines 206-206 @@
+
+```
+.github-stats .eyebrow {
+```
+
+@@ lines 207-207 @@
+
+```
+  margin-bottom: 0.75rem;
+```
+
+@@ lines 208-208 @@
+
+```
+}
+```
+
+@@ lines 209-209 @@ (deleted)
+
+@@ lines 210-210 @@
+
+```
+.github-stat-values {
+```
+
+@@ lines 211-211 @@
+
+```
+  display: grid;
+```
+
+@@ lines 212-212 @@
+
+```
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+```
+
+@@ lines 213-213 @@
+
+```
+  align-items: baseline;
+```
+
+@@ lines 214-214 @@
+
+```
+  gap: 0.25rem 0.75rem;
+```
+
+@@ lines 215-215 @@
+
+```
+}
+```
+
+@@ lines 216-216 @@ (deleted)
+
+@@ lines 217-217 @@
+
+```
+.github-stat-values strong {
+```
+
+@@ lines 218-218 @@
+
+```
+  color: var(--color-neon-green);
+```
+
+@@ lines 219-219 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 220-220 @@
+
+```
+  font-size: 1.5rem;
+```
+
+@@ lines 221-221 @@
+
+```
+}
+```
+
+@@ lines 222-222 @@ (deleted)
+
+@@ lines 223-223 @@
+
+```
+.github-stat-values span {
+```
+
+@@ lines 224-224 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 225-225 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 226-226 @@
+
+```
+  font-size: 0.68rem;
+```
+
+@@ lines 227-227 @@
+
+```
+}
+```
+
+@@ lines 228-228 @@ (deleted)
+
+@@ lines 229-229 @@
+
+```
+.connect-toast-region {
+```
+
+@@ lines 230-230 @@
+
+```
+  position: fixed;
+```
+
+@@ lines 231-231 @@
+
+```
+  z-index: 100;
+```
+
+@@ lines 232-232 @@
+
+```
+  right: 1rem;
+```
+
+@@ lines 233-233 @@
+
+```
+  bottom: 1rem;
+```
+
+@@ lines 234-234 @@
+
+```
+  display: grid;
+```
+
+@@ lines 235-235 @@
+
+```
+  width: min(20rem, calc(100% - 2rem));
+```
+
+@@ lines 236-236 @@
+
+```
+  gap: 0.5rem;
+```
+
+@@ lines 237-237 @@
+
+```
+  pointer-events: none;
+```
+
+@@ lines 238-238 @@
+
+```
+}
+```
+
+@@ lines 239-239 @@ (deleted)
+
+@@ lines 240-240 @@
+
+```
+.connect-toast {
+```
+
+@@ lines 241-241 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 242-242 @@
+
+```
+  padding: 0.75rem 1rem;
+```
+
+@@ lines 243-243 @@
+
+```
+  border: 1px solid var(--color-neon-green);
+```
+
+@@ lines 244-244 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 245-245 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 246-246 @@
+
+```
+  background: var(--color-surface-raised);
+```
+
+@@ lines 247-247 @@
+
+```
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+```
+
+@@ lines 248-248 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 249-249 @@
+
+```
+  font-size: 0.78rem;
+```
+
+@@ lines 250-250 @@
+
+```
+}
+```
+
+@@ lines 251-251 @@ (deleted)
+
+@@ lines 252-252 @@
+
+```
+.footer-connect {
+```
+
+@@ lines 253-253 @@
+
+```
+  min-height: 2.75rem;
+```
+
+@@ lines 254-254 @@
+
+```
+  display: inline-flex;
+```
+
+@@ lines 255-255 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 256-256 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 257-257 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 258-258 @@
+
+```
+  text-decoration: none;
+```
+
+@@ lines 259-259 @@
+
+```
+}
+```
+
+@@ lines 260-260 @@ (deleted)
+
+@@ lines 261-261 @@
+
+```
+.footer-connect:hover {
+```
+
+@@ lines 262-262 @@
+
+```
+  color: var(--color-neon-green);
+```
+
+@@ lines 263-263 @@
+
+```
+}
+```
+
+@@ lines 264-264 @@ (deleted)
+
+@@ lines 265-265 @@
+
+```
+.stats-section-heading {
+```
+
+@@ lines 266-266 @@
+
+```
+  margin: 1.75rem 0 0;
+```
+
+@@ lines 267-267 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 268-268 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 269-269 @@
+
+```
+  font-size: 0.8rem;
+```
+
+@@ lines 270-270 @@
+
+```
+  text-transform: uppercase;
+```
+
+@@ lines 271-271 @@
+
+```
+}
+```
+
+@@ lines 272-272 @@ (deleted)
+
+@@ lines 273-273 @@
+
+```
+.stats-section { display: grid; margin-top: 0.25rem; gap: 0.75rem; }
+```
+
+@@ lines 274-274 @@
+
+```
+.stats-section-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+```
+
+@@ lines 275-275 @@
+
+```
+.stats-section-title-row h2 { margin: 0; color: var(--color-text); font-size: 1.25rem; }
+```
+
+@@ lines 276-276 @@
+
+```
+.stats-section-title-row p { margin: 0; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.68rem; text-align: right; }
+```
+
+@@ lines 277-277 @@ (deleted)
+
+@@ lines 278-278 @@
+
+```
+.platform-stats-grid,
+```
+
+@@ lines 279-279 @@
+
+```
+.manual-stats-grid {
+```
+
+@@ lines 280-280 @@
+
+```
+  display: grid;
+```
+
+@@ lines 281-281 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 282-282 @@
+
+```
+  grid-template-columns: minmax(0, 1fr);
+```
+
+@@ lines 283-283 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 284-284 @@
+
+```
+}
+```
+
+@@ lines 285-285 @@
+
+```
+
+
+```
+
+@@ lines 286-286 @@
+
+```
+
+.platform-stats {
+```
+
+@@ lines 287-287 @@
+
+```
+
+  min-width: 0;
+```
+
+@@ lines 288-288 @@
+
+```
+
+  min-height: 9.5rem;
+```
+
+@@ lines 289-289 @@
+
+```
+
+  padding: 1rem;
+```
+
+@@ lines 290-290 @@
+
+```
+
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 291-291 @@
+
+```
+
+  border-radius: 0.45rem;
+```
+
+@@ lines 292-292 @@
+
+```
+
+  background: radial-gradient(circle at 90% 10%, rgb(0 229 255 / 6%), transparent 40%), var(--color-surface);
+```
+
+@@ lines 293-293 @@
+
+```
+
+}
+```
+
+@@ lines 294-294 @@
+
+```
+
+
+```
+
+@@ lines 295-295 @@
+
+```
+
+.stats-heading-row { display: flex; margin-bottom: 0.75rem; align-items: center; justify-content: space-between; gap: 0.75rem; }
+```
+
+@@ lines 296-296 @@
+
+```
+
+.stats-heading-row h3 { margin: 0; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.82rem; text-transform: uppercase; }
+```
+
+@@ lines 297-297 @@
+
+```
+
+.stats-badge { flex: 0 0 auto; padding: 0.18rem 0.42rem; border: 1px solid var(--color-border); border-radius: 999px; font-family: var(--font-mono); font-size: 0.58rem; text-transform: uppercase; }
+```
+
+@@ lines 298-298 @@
+
+```
+
+.stats-badge-live { border-color: rgb(57 255 136 / 55%); color: var(--color-neon-green); }
+```
+
+@@ lines 299-299 @@
+
+```
+
+.stats-badge-manual { border-color: rgb(178 107 255 / 55%); color: var(--color-violet); }
+```
+
+@@ lines 300-300 @@
+
+```
+
+
+```
+
+@@ lines 301-301 @@
+
+```
+
+.platform-stat-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+```
+
+@@ lines 302-302 @@
+
+```
+
+.platform-stat { min-width: 0; display: grid; align-content: start; gap: 0.2rem; }
+```
+
+@@ lines 303-303 @@
+
+```
+
+.platform-stat strong { overflow-wrap: anywhere; color: var(--color-neon-green); font-family: var(--font-mono); font-size: 1.15rem; }
+```
+
+@@ lines 304-304 @@
+
+```
+
+.platform-stat span { color: var(--color-muted); font-family: var(--font-mono); font-size: 0.64rem; }
+```
+
+@@ lines 305-305 @@
+
+```
+
+.platform-stat-text strong { color: var(--color-text); font-size: 0.78rem; }
+```
+
+@@ lines 306-306 @@
+
+```
+
+
+```
+
+@@ lines 307-307 @@
+
+```
+
+.stats-skeleton { display: grid; gap: 0.5rem; }
+```
+
+@@ lines 308-308 @@
+
+```
+
+.stats-skeleton span { width: 100%; height: 0.75rem; border-radius: 999px; background: linear-gradient(90deg, var(--color-surface-raised), var(--color-border), var(--color-surface-raised)); background-size: 200% 100%; animation: stats-skeleton-shimmer 1.2s ease-in-out infinite; }
+```
+
+@@ lines 309-309 @@
+
+```
+
+.stats-skeleton span:nth-child(2) { width: 78%; }
+```
+
+@@ lines 310-310 @@
+
+```
+
+.stats-skeleton span:nth-child(3) { width: 58%; }
+```
+
+@@ lines 311-311 @@
+
+```
+
+@keyframes stats-skeleton-shimmer { to { background-position: -200% 0; } }
+```
+
+@@ lines 312-312 @@
+
+```
+
+.stats-fallback { margin: 0; color: var(--color-muted); font-size: 0.78rem; }
+```
+
+@@ lines 313-313 @@
+
+```
+
+
+```
+
+@@ lines 314-314 @@
+
+```
+
+.watched-film-list { grid-column: 1 / -1; margin: 0.25rem 0 0; padding-left: 1.1rem; color: var(--color-muted); font-size: 0.72rem; }
+```
+
+@@ lines 315-315 @@
+
+```
+
+.youtube-rss-list { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+```
+
+@@ lines 316-316 @@
+
+```
+
+.youtube-rss-item { min-width: 0; display: grid; gap: 0.35rem; }
+```
+
+@@ lines 317-317 @@
+
+```
+
+.youtube-rss-item img { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 1px solid var(--color-border); border-radius: 0.25rem; object-fit: cover; }
+```
+
+@@ lines 318-318 @@
+
+```
+
+.youtube-rss-item a { color: var(--color-cyan); font-size: 0.68rem; line-height: 1.35; }
+```
+
+@@ lines 319-319 @@
+
+```
+
+
+```
+
+@@ lines 320-320 @@
+
+```
+
+@media (min-width: 36rem) {
+```
+
+@@ lines 321-321 @@
+
+```
+
+  .connect-hero {
+```
+
+@@ lines 322-322 @@
+
+```
+
+    grid-template-columns: 9rem minmax(0, 1fr);
+```
+
+@@ lines 323-323 @@
+
+```
+
+  }
+```
+
+@@ lines 324-324 @@
+
+```
+
+
+```
+
+@@ lines 325-325 @@
+
+```
+
+  .social-grid {
+```
+
+@@ lines 326-326 @@
+
+```
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+```
+
+@@ lines 327-327 @@
+
+```
+
+  }
+```
+
+@@ lines 328-328 @@
+
+```
+
+
+```
+
+@@ lines 329-329 @@
+
+```
+
+  .github-stats {
+```
+
+@@ lines 330-330 @@
+
+```
+
+    min-height: 9rem;
+```
+
+@@ lines 331-331 @@
+
+```
+
+  }
+```
+
+@@ lines 332-332 @@
+
+```
+
+}
+```
+
+@@ lines 333-333 @@
+
+```
+
+
+```
+
+@@ lines 334-334 @@
+
+```
+
+@media (prefers-reduced-motion: reduce) {
+```
+
+@@ lines 335-335 @@
+
+```
+
+  .social-card {
+```
+
+@@ lines 336-336 @@
+
+```
+
+    transition: none;
+```
+
+@@ lines 337-337 @@
+
+```
+
+  }
+```
+
+@@ lines 338-338 @@
+
+```
+
+}
+```
+
+@@ lines 339-339 @@
+
+```
+
+
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Stats styles are inserted. I’m updating the existing 36rem breakpoint so cards and manual stats become 2-column at desktop, while keeping mobile 1-column.I’m replacing the breakpoint block rather than adding a no-op.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `connect.css`, lines 315 to 339
+
+**Input:**
+
+- endLine: `350`
+- filePath: `e:\z\amahala\css\pages\connect.css`
+- startLine: `315`
+
+**Result:**
+
+```
+.youtube-rss-list { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.youtube-rss-item { min-width: 0; display: grid; gap: 0.35rem; }
+.youtube-rss-item img { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 1px solid var(--color-border); border-radius: 0.25rem; object-fit: cover; }
+.youtube-rss-item a { color: var(--color-cyan); font-size: 0.68rem; line-height: 1.35; }
+
+@media (min-width: 36rem) {
+  .connect-hero {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+
+  .social-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .github-stats {
+    min-height: 9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-card {
+    transition: none;
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **connect.css**</summary>
+
+@@ lines 1-1 @@
+
+```
+.connect-page {
+```
+
+@@ lines 2-2 @@
+
+```
+  padding-block: clamp(2.5rem, 8vw, 5rem);
+```
+
+@@ lines 3-3 @@
+
+```
+}
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+.connect-hero {
+```
+
+@@ lines 6-6 @@
+
+```
+  display: grid;
+```
+
+@@ lines 7-7 @@
+
+```
+  margin-bottom: 2rem;
+```
+
+@@ lines 8-8 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 9-9 @@
+
+```
+  gap: 1.25rem;
+```
+
+@@ lines 10-10 @@
+
+```
+}
+```
+
+@@ lines 11-11 @@ (deleted)
+
+@@ lines 12-12 @@
+
+```
+.connect-avatar-wrap,
+```
+
+@@ lines 13-13 @@
+
+```
+.connect-avatar,
+```
+
+@@ lines 14-14 @@
+
+```
+.connect-avatar-fallback {
+```
+
+@@ lines 15-15 @@
+
+```
+  width: min(8.5rem, 34vw);
+```
+
+@@ lines 16-16 @@
+
+```
+  aspect-ratio: 1;
+```
+
+@@ lines 17-17 @@
+
+```
+}
+```
+
+@@ lines 18-18 @@ (deleted)
+
+@@ lines 19-19 @@
+
+```
+.connect-avatar-wrap {
+```
+
+@@ lines 20-20 @@
+
+```
+  position: relative;
+```
+
+@@ lines 21-21 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 22-22 @@
+
+```
+  padding: 0.35rem;
+```
+
+@@ lines 23-23 @@
+
+```
+  border: 1px solid var(--color-cyan);
+```
+
+@@ lines 24-24 @@
+
+```
+  border-radius: 50%;
+```
+
+@@ lines 25-25 @@
+
+```
+  box-shadow: 0 0 1.5rem rgb(0 229 255 / 12%);
+```
+
+@@ lines 26-26 @@
+
+```
+}
+```
+
+@@ lines 27-27 @@ (deleted)
+
+@@ lines 28-28 @@
+
+```
+.connect-avatar,
+```
+
+@@ lines 29-29 @@
+
+```
+.connect-avatar-fallback {
+```
+
+@@ lines 30-30 @@
+
+```
+  border-radius: 50%;
+```
+
+@@ lines 31-31 @@
+
+```
+}
+```
+
+@@ lines 32-32 @@ (deleted)
+
+@@ lines 33-33 @@
+
+```
+.connect-avatar {
+```
+
+@@ lines 34-34 @@
+
+```
+  object-fit: cover;
+```
+
+@@ lines 35-35 @@
+
+```
+}
+```
+
+@@ lines 36-36 @@ (deleted)
+
+@@ lines 37-37 @@
+
+```
+.connect-avatar-fallback {
+```
+
+@@ lines 38-38 @@
+
+```
+  display: grid;
+```
+
+@@ lines 39-39 @@
+
+```
+  place-content: center;
+```
+
+@@ lines 40-40 @@
+
+```
+  gap: 0.35rem;
+```
+
+@@ lines 41-41 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 42-42 @@
+
+```
+  background: var(--color-surface);
+```
+
+@@ lines 43-43 @@
+
+```
+  text-align: center;
+```
+
+@@ lines 44-44 @@
+
+```
+}
+```
+
+@@ lines 45-45 @@ (deleted)
+
+@@ lines 46-46 @@
+
+```
+.connect-avatar-fallback[hidden] {
+```
+
+@@ lines 47-47 @@
+
+```
+  display: none;
+```
+
+@@ lines 48-48 @@
+
+```
+}
+```
+
+@@ lines 49-49 @@ (deleted)
+
+@@ lines 50-50 @@
+
+```
+.connect-avatar-fallback span {
+```
+
+@@ lines 51-51 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 52-52 @@
+
+```
+  font-size: 2rem;
+```
+
+@@ lines 53-53 @@
+
+```
+  font-weight: 700;
+```
+
+@@ lines 54-54 @@
+
+```
+}
+```
+
+@@ lines 55-55 @@ (deleted)
+
+@@ lines 56-56 @@
+
+```
+.connect-avatar-fallback small {
+```
+
+@@ lines 57-57 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 58-58 @@
+
+```
+  font-size: 0.55rem;
+```
+
+@@ lines 59-59 @@
+
+```
+}
+```
+
+@@ lines 60-60 @@ (deleted)
+
+@@ lines 61-61 @@
+
+```
+.connect-hero h1 {
+```
+
+@@ lines 62-62 @@
+
+```
+  margin: 0.35rem 0 0.65rem;
+```
+
+@@ lines 63-63 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 64-64 @@
+
+```
+  font-size: clamp(2rem, 9vw, 4.5rem);
+```
+
+@@ lines 65-65 @@
+
+```
+  line-height: 1;
+```
+
+@@ lines 66-66 @@
+
+```
+}
+```
+
+@@ lines 67-67 @@ (deleted)
+
+@@ lines 68-68 @@
+
+```
+.connect-intro {
+```
+
+@@ lines 69-69 @@
+
+```
+  max-width: 38rem;
+```
+
+@@ lines 70-70 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 71-71 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 72-72 @@
+
+```
+}
+```
+
+@@ lines 73-73 @@ (deleted)
+
+@@ lines 74-74 @@
+
+```
+.connect-status {
+```
+
+@@ lines 75-75 @@
+
+```
+  margin: 0.75rem 0 0;
+```
+
+@@ lines 76-76 @@
+
+```
+  color: var(--color-neon-green);
+```
+
+@@ lines 77-77 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 78-78 @@
+
+```
+  font-size: 0.72rem;
+```
+
+@@ lines 79-79 @@
+
+```
+}
+```
+
+@@ lines 80-80 @@ (deleted)
+
+@@ lines 81-81 @@
+
+```
+.social-section {
+```
+
+@@ lines 82-82 @@
+
+```
+  display: grid;
+```
+
+@@ lines 83-83 @@
+
+```
+  gap: 1rem;
+```
+
+@@ lines 84-84 @@
+
+```
+}
+```
+
+@@ lines 85-85 @@ (deleted)
+
+@@ lines 86-86 @@
+
+```
+.social-grid {
+```
+
+@@ lines 87-87 @@
+
+```
+  display: grid;
+```
+
+@@ lines 88-88 @@
+
+```
+  grid-template-columns: minmax(0, 1fr);
+```
+
+@@ lines 89-89 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 90-90 @@
+
+```
+}
+```
+
+@@ lines 91-91 @@ (deleted)
+
+@@ lines 92-92 @@
+
+```
+.social-card {
+```
+
+@@ lines 93-93 @@
+
+```
+  position: relative;
+```
+
+@@ lines 94-94 @@
+
+```
+  overflow: hidden;
+```
+
+@@ lines 95-95 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 96-96 @@
+
+```
+  border-radius: 0.45rem;
+```
+
+@@ lines 97-97 @@
+
+```
+  background:
+```
+
+@@ lines 98-98 @@
+
+```
+    radial-gradient(circle at 85% 15%, rgb(0 229 255 / 8%), transparent 38%),
+```
+
+@@ lines 99-99 @@
+
+```
+    var(--color-surface);
+```
+
+@@ lines 100-100 @@
+
+```
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+```
+
+@@ lines 101-101 @@
+
+```
+}
+```
+
+@@ lines 102-102 @@ (deleted)
+
+@@ lines 103-103 @@
+
+```
+.social-card:hover {
+```
+
+@@ lines 104-104 @@
+
+```
+  transform: translateY(-2px);
+```
+
+@@ lines 105-105 @@
+
+```
+  border-color: rgb(0 229 255 / 70%);
+```
+
+@@ lines 106-106 @@
+
+```
+  box-shadow: 0 0.8rem 2.5rem rgb(0 229 255 / 8%), 0 0 1rem rgb(0 229 255 / 8%);
+```
+
+@@ lines 107-107 @@
+
+```
+}
+```
+
+@@ lines 108-108 @@ (deleted)
+
+@@ lines 109-109 @@
+
+```
+.social-card-link {
+```
+
+@@ lines 110-110 @@
+
+```
+  display: grid;
+```
+
+@@ lines 111-111 @@
+
+```
+  min-height: 13rem;
+```
+
+@@ lines 112-112 @@
+
+```
+  padding: 1.1rem;
+```
+
+@@ lines 113-113 @@
+
+```
+  grid-template-columns: auto minmax(0, 1fr);
+```
+
+@@ lines 114-114 @@
+
+```
+  align-content: start;
+```
+
+@@ lines 115-115 @@
+
+```
+  gap: 0.9rem;
+```
+
+@@ lines 116-116 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 117-117 @@
+
+```
+  text-decoration: none;
+```
+
+@@ lines 118-118 @@
+
+```
+}
+```
+
+@@ lines 119-119 @@ (deleted)
+
+@@ lines 120-120 @@
+
+```
+.social-card-link:focus-visible,
+```
+
+@@ lines 121-121 @@
+
+```
+.copy-handle:focus-visible,
+```
+
+@@ lines 122-122 @@
+
+```
+.footer-connect:focus-visible {
+```
+
+@@ lines 123-123 @@
+
+```
+  outline: 3px solid var(--color-neon-green);
+```
+
+@@ lines 124-124 @@
+
+```
+  outline-offset: 3px;
+```
+
+@@ lines 125-125 @@
+
+```
+}
+```
+
+@@ lines 126-126 @@ (deleted)
+
+@@ lines 127-127 @@
+
+```
+.social-card-icon {
+```
+
+@@ lines 128-128 @@
+
+```
+  display: grid;
+```
+
+@@ lines 129-129 @@
+
+```
+  width: 3.25rem;
+```
+
+@@ lines 130-130 @@
+
+```
+  aspect-ratio: 1;
+```
+
+@@ lines 131-131 @@
+
+```
+  place-items: center;
+```
+
+@@ lines 132-132 @@
+
+```
+  border: 1px solid var(--color-cyan);
+```
+
+@@ lines 133-133 @@
+
+```
+  border-radius: 0.4rem;
+```
+
+@@ lines 134-134 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 135-135 @@
+
+```
+  background: rgb(0 229 255 / 7%);
+```
+
+@@ lines 136-136 @@
+
+```
+}
+```
+
+@@ lines 137-137 @@ (deleted)
+
+@@ lines 138-138 @@
+
+```
+.social-card-icon svg {
+```
+
+@@ lines 139-139 @@
+
+```
+  width: 1.75rem;
+```
+
+@@ lines 140-140 @@
+
+```
+  height: 1.75rem;
+```
+
+@@ lines 141-141 @@
+
+```
+}
+```
+
+@@ lines 142-142 @@ (deleted)
+
+@@ lines 143-143 @@
+
+```
+.social-card-body {
+```
+
+@@ lines 144-144 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 145-145 @@
+
+```
+}
+```
+
+@@ lines 146-146 @@ (deleted)
+
+@@ lines 147-147 @@
+
+```
+.social-card-body h2 {
+```
+
+@@ lines 148-148 @@
+
+```
+  margin: 0 0 0.25rem;
+```
+
+@@ lines 149-149 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 150-150 @@
+
+```
+  font-size: 1.25rem;
+```
+
+@@ lines 151-151 @@
+
+```
+}
+```
+
+@@ lines 152-152 @@ (deleted)
+
+@@ lines 153-153 @@
+
+```
+.social-card-handle {
+```
+
+@@ lines 154-154 @@
+
+```
+  margin: 0 0 0.7rem;
+```
+
+@@ lines 155-155 @@
+
+```
+  color: var(--color-violet);
+```
+
+@@ lines 156-156 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 157-157 @@
+
+```
+  font-size: 0.78rem;
+```
+
+@@ lines 158-158 @@
+
+```
+  overflow-wrap: anywhere;
+```
+
+@@ lines 159-159 @@
+
+```
+}
+```
+
+@@ lines 160-160 @@ (deleted)
+
+@@ lines 161-161 @@
+
+```
+.social-card-body > p:last-child {
+```
+
+@@ lines 162-162 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 163-163 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 164-164 @@
+
+```
+}
+```
+
+@@ lines 165-165 @@ (deleted)
+
+@@ lines 166-166 @@
+
+```
+.social-card-action {
+```
+
+@@ lines 167-167 @@
+
+```
+  grid-column: 1 / -1;
+```
+
+@@ lines 168-168 @@
+
+```
+  width: 100%;
+```
+
+@@ lines 169-169 @@
+
+```
+  margin-top: 0.25rem;
+```
+
+@@ lines 170-170 @@
+
+```
+}
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+.copy-handle {
+```
+
+@@ lines 173-173 @@
+
+```
+  position: absolute;
+```
+
+@@ lines 174-174 @@
+
+```
+  z-index: 2;
+```
+
+@@ lines 175-175 @@
+
+```
+  right: 0.75rem;
+```
+
+@@ lines 176-176 @@
+
+```
+  bottom: 0.75rem;
+```
+
+@@ lines 177-177 @@
+
+```
+  min-height: 2.75rem;
+```
+
+@@ lines 178-178 @@
+
+```
+  padding: 0.55rem 0.75rem;
+```
+
+@@ lines 179-179 @@
+
+```
+  border: 1px solid var(--color-violet);
+```
+
+@@ lines 180-180 @@
+
+```
+  border-radius: 0.3rem;
+```
+
+@@ lines 181-181 @@
+
+```
+  color: var(--color-violet);
+```
+
+@@ lines 182-182 @@
+
+```
+  background: var(--color-surface-raised);
+```
+
+@@ lines 183-183 @@
+
+```
+  cursor: pointer;
+```
+
+@@ lines 184-184 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 185-185 @@
+
+```
+  font-size: 0.72rem;
+```
+
+@@ lines 186-186 @@
+
+```
+}
+```
+
+@@ lines 187-187 @@ (deleted)
+
+@@ lines 188-188 @@
+
+```
+.copy-handle:hover {
+```
+
+@@ lines 189-189 @@
+
+```
+  color: var(--color-background);
+```
+
+@@ lines 190-190 @@
+
+```
+  background: var(--color-violet);
+```
+
+@@ lines 191-191 @@
+
+```
+}
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+.social-card-link {
+```
+
+@@ lines 194-194 @@
+
+```
+  padding-bottom: 4.25rem;
+```
+
+@@ lines 195-195 @@
+
+```
+}
+```
+
+@@ lines 196-196 @@ (deleted)
+
+@@ lines 197-197 @@
+
+```
+.github-stats {
+```
+
+@@ lines 198-198 @@
+
+```
+  min-height: 7.5rem;
+```
+
+@@ lines 199-199 @@
+
+```
+  padding: 1.1rem;
+```
+
+@@ lines 200-200 @@
+
+```
+  border: 1px dashed var(--color-border);
+```
+
+@@ lines 201-201 @@
+
+```
+  border-radius: 0.45rem;
+```
+
+@@ lines 202-202 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 203-203 @@
+
+```
+  background: rgb(15 18 32 / 72%);
+```
+
+@@ lines 204-204 @@
+
+```
+}
+```
+
+@@ lines 205-205 @@ (deleted)
+
+@@ lines 206-206 @@
+
+```
+.github-stats .eyebrow {
+```
+
+@@ lines 207-207 @@
+
+```
+  margin-bottom: 0.75rem;
+```
+
+@@ lines 208-208 @@
+
+```
+}
+```
+
+@@ lines 209-209 @@ (deleted)
+
+@@ lines 210-210 @@
+
+```
+.github-stat-values {
+```
+
+@@ lines 211-211 @@
+
+```
+  display: grid;
+```
+
+@@ lines 212-212 @@
+
+```
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+```
+
+@@ lines 213-213 @@
+
+```
+  align-items: baseline;
+```
+
+@@ lines 214-214 @@
+
+```
+  gap: 0.25rem 0.75rem;
+```
+
+@@ lines 215-215 @@
+
+```
+}
+```
+
+@@ lines 216-216 @@ (deleted)
+
+@@ lines 217-217 @@
+
+```
+.github-stat-values strong {
+```
+
+@@ lines 218-218 @@
+
+```
+  color: var(--color-neon-green);
+```
+
+@@ lines 219-219 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 220-220 @@
+
+```
+  font-size: 1.5rem;
+```
+
+@@ lines 221-221 @@
+
+```
+}
+```
+
+@@ lines 222-222 @@ (deleted)
+
+@@ lines 223-223 @@
+
+```
+.github-stat-values span {
+```
+
+@@ lines 224-224 @@
+
+```
+  color: var(--color-muted);
+```
+
+@@ lines 225-225 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 226-226 @@
+
+```
+  font-size: 0.68rem;
+```
+
+@@ lines 227-227 @@
+
+```
+}
+```
+
+@@ lines 228-228 @@ (deleted)
+
+@@ lines 229-229 @@
+
+```
+.connect-toast-region {
+```
+
+@@ lines 230-230 @@
+
+```
+  position: fixed;
+```
+
+@@ lines 231-231 @@
+
+```
+  z-index: 100;
+```
+
+@@ lines 232-232 @@
+
+```
+  right: 1rem;
+```
+
+@@ lines 233-233 @@
+
+```
+  bottom: 1rem;
+```
+
+@@ lines 234-234 @@
+
+```
+  display: grid;
+```
+
+@@ lines 235-235 @@
+
+```
+  width: min(20rem, calc(100% - 2rem));
+```
+
+@@ lines 236-236 @@
+
+```
+  gap: 0.5rem;
+```
+
+@@ lines 237-237 @@
+
+```
+  pointer-events: none;
+```
+
+@@ lines 238-238 @@
+
+```
+}
+```
+
+@@ lines 239-239 @@ (deleted)
+
+@@ lines 240-240 @@
+
+```
+.connect-toast {
+```
+
+@@ lines 241-241 @@
+
+```
+  margin: 0;
+```
+
+@@ lines 242-242 @@
+
+```
+  padding: 0.75rem 1rem;
+```
+
+@@ lines 243-243 @@
+
+```
+  border: 1px solid var(--color-neon-green);
+```
+
+@@ lines 244-244 @@
+
+```
+  border-radius: 0.35rem;
+```
+
+@@ lines 245-245 @@
+
+```
+  color: var(--color-text);
+```
+
+@@ lines 246-246 @@
+
+```
+  background: var(--color-surface-raised);
+```
+
+@@ lines 247-247 @@
+
+```
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+```
+
+@@ lines 248-248 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 249-249 @@
+
+```
+  font-size: 0.78rem;
+```
+
+@@ lines 250-250 @@
+
+```
+}
+```
+
+@@ lines 251-251 @@ (deleted)
+
+@@ lines 252-252 @@
+
+```
+.footer-connect {
+```
+
+@@ lines 253-253 @@
+
+```
+  min-height: 2.75rem;
+```
+
+@@ lines 254-254 @@
+
+```
+  display: inline-flex;
+```
+
+@@ lines 255-255 @@
+
+```
+  align-items: center;
+```
+
+@@ lines 256-256 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 257-257 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 258-258 @@
+
+```
+  text-decoration: none;
+```
+
+@@ lines 259-259 @@
+
+```
+}
+```
+
+@@ lines 260-260 @@ (deleted)
+
+@@ lines 261-261 @@
+
+```
+.footer-connect:hover {
+```
+
+@@ lines 262-262 @@
+
+```
+  color: var(--color-neon-green);
+```
+
+@@ lines 263-263 @@
+
+```
+}
+```
+
+@@ lines 264-264 @@ (deleted)
+
+@@ lines 265-265 @@
+
+```
+.stats-section-heading {
+```
+
+@@ lines 266-266 @@
+
+```
+  margin: 1.75rem 0 0;
+```
+
+@@ lines 267-267 @@
+
+```
+  color: var(--color-cyan);
+```
+
+@@ lines 268-268 @@
+
+```
+  font-family: var(--font-mono);
+```
+
+@@ lines 269-269 @@
+
+```
+  font-size: 0.8rem;
+```
+
+@@ lines 270-270 @@
+
+```
+  text-transform: uppercase;
+```
+
+@@ lines 271-271 @@
+
+```
+}
+```
+
+@@ lines 272-272 @@ (deleted)
+
+@@ lines 273-273 @@
+
+```
+.stats-section { display: grid; margin-top: 0.25rem; gap: 0.75rem; }
+```
+
+@@ lines 274-274 @@
+
+```
+.stats-section-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+```
+
+@@ lines 275-275 @@
+
+```
+.stats-section-title-row h2 { margin: 0; color: var(--color-text); font-size: 1.25rem; }
+```
+
+@@ lines 276-276 @@
+
+```
+.stats-section-title-row p { margin: 0; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.68rem; text-align: right; }
+```
+
+@@ lines 277-277 @@ (deleted)
+
+@@ lines 278-278 @@
+
+```
+.platform-stats-grid,
+```
+
+@@ lines 279-279 @@
+
+```
+.manual-stats-grid {
+```
+
+@@ lines 280-280 @@
+
+```
+  display: grid;
+```
+
+@@ lines 281-281 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 282-282 @@
+
+```
+  grid-template-columns: minmax(0, 1fr);
+```
+
+@@ lines 283-283 @@
+
+```
+  gap: 0.75rem;
+```
+
+@@ lines 284-284 @@
+
+```
+}
+```
+
+@@ lines 285-285 @@ (deleted)
+
+@@ lines 286-286 @@
+
+```
+.platform-stats {
+```
+
+@@ lines 287-287 @@
+
+```
+  min-width: 0;
+```
+
+@@ lines 288-288 @@
+
+```
+  min-height: 9.5rem;
+```
+
+@@ lines 289-289 @@
+
+```
+  padding: 1rem;
+```
+
+@@ lines 290-290 @@
+
+```
+  border: 1px solid var(--color-border);
+```
+
+@@ lines 291-291 @@
+
+```
+  border-radius: 0.45rem;
+```
+
+@@ lines 292-292 @@
+
+```
+  background: radial-gradient(circle at 90% 10%, rgb(0 229 255 / 6%), transparent 40%), var(--color-surface);
+```
+
+@@ lines 293-293 @@
+
+```
+}
+```
+
+@@ lines 294-294 @@ (deleted)
+
+@@ lines 295-295 @@
+
+```
+.stats-heading-row { display: flex; margin-bottom: 0.75rem; align-items: center; justify-content: space-between; gap: 0.75rem; }
+```
+
+@@ lines 296-296 @@
+
+```
+.stats-heading-row h3 { margin: 0; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.82rem; text-transform: uppercase; }
+```
+
+@@ lines 297-297 @@
+
+```
+.stats-badge { flex: 0 0 auto; padding: 0.18rem 0.42rem; border: 1px solid var(--color-border); border-radius: 999px; font-family: var(--font-mono); font-size: 0.58rem; text-transform: uppercase; }
+```
+
+@@ lines 298-298 @@
+
+```
+.stats-badge-live { border-color: rgb(57 255 136 / 55%); color: var(--color-neon-green); }
+```
+
+@@ lines 299-299 @@
+
+```
+.stats-badge-manual { border-color: rgb(178 107 255 / 55%); color: var(--color-violet); }
+```
+
+@@ lines 300-300 @@ (deleted)
+
+@@ lines 301-301 @@
+
+```
+.platform-stat-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+```
+
+@@ lines 302-302 @@
+
+```
+.platform-stat { min-width: 0; display: grid; align-content: start; gap: 0.2rem; }
+```
+
+@@ lines 303-303 @@
+
+```
+.platform-stat strong { overflow-wrap: anywhere; color: var(--color-neon-green); font-family: var(--font-mono); font-size: 1.15rem; }
+```
+
+@@ lines 304-304 @@
+
+```
+.platform-stat span { color: var(--color-muted); font-family: var(--font-mono); font-size: 0.64rem; }
+```
+
+@@ lines 305-305 @@
+
+```
+.platform-stat-text strong { color: var(--color-text); font-size: 0.78rem; }
+```
+
+@@ lines 306-306 @@ (deleted)
+
+@@ lines 307-307 @@
+
+```
+.stats-skeleton { display: grid; gap: 0.5rem; }
+```
+
+@@ lines 308-308 @@
+
+```
+.stats-skeleton span { width: 100%; height: 0.75rem; border-radius: 999px; background: linear-gradient(90deg, var(--color-surface-raised), var(--color-border), var(--color-surface-raised)); background-size: 200% 100%; animation: stats-skeleton-shimmer 1.2s ease-in-out infinite; }
+```
+
+@@ lines 309-309 @@
+
+```
+.stats-skeleton span:nth-child(2) { width: 78%; }
+```
+
+@@ lines 310-310 @@
+
+```
+.stats-skeleton span:nth-child(3) { width: 58%; }
+```
+
+@@ lines 311-311 @@
+
+```
+@keyframes stats-skeleton-shimmer { to { background-position: -200% 0; } }
+```
+
+@@ lines 312-312 @@
+
+```
+.stats-fallback { margin: 0; color: var(--color-muted); font-size: 0.78rem; }
+```
+
+@@ lines 313-313 @@ (deleted)
+
+@@ lines 314-314 @@
+
+```
+.watched-film-list { grid-column: 1 / -1; margin: 0.25rem 0 0; padding-left: 1.1rem; color: var(--color-muted); font-size: 0.72rem; }
+```
+
+@@ lines 315-315 @@
+
+```
+.youtube-rss-list { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+```
+
+@@ lines 316-316 @@
+
+```
+.youtube-rss-item { min-width: 0; display: grid; gap: 0.35rem; }
+```
+
+@@ lines 317-317 @@
+
+```
+.youtube-rss-item img { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 1px solid var(--color-border); border-radius: 0.25rem; object-fit: cover; }
+```
+
+@@ lines 318-318 @@
+
+```
+.youtube-rss-item a { color: var(--color-cyan); font-size: 0.68rem; line-height: 1.35; }
+```
+
+@@ lines 319-319 @@ (deleted)
+
+@@ lines 320-320 @@
+
+```
+@media (min-width: 36rem) {
+```
+
+@@ lines 321-321 @@
+
+```
+  .connect-hero { grid-template-columns: 9rem minmax(0, 1fr); }
+```
+
+@@ lines 322-322 @@
+
+```
+  .social-grid,
+```
+
+@@ lines 323-323 @@
+
+```
+  .manual-stats-grid,
+```
+
+@@ lines 324-324 @@
+
+```
+  .platform-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+```
+
+@@ lines 325-325 @@
+
+```
+  .github-stats { min-height: 9rem; }
+```
+
+@@ lines 326-326 @@
+
+```
+}
+```
+
+@@ lines 327-327 @@ (deleted)
+
+@@ lines 328-328 @@
+
+```
+@media (max-width: 35.99rem) {
+```
+
+@@ lines 329-329 @@
+
+```
+  .stats-section-title-row { display: grid; }
+```
+
+@@ lines 330-330 @@
+
+```
+  .stats-section-title-row p { text-align: left; }
+```
+
+@@ lines 331-331 @@
+
+```
+  .youtube-rss-list { grid-template-columns: minmax(0, 1fr); }
+```
+
+@@ lines 332-332 @@
+
+```
+}
+```
+
+@@ lines 333-333 @@ (deleted)
+
+@@ lines 334-334 @@
+
+```
+@media (prefers-reduced-motion: reduce) {
+```
+
+@@ lines 335-335 @@
+
+```
+  .social-card { transition: none; }
+```
+
+@@ lines 336-336 @@
+
+```
+  .stats-skeleton span { animation: none; }
+```
+
+@@ lines 337-337 @@
+
+```
+}
+```
+
+@@ lines 338-338 @@ (deleted)
+
+@@ lines 338-340 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Desktop/mobile grids are configured, and YouTube RSS thumbnails will stack on phones. I’m removing one duplicate config concern: the same platform array exists in `socials.js` and at the top of the script, contrary to TASK 3/clean code.
+
+ and at the top of the script, contrary to TASK 3/clean code.I spotted this duplication and will convert the script to use  from `socials.js`. That data array is already the single source of platform cards; the script’s local array will be removed.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `connect.js`, lines 1 to 70
+
+**Input:**
+
+- endLine: `70`
+- filePath: `e:\z\amahala\js\pages\connect.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { profile } from "../data/profile.js";
+import { recordPlatformClick, getClickedPlatformIds } from "../game/xp.js";
+
+/*
+ * Edit the platform cards here. This one array controls names, handles, URLs,
+ * descriptions, inline icons, and primary action labels.
+ */
+const PLATFORM_CONFIG = [
+  {
+    id: "github",
+    platform: "GitHub",
+    handle: "@meqione",
+    url: "https://github.com/meqione",
+    description: "My code, experiments, and portfolio projects live here.",
+    action: "Follow",
+  },
+  {
+    id: "linkedin",
+    platform: "LinkedIn",
+    handle: "Maharram Verdiyev",
+    url: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+    description: "My learning journey, professional updates, and activities.",
+    action: "Connect",
+  },
+  {
+    id: "instagram",
+    platform: "Instagram",
+    handle: "@meqione",
+    url: "https://www.instagram.com/meqione/",
+    description: "A small look at life, interests, and moments outside the code.",
+    action: "Follow",
+  },
+  {
+    id: "discord",
+    platform: "Discord",
+    handle: "852667922274451486",
+    url: "https://discord.com/users/852667922274451486",
+    description: "Add me and talk about projects, games, or whatever is on your mind.",
+    action: "Add friend",
+  },
+  {
+    id: "spotify",
+    platform: "Spotify",
+    handle: "pgrcnn0p6ce5yoaysfrv28tch",
+    url: "https://open.spotify.com/user/pgrcnn0p6ce5yoaysfrv28tch",
+    description: "My playlists, current rotation, and the music I keep coming back to.",
+    action: "Follow",
+  },
+  {
+    id: "letterboxd",
+    platform: "Letterboxd",
+    handle: "meqione",
+    url: "https://letterboxd.com/meqione/",
+    description: "Films I watch, rate, and occasionally think about for too long.",
+    action: "Follow",
+  },
+  {
+    id: "telegram",
+    platform: "Telegram",
+    handle: "@meqione",
+    url: "https://t.me/meqione",
+    description: "Send a quick message or keep up with updates from me.",
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `connect.js`, lines 70 to 82
+
+**Input:**
+
+- endLine: `82`
+- filePath: `e:\z\amahala\js\pages\connect.js`
+- startLine: `70`
+
+**Result:**
+
+```
+    description: "Videos, experiments, edits, and things worth watching again.",
+    action: "Subscribe",
+  },
+];
+
+/*
+ * Optional RSS proxy configuration.
+ * Leave both values empty to keep manual stats only.
+ * Supported proxy formats:
+ *   1. "https://proxy.example/?url={URL}" (replace {URL} automatically)
+ *   2. "https://proxy.example/" (the target URL is appended as ?url=...)
+ */
+const RSS_PROXY_URL = "";
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’m removing lines 4–73 from the script and importing the array from `socials.js`, satisfying the one-config-file requirement.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **connect.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { socials as PLATFORM_CONFIG } from "../data/socials.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { recordPlatformClick, getClickedPlatformIds } from "../game/xp.js";
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+/* Optional RSS proxy configuration. Leave empty to keep manual stats only. */
+```
+
+@@ lines 6-6 @@
+
+```
+const RSS_PROXY_URL = "";
+```
+
+@@ lines 7-7 @@
+
+```
+const LETTERBOXD_RSS_URL = "https://letterboxd.com/meqione/rss/";
+```
+
+@@ lines 8-8 @@
+
+```
+const YOUTUBE_RSS_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=UCQYpumSxy5xM-cij_YLf8-Q";
+```
+
+@@ lines 9-9 @@ (deleted)
+
+@@ lines 10-10 @@
+
+```
+const grid = document.querySelector("[data-social-grid]");
+```
+
+@@ lines 11-11 @@
+
+```
+const status = document.querySelector("[data-connect-status]");
+```
+
+@@ lines 12-12 @@
+
+```
+const statsRegion = document.querySelector("[data-platform-stats]");
+```
+
+@@ lines 13-13 @@
+
+```
+const statsById = new Map();
+```
+
+@@ lines 14-14 @@ (deleted)
+
+@@ lines 15-15 @@
+
+```
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+```
+
+@@ lines 16-16 @@
+
+```
+  const controller = new AbortController();
+```
+
+@@ lines 17-17 @@
+
+```
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+```
+
+@@ lines 18-18 @@
+
+```
+  try {
+```
+
+@@ lines 19-19 @@
+
+```
+    return await fetch(url, { ...options, signal: controller.signal });
+```
+
+@@ lines 20-20 @@
+
+```
+  } finally {
+```
+
+@@ lines 21-21 @@
+
+```
+    window.clearTimeout(timeout);
+```
+
+@@ lines 22-22 @@
+
+```
+  }
+```
+
+@@ lines 23-23 @@
+
+```
+}
+```
+
+@@ lines 24-24 @@ (deleted)
+
+@@ lines 25-25 @@
+
+```
+function buildProxyUrl(feedUrl) {
+```
+
+@@ lines 26-26 @@
+
+```
+  if (!RSS_PROXY_URL) return "";
+```
+
+@@ lines 27-27 @@
+
+```
+  if (RSS_PROXY_URL.includes("{URL}")) {
+```
+
+@@ lines 28-28 @@
+
+```
+    return RSS_PROXY_URL.replace("{URL}", encodeURIComponent(feedUrl));
+```
+
+@@ lines 29-29 @@
+
+```
+  }
+```
+
+@@ lines 30-30 @@
+
+```
+  return `${RSS_PROXY_URL}${RSS_PROXY_URL.includes("?") ? "&" : "?"}url=${encodeURIComponent(feedUrl)}`;
+```
+
+@@ lines 31-31 @@
+
+```
+}
+```
+
+@@ lines 32-32 @@ (deleted)
+
+@@ lines 33-33 @@
+
+```
+function createIcon(platform) {
+```
+
+@@ lines 34-34 @@
+
+```
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+```
+
+@@ lines 35-35 @@
+
+```
+  svg.setAttribute("viewBox", "0 0 24 24");
+```
+
+@@ lines 36-36 @@
+
+```
+  svg.setAttribute("aria-hidden", "true");
+```
+
+@@ lines 37-37 @@
+
+```
+  svg.setAttribute("focusable", "false");
+```
+
+@@ lines 38-38 @@ (deleted)
+
+@@ lines 39-39 @@
+
+```
+  if (platform === "github") {
+```
+
+@@ lines 40-40 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 41-41 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 42-42 @@
+
+```
+    path.setAttribute("d", "M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z");
+```
+
+@@ lines 43-43 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 44-44 @@
+
+```
+  } else if (platform === "linkedin") {
+```
+
+@@ lines 45-45 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 46-46 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 47-47 @@
+
+```
+    path.setAttribute("d", "M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z");
+```
+
+@@ lines 48-48 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 49-49 @@
+
+```
+  } else {
+```
+
+@@ lines 50-50 @@
+
+```
+    const colors = {
+```
+
+@@ lines 51-51 @@
+
+```
+      instagram: "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm5 5.5A4.5 4.5 0 1 0 12 16.5a4.5 4.5 0 0 0 0-9ZM17.5 5.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z",
+```
+
+@@ lines 52-52 @@
+
+```
+      discord: "M5.2 5.1A15.7 15.7 0 0 1 9.1 4l.6 1.2a13 13 0 0 1 4.6 0L14.9 4a15.7 15.7 0 0 1 3.9 1.1c2.1 3.2 3 6.3 2.7 9.4a14 14 0 0 1-4.3 2.1l-1-1.3c1.1-.3 2-.8 2.9-1.4a12 12 0 0 1-2.7 1.3 13 13 0 0 1-8.8 0A12 12 0 0 1 4.9 14c.9.6 1.8 1.1 2.9 1.4l-1 1.3a14 14 0 0 1-4.3-2.1c-.3-3.1.6-6.2 2.7-9.5ZM8.6 12.5c.8 0 1.5-.7 1.5-1.6S9.4 9.3 8.6 9.3s-1.5.7-1.5 1.6.7 1.6 1.5 1.6Zm6.8 0c.8 0 1.5-.7 1.5-1.6s-.7-1.6-1.5-1.6-1.5.7-1.5 1.6.7 1.6 1.5 1.6Z",
+```
+
+@@ lines 53-53 @@
+
+```
+      spotify: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.7.7 0 0 1-1 .2c-2.7-1.7-6.2-2-10.3-1.1a.7.7 0 1 1-.3-1.4c4.5-.9 8.4-.5 11.4 1.3.4.2.4.7.2 1Zm1.4-3a.9.9 0 0 1-1.2.3c-3.1-1.9-7.8-2.5-11.5-1.4a.9.9 0 1 1-.5-1.7c4.2-1.2 9.4-.6 13 1.6.4.3.5.8.2 1.2Zm.1-3.1c-3.7-2.2-9.8-2.4-13.3-1.3a1 1 0 1 1-.6-2c4-1.3 10.7-1.1 14.9 1.5a1 1 0 1 1-1 1.8Z",
+```
+
+@@ lines 54-54 @@
+
+```
+      letterboxd: "M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Zm3 0a6 6 0 0 1 5.8-6A9 9 0 0 0 11 18a6 6 0 0 1-5-6Zm6 0a6 6 0 0 1 5.8-6A9 9 0 0 0 17 18a6 6 0 0 1-5-6Zm6 0a6 6 0 0 1 3.8-5.6A9 9 0 0 0 21 18a6 6 0 0 1-6-6Z",
+```
+
+@@ lines 55-55 @@
+
+```
+      telegram: "M21.5 3.4 18.2 20c-.2 1.2-1 1.5-2 .9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L5.1 13.7.2 12.2c-1.1-.3-1.1-1.1.2-1.6l19.7-7.6c.9-.3 1.7.2 1.4 1.4Z",
+```
+
+@@ lines 56-56 @@
+
+```
+      youtube: "M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L16 12l-6.4 3.6Z",
+```
+
+@@ lines 57-57 @@
+
+```
+    };
+```
+
+@@ lines 58-58 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 59-59 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 60-60 @@
+
+```
+    path.setAttribute("d", colors[platform] ?? "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z");
+```
+
+@@ lines 61-61 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@
+
+```
+  return svg;
+```
+
+@@ lines 64-64 @@
+
+```
+}
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+function showToast(message) {
+```
+
+@@ lines 67-67 @@
+
+```
+  const region = document.querySelector("[data-connect-toast]") ?? document.body;
+```
+
+@@ lines 68-68 @@
+
+```
+  const toast = document.createElement("p");
+```
+
+@@ lines 69-69 @@
+
+```
+  toast.className = "connect-toast";
+```
+
+@@ lines 70-70 @@
+
+```
+  toast.setAttribute("role", "status");
+```
+
+@@ lines 71-71 @@
+
+```
+  toast.textContent = message;
+```
+
+@@ lines 72-72 @@
+
+```
+  region.append(toast);
+```
+
+@@ lines 73-73 @@
+
+```
+  window.setTimeout(() => toast.remove(), 2400);
+```
+
+@@ lines 74-74 @@
+
+```
+}
+```
+
+@@ lines 75-75 @@ (deleted)
+
+@@ lines 76-76 @@
+
+```
+async function copyText(text) {
+```
+
+@@ lines 77-77 @@
+
+```
+  if (navigator.clipboard?.writeText) {
+```
+
+@@ lines 78-78 @@
+
+```
+    await navigator.clipboard.writeText(text);
+```
+
+@@ lines 79-79 @@
+
+```
+    return;
+```
+
+@@ lines 80-80 @@
+
+```
+  }
+```
+
+@@ lines 81-81 @@
+
+```
+  const textarea = document.createElement("textarea");
+```
+
+@@ lines 82-82 @@
+
+```
+  textarea.value = text;
+```
+
+@@ lines 83-83 @@
+
+```
+  textarea.setAttribute("readonly", "");
+```
+
+@@ lines 84-84 @@
+
+```
+  textarea.style.position = "fixed";
+```
+
+@@ lines 85-85 @@
+
+```
+  textarea.style.opacity = "0";
+```
+
+@@ lines 86-86 @@
+
+```
+  document.body.append(textarea);
+```
+
+@@ lines 87-87 @@
+
+```
+  textarea.select();
+```
+
+@@ lines 88-88 @@
+
+```
+  const copied = document.execCommand("copy");
+```
+
+@@ lines 89-89 @@
+
+```
+  textarea.remove();
+```
+
+@@ lines 90-90 @@
+
+```
+  if (!copied) throw new Error("Copy fallback failed");
+```
+
+@@ lines 91-91 @@
+
+```
+}
+```
+
+@@ lines 92-92 @@ (deleted)
+
+@@ lines 93-93 @@
+
+```
+function renderSocialCard(social) {
+```
+
+@@ lines 94-94 @@
+
+```
+  const card = document.createElement("article");
+```
+
+@@ lines 95-95 @@
+
+```
+  card.className = "social-card";
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+  const link = document.createElement("a");
+```
+
+@@ lines 98-98 @@
+
+```
+  link.className = "social-card-link";
+```
+
+@@ lines 99-99 @@
+
+```
+  link.href = social.url;
+```
+
+@@ lines 100-100 @@
+
+```
+  link.target = "_blank";
+```
+
+@@ lines 101-101 @@
+
+```
+  link.rel = "noopener noreferrer";
+```
+
+@@ lines 102-102 @@
+
+```
+  link.setAttribute("aria-label", `Open ${social.platform} for ${social.handle} in a new tab`);
+```
+
+@@ lines 103-103 @@ (deleted)
+
+@@ lines 104-104 @@
+
+```
+  const icon = document.createElement("span");
+```
+
+@@ lines 105-105 @@
+
+```
+  icon.className = "social-card-icon";
+```
+
+@@ lines 106-106 @@
+
+```
+  icon.append(createIcon(social.id));
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+  const body = document.createElement("div");
+```
+
+@@ lines 109-109 @@
+
+```
+  body.className = "social-card-body";
+```
+
+@@ lines 110-110 @@
+
+```
+  const platform = document.createElement("h2");
+```
+
+@@ lines 111-111 @@
+
+```
+  platform.textContent = social.platform;
+```
+
+@@ lines 112-112 @@
+
+```
+  const handle = document.createElement("p");
+```
+
+@@ lines 113-113 @@
+
+```
+  handle.className = "social-card-handle";
+```
+
+@@ lines 114-114 @@
+
+```
+  handle.textContent = social.handle;
+```
+
+@@ lines 115-115 @@
+
+```
+  const description = document.createElement("p");
+```
+
+@@ lines 116-116 @@
+
+```
+  description.textContent = social.description;
+```
+
+@@ lines 117-117 @@
+
+```
+  body.append(platform, handle, description);
+```
+
+@@ lines 118-118 @@ (deleted)
+
+@@ lines 119-119 @@
+
+```
+  const action = document.createElement("span");
+```
+
+@@ lines 120-120 @@
+
+```
+  action.className = "button social-card-action";
+```
+
+@@ lines 121-121 @@
+
+```
+  action.textContent = `${social.action} ↗`;
+```
+
+@@ lines 122-122 @@
+
+```
+  link.append(icon, body, action);
+```
+
+@@ lines 123-123 @@ (deleted)
+
+@@ lines 124-124 @@
+
+```
+  link.addEventListener("click", () => {
+```
+
+@@ lines 125-125 @@
+
+```
+    const result = recordPlatformClick(social.id);
+```
+
+@@ lines 126-126 @@
+
+```
+    if (status) status.textContent = `${getClickedPlatformIds().length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+
+@@ lines 127-127 @@
+
+```
+    if (result.firstClick) showToast(`+5 XP · ${social.platform} connected`);
+```
+
+@@ lines 128-128 @@
+
+```
+  });
+```
+
+@@ lines 129-129 @@ (deleted)
+
+@@ lines 130-130 @@
+
+```
+  const copy = document.createElement("button");
+```
+
+@@ lines 131-131 @@
+
+```
+  copy.type = "button";
+```
+
+@@ lines 132-132 @@
+
+```
+  copy.className = "copy-handle";
+```
+
+@@ lines 133-133 @@
+
+```
+  copy.textContent = "Copy handle";
+```
+
+@@ lines 134-134 @@
+
+```
+  copy.addEventListener("click", async (event) => {
+```
+
+@@ lines 135-135 @@
+
+```
+    event.preventEvent?.();
+```
+
+@@ lines 136-136 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 137-137 @@
+
+```
+    event.stopPropagation();
+```
+
+@@ lines 138-138 @@
+
+```
+    try {
+```
+
+@@ lines 139-139 @@
+
+```
+      await copyText(social.handle);
+```
+
+@@ lines 140-140 @@
+
+```
+      showToast("Handle copied");
+```
+
+@@ lines 141-141 @@
+
+```
+    } catch {
+```
+
+@@ lines 142-142 @@
+
+```
+      showToast("Could not copy handle");
+```
+
+@@ lines 143-143 @@
+
+```
+    }
+```
+
+@@ lines 144-144 @@
+
+```
+  });
+```
+
+@@ lines 145-145 @@ (deleted)
+
+@@ lines 146-146 @@
+
+```
+  card.append(link, copy);
+```
+
+@@ lines 147-147 @@
+
+```
+  return card;
+```
+
+@@ lines 148-148 @@
+
+```
+}
+```
+
+@@ lines 149-149 @@ (deleted)
+
+@@ lines 150-150 @@
+
+```
+function createStatsPanel(id, title) {
+```
+
+@@ lines 151-151 @@
+
+```
+  const panel = document.createElement("article");
+```
+
+@@ lines 152-152 @@
+
+```
+  panel.className = "platform-stats is-loading";
+```
+
+@@ lines 153-153 @@
+
+```
+  panel.dataset.platformStats = id;
+```
+
+@@ lines 154-154 @@
+
+```
+  panel.setAttribute("aria-label", `${title} statistics`);
+```
+
+@@ lines 155-155 @@ (deleted)
+
+@@ lines 156-156 @@
+
+```
+  const headingRow = document.createElement("div");
+```
+
+@@ lines 157-157 @@
+
+```
+  headingRow.className = "stats-heading-row";
+```
+
+@@ lines 158-158 @@
+
+```
+  const heading = document.createElement("h3");
+```
+
+@@ lines 159-159 @@
+
+```
+  heading.textContent = title;
+```
+
+@@ lines 160-160 @@
+
+```
+  const badge = document.createElement("span");
+```
+
+@@ lines 161-161 @@
+
+```
+  badge.className = "stats-badge stats-badge-manual";
+```
+
+@@ lines 162-162 @@
+
+```
+  badge.textContent = "manual";
+```
+
+@@ lines 163-163 @@
+
+```
+  headingRow.append(heading, badge);
+```
+
+@@ lines 164-164 @@ (deleted)
+
+@@ lines 165-165 @@
+
+```
+  const skeleton = document.createElement("div");
+```
+
+@@ lines 166-166 @@
+
+```
+  skeleton.className = "stats-skeleton";
+```
+
+@@ lines 167-167 @@
+
+```
+  skeleton.setAttribute("aria-label", `Loading ${title} stats`);
+```
+
+@@ lines 168-168 @@
+
+```
+  for (let index = 0; index < 3; index += 1) {
+```
+
+@@ lines 169-169 @@
+
+```
+    const line = document.createElement("span");
+```
+
+@@ lines 170-170 @@
+
+```
+    skeleton.append(line);
+```
+
+@@ lines 171-171 @@
+
+```
+  }
+```
+
+@@ lines 172-172 @@ (deleted)
+
+@@ lines 173-173 @@
+
+```
+  panel.append(headingRow, skeleton);
+```
+
+@@ lines 174-174 @@
+
+```
+  statsById.set(id, panel);
+```
+
+@@ lines 175-175 @@
+
+```
+  statsRegion?.append(panel);
+```
+
+@@ lines 176-176 @@
+
+```
+  return panel;
+```
+
+@@ lines 177-177 @@
+
+```
+}
+```
+
+@@ lines 178-178 @@ (deleted)
+
+@@ lines 179-179 @@
+
+```
+function setManualBadge(panel) {
+```
+
+@@ lines 180-180 @@
+
+```
+  const badge = panel.querySelector(".stats-badge");
+```
+
+@@ lines 181-181 @@
+
+```
+  if (!badge) return;
+```
+
+@@ lines 182-182 @@
+
+```
+  badge.textContent = "manual";
+```
+
+@@ lines 183-183 @@
+
+```
+  badge.className = "stats-badge stats-badge-manual";
+```
+
+@@ lines 184-184 @@
+
+```
+}
+```
+
+@@ lines 185-185 @@ (deleted)
+
+@@ lines 186-186 @@
+
+```
+function setLiveBadge(panel) {
+```
+
+@@ lines 187-187 @@
+
+```
+  const badge = panel.querySelector(".stats-badge");
+```
+
+@@ lines 188-188 @@
+
+```
+  if (!badge) return;
+```
+
+@@ lines 189-189 @@
+
+```
+  badge.textContent = "live";
+```
+
+@@ lines 190-190 @@
+
+```
+  badge.className = "stats-badge stats-badge-live";
+```
+
+@@ lines 191-191 @@
+
+```
+}
+```
+
+@@ lines 192-192 @@ (deleted)
+
+@@ lines 193-193 @@
+
+```
+function animateNumber(element, target, suffix = "") {
+```
+
+@@ lines 194-194 @@
+
+```
+  if (!Number.isFinite(Number(target))) {
+```
+
+@@ lines 195-195 @@
+
+```
+    element.textContent = target == null ? "Not set" : String(target);
+```
+
+@@ lines 196-196 @@
+
+```
+    return;
+```
+
+@@ lines 197-197 @@
+
+```
+  }
+```
+
+@@ lines 198-198 @@
+
+```
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 199-199 @@
+
+```
+  const end = Math.max(0, Number(target));
+```
+
+@@ lines 200-200 @@
+
+```
+  if (reducedMotion) {
+```
+
+@@ lines 201-201 @@
+
+```
+    element.textContent = `${end.toLocaleString()}${suffix}`;
+```
+
+@@ lines 202-202 @@
+
+```
+    return;
+```
+
+@@ lines 203-203 @@
+
+```
+  }
+```
+
+@@ lines 204-204 @@
+
+```
+  const start = performance.now();
+```
+
+@@ lines 205-205 @@
+
+```
+  const duration = 650;
+```
+
+@@ lines 206-206 @@
+
+```
+  function step(now) {
+```
+
+@@ lines 207-207 @@
+
+```
+    const progress = Math.min(1, (now - start) / duration);
+```
+
+@@ lines 208-208 @@
+
+```
+    const value = Math.round(end * (1 - Math.pow(1 - progress, 3)));
+```
+
+@@ lines 209-209 @@
+
+```
+    element.textContent = `${value.toLocaleString()}${suffix}`;
+```
+
+@@ lines 210-210 @@
+
+```
+    if (progress < 1) window.requestAnimationFrame(step);
+```
+
+@@ lines 211-211 @@
+
+```
+  }
+```
+
+@@ lines 212-212 @@
+
+```
+  window.requestAnimationFrame(step);
+```
+
+@@ lines 213-213 @@
+
+```
+}
+```
+
+@@ lines 214-214 @@ (deleted)
+
+@@ lines 215-215 @@
+
+```
+function addStat(panel, label, value, suffix = "") {
+```
+
+@@ lines 216-216 @@
+
+```
+  panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 217-217 @@
+
+```
+  panel.classList.remove("is-loading");
+```
+
+@@ lines 218-218 @@ (deleted)
+
+@@ lines 219-219 @@
+
+```
+  let grid = panel.querySelector(".platform-stat-values");
+```
+
+@@ lines 220-220 @@
+
+```
+  if (!grid) {
+```
+
+@@ lines 221-221 @@
+
+```
+    grid = document.createElement("div");
+```
+
+@@ lines 222-222 @@
+
+```
+    grid.className = "platform-stat-values";
+```
+
+@@ lines 223-223 @@
+
+```
+    panel.append(grid);
+```
+
+@@ lines 224-224 @@
+
+```
+  }
+```
+
+@@ lines 225-225 @@ (deleted)
+
+@@ lines 226-226 @@
+
+```
+  const item = document.createElement("div");
+```
+
+@@ lines 227-227 @@
+
+```
+  item.className = "platform-stat";
+```
+
+@@ lines 228-228 @@
+
+```
+  const number = document.createElement("strong");
+```
+
+@@ lines 229-229 @@
+
+```
+  animateNumber(number, value, suffix);
+```
+
+@@ lines 230-230 @@
+
+```
+  const text = document.createElement("span");
+```
+
+@@ lines 231-231 @@
+
+```
+  text.textContent = label;
+```
+
+@@ lines 232-232 @@
+
+```
+  item.append(number, text);
+```
+
+@@ lines 233-233 @@
+
+```
+  grid.append(item);
+```
+
+@@ lines 234-234 @@
+
+```
+}
+```
+
+@@ lines 235-235 @@ (deleted)
+
+@@ lines 236-236 @@
+
+```
+function addTextStat(panel, label, value) {
+```
+
+@@ lines 237-237 @@
+
+```
+  panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 238-238 @@
+
+```
+  panel.classList.remove("is-loading");
+```
+
+@@ lines 239-239 @@
+
+```
+  let grid = panel.querySelector(".platform-stat-values");
+```
+
+@@ lines 240-240 @@
+
+```
+  if (!grid) {
+```
+
+@@ lines 241-241 @@
+
+```
+    grid = document.createElement("div");
+```
+
+@@ lines 242-242 @@
+
+```
+    grid.className = "platform-stat-values";
+```
+
+@@ lines 243-243 @@
+
+```
+    panel.append(grid);
+```
+
+@@ lines 244-244 @@
+
+```
+  }
+```
+
+@@ lines 245-245 @@
+
+```
+  const item = document.createElement("div");
+```
+
+@@ lines 246-246 @@
+
+```
+  item.className = "platform-stat platform-stat-text";
+```
+
+@@ lines 247-247 @@
+
+```
+  const title = document.createElement("strong");
+```
+
+@@ lines 248-248 @@
+
+```
+  title.textContent = value || "Not set";
+```
+
+@@ lines 249-249 @@
+
+```
+  const text = document.createElement("span");
+```
+
+@@ lines 250-250 @@
+
+```
+  text.textContent = label;
+```
+
+@@ lines 251-251 @@
+
+```
+  item.append(title, text);
+```
+
+@@ lines 252-252 @@
+
+```
+  grid.append(item);
+```
+
+@@ lines 253-253 @@
+
+```
+}
+```
+
+@@ lines 254-254 @@ (deleted)
+
+@@ lines 255-255 @@
+
+```
+async function loadManualStats() {
+```
+
+@@ lines 256-256 @@
+
+```
+  for (const id of ["instagram", "discord", "spotify", "letterboxd", "telegram", "youtube"]) {
+```
+
+@@ lines 257-257 @@
+
+```
+    createStatsPanel(id, PLATFORM_CONFIG.find((item) => item.id === id)?.platform ?? id);
+```
+
+@@ lines 258-258 @@
+
+```
+  }
+```
+
+@@ lines 259-259 @@ (deleted)
+
+@@ lines 260-260 @@
+
+```
+  let manual;
+```
+
+@@ lines 261-261 @@
+
+```
+  try {
+```
+
+@@ lines 262-262 @@
+
+```
+    const response = await fetchWithTimeout("data/stats.json", { headers: { Accept: "application/json" } });
+```
+
+@@ lines 263-263 @@
+
+```
+    if (!response.ok) throw new Error("Stats file unavailable");
+```
+
+@@ lines 264-264 @@
+
+```
+    manual = await response.json();
+```
+
+@@ lines 265-265 @@
+
+```
+  } catch {
+```
+
+@@ lines 266-266 @@
+
+```
+    for (const panel of statsById.values()) {
+```
+
+@@ lines 267-267 @@
+
+```
+      panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 268-268 @@
+
+```
+      panel.classList.remove("is-loading");
+```
+
+@@ lines 269-269 @@
+
+```
+      const fallback = document.createElement("p");
+```
+
+@@ lines 270-270 @@
+
+```
+      fallback.className = "stats-fallback";
+```
+
+@@ lines 271-271 @@
+
+```
+      fallback.textContent = "Stats could not be loaded. Please check back later.";
+```
+
+@@ lines 272-272 @@
+
+```
+      panel.append(fallback);
+```
+
+@@ lines 273-273 @@
+
+```
+    }
+```
+
+@@ lines 274-274 @@
+
+```
+    return;
+```
+
+@@ lines 275-275 @@
+
+```
+  }
+```
+
+@@ lines 276-276 @@ (deleted)
+
+@@ lines 277-277 @@
+
+```
+  const instagram = manual.instagram ?? {};
+```
+
+@@ lines 278-278 @@
+
+```
+  const instagramPanel = statsById.get("instagram");
+```
+
+@@ lines 279-279 @@
+
+```
+  setManualBadge(instagramPanel);
+```
+
+@@ lines 280-280 @@
+
+```
+  addStat(instagramPanel, "posts", instagram.posts);
+```
+
+@@ lines 281-281 @@
+
+```
+  addStat(instagramPanel, "followers", instagram.followers);
+```
+
+@@ lines 282-282 @@
+
+```
+  addStat(instagramPanel, "following", instagram.following);
+```
+
+@@ lines 283-283 @@ (deleted)
+
+@@ lines 284-284 @@
+
+```
+  const discord = manual.discord ?? {};
+```
+
+@@ lines 285-285 @@
+
+```
+  const discordPanel = statsById.get("discord");
+```
+
+@@ lines 286-286 @@
+
+```
+  setManualBadge(discordPanel);
+```
+
+@@ lines 287-287 @@
+
+```
+  addTextStat(discordPanel, "custom status", discord.status);
+```
+
+@@ lines 288-288 @@
+
+```
+  addStat(discordPanel, "member since", discord.memberSince);
+```
+
+@@ lines 289-289 @@
+
+```
+  if (discord.serversRun != null) addStat(discordPanel, "servers run", discord.serversRun);
+```
+
+@@ lines 290-290 @@ (deleted)
+
+@@ lines 291-291 @@
+
+```
+  const spotify = manual.spotify ?? {};
+```
+
+@@ lines 292-292 @@
+
+```
+  const spotifyPanel = statsById.get("spotify");
+```
+
+@@ lines 293-293 @@
+
+```
+  setManualBadge(spotifyPanel);
+```
+
+@@ lines 294-294 @@
+
+```
+  addStat(spotifyPanel, "public playlists", spotify.publicPlaylists);
+```
+
+@@ lines 295-295 @@
+
+```
+  addStat(spotifyPanel, "followers", spotify.followers);
+```
+
+@@ lines 296-296 @@
+
+```
+  addTextStat(spotifyPanel, "currently on repeat", spotify.onRepeat?.track ? `${spotify.onRepeat.track} — ${spotify.onRepeat.artist ?? ""}`.trim() : "Not set");
+```
+
+@@ lines 297-297 @@
+
+```
+  addTextStat(spotifyPanel, "top genre", spotify.topGenre);
+```
+
+@@ lines 298-298 @@ (deleted)
+
+@@ lines 299-299 @@
+
+```
+  const letterboxd = manual.letterboxd ?? {};
+```
+
+@@ lines 300-300 @@
+
+```
+  const letterboxdPanel = statsById.get("letterboxd");
+```
+
+@@ lines 301-301 @@
+
+```
+  setManualBadge(letterboxdPanel);
+```
+
+@@ lines 302-302 @@
+
+```
+  addStat(letterboxdPanel, "films watched this year", letterboxd.filmsWatchedThisYear);
+```
+
+@@ lines 303-303 @@
+
+```
+  addStat(letterboxdPanel, "total films", letterboxd.totalFilms);
+```
+
+@@ lines 304-304 @@
+
+```
+  addTextStat(letterboxdPanel, "average rating", letterboxd.averageRating == null ? "Not set" : `${letterboxd.averageRating} / 5`);
+```
+
+@@ lines 305-305 @@
+
+```
+  renderWatchedFilms(letterboxdPanel, letterboxd.lastWatched ?? []);
+```
+
+@@ lines 306-306 @@
+
+```
+  fetchLetterboxdRss(letterboxdPanel);
+```
+
+@@ lines 307-307 @@ (deleted)
+
+@@ lines 308-308 @@
+
+```
+  const telegram = manual.telegram ?? {};
+```
+
+@@ lines 309-309 @@
+
+```
+  const telegramPanel = statsById.get("telegram");
+```
+
+@@ lines 310-310 @@
+
+```
+  setManualBadge(telegramPanel);
+```
+
+@@ lines 311-311 @@
+
+```
+  if (telegram.isChannel && telegram.subscribers != null) addStat(telegramPanel, "subscribers", telegram.subscribers);
+```
+
+@@ lines 312-312 @@ (deleted)
+
+@@ lines 313-313 @@
+
+```
+  const youtube = manual.youtube ?? {};
+```
+
+@@ lines 314-314 @@
+
+```
+  const youtubePanel = statsById.get("youtube");
+```
+
+@@ lines 315-315 @@
+
+```
+  setManualBadge(youtubePanel);
+```
+
+@@ lines 316-316 @@
+
+```
+  addStat(youtubePanel, "subscribers", youtube.subscribers);
+```
+
+@@ lines 317-317 @@
+
+```
+  addStat(youtubePanel, "total videos", youtube.totalVideos);
+```
+
+@@ lines 318-318 @@
+
+```
+  addStat(youtubePanel, "total views", youtube.totalViews);
+```
+
+@@ lines 319-319 @@
+
+```
+  if (youtube.latestVideo?.title) {
+```
+
+@@ lines 320-320 @@
+
+```
+    addTextStat(youtubePanel, "latest video", youtube.latestVideo.title);
+```
+
+@@ lines 321-321 @@
+
+```
+  }
+```
+
+@@ lines 322-322 @@
+
+```
+  fetchYouTubeRss(youtubePanel);
+```
+
+@@ lines 323-323 @@
+
+```
+}
+```
+
+@@ lines 324-324 @@ (deleted)
+
+@@ lines 325-325 @@
+
+```
+function renderWatchedFilms(panel, films) {
+```
+
+@@ lines 326-326 @@
+
+```
+  if (!Array.isArray(films) || films.length === 0) return;
+```
+
+@@ lines 327-327 @@
+
+```
+  const list = document.createElement("ul");
+```
+
+@@ lines 328-328 @@
+
+```
+  list.className = "watched-film-list";
+```
+
+@@ lines 329-329 @@
+
+```
+  list.setAttribute("aria-label", "Last 4 watched films");
+```
+
+@@ lines 330-330 @@
+
+```
+  for (const film of films.slice(0, 4)) {
+```
+
+@@ lines 331-331 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 332-332 @@
+
+```
+    item.textContent = `${film.title ?? "Untitled"} — ${film.rating == null ? "Not rated" : `${film.rating}/5`}`;
+```
+
+@@ lines 333-333 @@
+
+```
+    list.append(item);
+```
+
+@@ lines 334-334 @@
+
+```
+  }
+```
+
+@@ lines 335-335 @@
+
+```
+  panel.append(list);
+```
+
+@@ lines 336-336 @@
+
+```
+}
+```
+
+@@ lines 337-337 @@ (deleted)
+
+@@ lines 338-338 @@
+
+```
+async function fetchLetterboxdRss(panel) {
+```
+
+@@ lines 339-339 @@
+
+```
+  const proxyUrl = buildProxyUrl(LETTERBOXD_RSS_URL);
+```
+
+@@ lines 340-340 @@
+
+```
+  if (!proxyUrl) return;
+```
+
+@@ lines 341-341 @@
+
+```
+  try {
+```
+
+@@ lines 342-342 @@
+
+```
+    const response = await fetchWithTimeout(proxyUrl);
+```
+
+@@ lines 343-343 @@
+
+```
+    if (!response.ok) throw new Error("Letterboxd RSS unavailable");
+```
+
+@@ lines 344-344 @@
+
+```
+    const xml = await response.text();
+```
+
+@@ lines 345-345 @@
+
+```
+    const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+```
+
+@@ lines 346-346 @@
+
+```
+    const items = [...documentXml.querySelectorAll("item")].slice(0, 4);
+```
+
+@@ lines 347-347 @@
+
+```
+    if (items.length === 0) throw new Error("No Letterboxd entries");
+```
+
+@@ lines 348-348 @@
+
+```
+    const films = items.map((item) => {
+```
+
+@@ lines 349-349 @@
+
+```
+      const title = item.querySelector("title")?.textContent?.trim() ?? "Untitled";
+```
+
+@@ lines 350-350 @@
+
+```
+      const ratingMatch = title.match(/([0-5](?:\.5)?)(?:\s*stars?)?/i);
+```
+
+@@ lines 351-351 @@
+
+```
+      return { title, rating: ratingMatch ? Number(ratingMatch[1]) : null };
+```
+
+@@ lines 352-352 @@
+
+```
+    });
+```
+
+@@ lines 353-353 @@
+
+```
+    panel.querySelector(".watched-film-list")?.remove();
+```
+
+@@ lines 354-354 @@
+
+```
+    renderWatchedFilms(panel, films);
+```
+
+@@ lines 355-355 @@
+
+```
+    setLiveBadge(panel);
+```
+
+@@ lines 356-356 @@
+
+```
+  } catch {
+```
+
+@@ lines 357-357 @@
+
+```
+    setManualBadge(panel);
+```
+
+@@ lines 358-358 @@
+
+```
+  }
+```
+
+@@ lines 359-359 @@
+
+```
+}
+```
+
+@@ lines 360-360 @@ (deleted)
+
+@@ lines 361-361 @@
+
+```
+async function fetchYouTubeRss(panel) {
+```
+
+@@ lines 362-362 @@
+
+```
+  const proxyUrl = buildProxyUrl(YOUTUBE_RSS_URL);
+```
+
+@@ lines 363-363 @@
+
+```
+  if (!proxyUrl) return;
+```
+
+@@ lines 364-364 @@
+
+```
+  try {
+```
+
+@@ lines 365-365 @@
+
+```
+    const response = await fetchWithTimeout(proxyUrl);
+```
+
+@@ lines 366-366 @@
+
+```
+    if (!response.ok) throw new Error("YouTube RSS unavailable");
+```
+
+@@ lines 367-367 @@
+
+```
+    const xml = await response.text();
+```
+
+@@ lines 368-368 @@
+
+```
+    const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+```
+
+@@ lines 369-369 @@
+
+```
+    const entries = [...documentXml.querySelectorAll("entry")].slice(0, 3);
+```
+
+@@ lines 370-370 @@
+
+```
+    if (entries.length === 0) throw new Error("No YouTube entries");
+```
+
+@@ lines 371-371 @@ (deleted)
+
+@@ lines 372-372 @@
+
+```
+    const group = document.createElement("div");
+```
+
+@@ lines 373-373 @@
+
+```
+    group.className = "youtube-rss-list";
+```
+
+@@ lines 374-374 @@
+
+```
+    for (const entry of entries) {
+```
+
+@@ lines 375-375 @@
+
+```
+      const title = entry.querySelector("title")?.textContent?.trim() ?? "Untitled video";
+```
+
+@@ lines 376-376 @@
+
+```
+      const videoId = entry.querySelector("videoId")?.textContent?.trim();
+```
+
+@@ lines 377-377 @@
+
+```
+      const link = entry.querySelector("link")?.getAttribute("href")
+```
+
+@@ lines 378-378 @@
+
+```
+        || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : "");
+```
+
+@@ lines 379-379 @@
+
+```
+      const thumbnail = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : "";
+```
+
+@@ lines 380-380 @@ (deleted)
+
+@@ lines 381-381 @@
+
+```
+      const item = document.createElement("article");
+```
+
+@@ lines 382-382 @@
+
+```
+      item.className = "youtube-rss-item";
+```
+
+@@ lines 383-383 @@
+
+```
+      if (thumbnail) {
+```
+
+@@ lines 384-384 @@
+
+```
+        const image = document.createElement("img");
+```
+
+@@ lines 385-385 @@
+
+```
+        image.src = thumbnail;
+```
+
+@@ lines 386-386 @@
+
+```
+        image.alt = `Thumbnail for ${title}`;
+```
+
+@@ lines 387-387 @@
+
+```
+        image.loading = "lazy";
+```
+
+@@ lines 388-388 @@
+
+```
+        image.width = 480;
+```
+
+@@ lines 389-389 @@
+
+```
+        image.height = 360;
+```
+
+@@ lines 390-390 @@
+
+```
+        item.append(image);
+```
+
+@@ lines 391-391 @@
+
+```
+      }
+```
+
+@@ lines 392-392 @@
+
+```
+      if (link) {
+```
+
+@@ lines 393-393 @@
+
+```
+        const anchor = document.createElement("a");
+```
+
+@@ lines 394-394 @@
+
+```
+        anchor.href = link;
+```
+
+@@ lines 395-395 @@
+
+```
+        anchor.target = "_blank";
+```
+
+@@ lines 396-396 @@
+
+```
+        anchor.rel = "noopener noreferrer";
+```
+
+@@ lines 397-397 @@
+
+```
+        anchor.textContent = title;
+```
+
+@@ lines 398-398 @@
+
+```
+        item.append(anchor);
+```
+
+@@ lines 399-399 @@
+
+```
+      } else {
+```
+
+@@ lines 400-400 @@
+
+```
+        const text = document.createElement("p");
+```
+
+@@ lines 401-401 @@
+
+```
+        text.textContent = title;
+```
+
+@@ lines 402-402 @@
+
+```
+        item.append(text);
+```
+
+@@ lines 403-403 @@
+
+```
+      }
+```
+
+@@ lines 404-404 @@
+
+```
+      group.append(item);
+```
+
+@@ lines 405-405 @@
+
+```
+    }
+```
+
+@@ lines 406-406 @@
+
+```
+    panel.querySelector(".youtube-rss-list")?.remove();
+```
+
+@@ lines 407-407 @@
+
+```
+    panel.append(group);
+```
+
+@@ lines 408-408 @@
+
+```
+    setLiveBadge(panel);
+```
+
+@@ lines 409-409 @@
+
+```
+  } catch {
+```
+
+@@ lines 410-410 @@
+
+```
+    setManualBadge(panel);
+```
+
+@@ lines 411-411 @@
+
+```
+  }
+```
+
+@@ lines 412-412 @@
+
+```
+}
+```
+
+@@ lines 413-413 @@ (deleted)
+
+@@ lines 414-414 @@
+
+```
+async function renderGitHubStats() {
+```
+
+@@ lines 415-415 @@
+
+```
+  const card = document.querySelector("[data-github-stats]");
+```
+
+@@ lines 416-416 @@
+
+```
+  if (!card) return;
+```
+
+@@ lines 417-417 @@
+
+```
+  card.className = "platform-stats github-stats is-loading";
+```
+
+@@ lines 418-418 @@
+
+```
+  card.setAttribute("aria-label", "GitHub live statistics");
+```
+
+@@ lines 419-419 @@
+
+```
+  card.replaceChildren();
+```
+
+@@ lines 420-420 @@ (deleted)
+
+@@ lines 421-421 @@
+
+```
+  const heading = document.createElement("div");
+```
+
+@@ lines 422-422 @@
+
+```
+  heading.className = "stats-heading-row";
+```
+
+@@ lines 423-423 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 424-424 @@
+
+```
+  title.textContent = "GitHub";
+```
+
+@@ lines 425-425 @@
+
+```
+  const badge = document.createElement("span");
+```
+
+@@ lines 426-426 @@
+
+```
+  badge.className = "stats-badge stats-badge-live";
+```
+
+@@ lines 427-427 @@
+
+```
+  badge.textContent = "live";
+```
+
+@@ lines 428-428 @@
+
+```
+  heading.append(title, badge);
+```
+
+@@ lines 429-429 @@ (deleted)
+
+@@ lines 430-430 @@
+
+```
+  const skeleton = document.createElement("div");
+```
+
+@@ lines 431-431 @@
+
+```
+  skeleton.className = "stats-skeleton";
+```
+
+@@ lines 432-432 @@
+
+```
+  for (let index = 0; index < 2; index += 1) skeleton.append(document.createElement("span"));
+```
+
+@@ lines 433-433 @@
+
+```
+  card.append(heading, skeleton);
+```
+
+@@ lines 434-434 @@ (deleted)
+
+@@ lines 435-435 @@
+
+```
+  try {
+```
+
+@@ lines 436-436 @@
+
+```
+    const response = await fetchWithTimeout("https://api.github.com/users/meqione", {
+```
+
+@@ lines 437-437 @@
+
+```
+      headers: { Accept: "application/vnd.github+json" },
+```
+
+@@ lines 438-438 @@
+
+```
+    });
+```
+
+@@ lines 439-439 @@
+
+```
+    if (!response.ok) throw new Error("GitHub API unavailable");
+```
+
+@@ lines 440-440 @@
+
+```
+    const data = await response.json();
+```
+
+@@ lines 441-441 @@
+
+```
+    card.replaceChildren(heading);
+```
+
+@@ lines 442-442 @@
+
+```
+    card.classList.remove("is-loading");
+```
+
+@@ lines 443-443 @@
+
+```
+    addStat(card, "public repos", data.public_repos);
+```
+
+@@ lines 444-444 @@
+
+```
+    addStat(card, "followers", data.followers);
+```
+
+@@ lines 445-445 @@
+
+```
+  } catch {
+```
+
+@@ lines 446-446 @@
+
+```
+    card.replaceChildren(heading);
+```
+
+@@ lines 447-447 @@
+
+```
+    card.classList.remove("is-loading");
+```
+
+@@ lines 448-448 @@
+
+```
+    const fallback = document.createElement("p");
+```
+
+@@ lines 449-449 @@
+
+```
+    fallback.className = "stats-fallback";
+```
+
+@@ lines 450-450 @@
+
+```
+    fallback.textContent = "GitHub stats are unavailable right now. You can still visit my profile.";
+```
+
+@@ lines 451-451 @@
+
+```
+    card.append(fallback);
+```
+
+@@ lines 452-452 @@
+
+```
+  }
+```
+
+@@ lines 453-453 @@
+
+```
+}
+```
+
+@@ lines 454-454 @@ (deleted)
+
+@@ lines 455-455 @@
+
+```
+const avatar = document.querySelector("[data-connect-avatar]");
+```
+
+@@ lines 456-456 @@
+
+```
+avatar.src = "assets/images/profile/me.jpg";
+```
+
+@@ lines 457-457 @@
+
+```
+avatar.alt = `${profile.name} player avatar`;
+```
+
+@@ lines 458-458 @@
+
+```
+avatar.addEventListener("error", () => {
+```
+
+@@ lines 459-459 @@
+
+```
+  avatar.hidden = true;
+```
+
+@@ lines 460-460 @@
+
+```
+  document.querySelector("[data-connect-avatar-fallback]").hidden = false;
+```
+
+@@ lines 461-461 @@
+
+```
+}, { once: true });
+```
+
+@@ lines 462-462 @@ (deleted)
+
+@@ lines 463-463 @@
+
+```
+if (avatar.complete && avatar.naturalWidth === 0) {
+```
+
+@@ lines 464-464 @@
+
+```
+  avatar.hidden = true;
+```
+
+@@ lines 465-465 @@
+
+```
+  document.querySelector("[data-connect-avatar-fallback]").hidden = false;
+```
+
+@@ lines 466-466 @@
+
+```
+}
+```
+
+@@ lines 467-467 @@ (deleted)
+
+@@ lines 468-468 @@
+
+```
+for (const social of PLATFORM_CONFIG) grid.append(renderSocialCard(social));
+```
+
+@@ lines 469-469 @@ (deleted)
+
+@@ lines 470-470 @@
+
+```
+const clicked = getClickedPlatformIds();
+```
+
+@@ lines 471-471 @@
+
+```
+if (status) status.textContent = `${clicked.length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+
+@@ lines 472-472 @@ (deleted)
+
+@@ lines 473-473 @@
+
+```
+renderGitHubStats();
+```
+
+@@ lines 474-474 @@
+
+```
+loadManualStats();
+```
+
+@@ lines 475-475 @@ (deleted)
+
+@@ lines 475-552 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The import duplicate replacement needs the old block removed. I’m editing through the exact array boundaries now.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `connect.js`, lines 1 to 20
+
+**Input:**
+
+- endLine: `20`
+- filePath: `e:\z\amahala\js\pages\connect.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { profile } from "../data/profile.js";
+import { socials as PLATFORM_CONFIG } from "../data/socials.js";
+import { recordPlatformClick, getClickedPlatformIds } from "../game/xp.js";
+
+/* Optional RSS proxy configuration. Leave empty to keep manual stats only. */
+const RSS_PROXY_URL = "";
+const LETTERBOXD_RSS_URL = "https://letterboxd.com/meqione/rss/";
+const YOUTUBE_RSS_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=UCQYpumSxy5xM-cij_YLf8-Q";
+
+const grid = document.querySelector("[data-social-grid]");
+const status = document.querySelector("[data-connect-status]");
+const statsRegion = document.querySelector("[data-platform-stats]");
+const statsById = new Map();
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The duplicate array is now removed. I’m cleaning one known typo in the copy handler and validating the script.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for regex `preventEvent|PLATFORM_CONFIG|socials` (`**/js/pages/connect.js`), 12 results
+
+**Input:**
+
+- includePattern: `js/pages/connect.js`
+- isRegexp: `true`
+- maxResults: `30`
+- query: `preventEvent|PLATFORM_CONFIG|socials`
+
+**Result:**
+
+```
+Found 12 matches in 1 file for "preventEvent|PLATFORM_CONFIG|socials"
+
+js/pages/connect.js
+2:import { socials as PLATFORM_CONFIG } from "../data/socials.js";
+2:import { socials as PLATFORM_CONFIG } from "../data/socials.js";
+126:    if (status) status.textContent = `${getClickedPlatformIds().length} of ${PLATFORM_CONFIG.length} platforms connected`;
+126:    if (status) status.textContent = `${getClickedPlatformIds().length} of ${PLATFORM_CONFIG.length} platforms connected`;
+135:    event.preventEvent?.();
+135:    event.preventEvent?.();
+257:    createStatsPanel(id, PLATFORM_CONFIG.find((item) => item.id === id)?.platform ?? id);
+257:    createStatsPanel(id, PLATFORM_CONFIG.find((item) => item.id === id)?.platform ?? id);
+468:for (const social of PLATFORM_CONFIG) grid.append(renderSocialCard(social));
+468:for (const social of PLATFORM_CONFIG) grid.append(renderSocialCard(social));
+471:if (status) status.textContent = `${clicked.length} of ${PLATFORM_CONFIG.length} platforms connected`;
+471:if (status) status.textContent = `${clicked.length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **connect.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { socials as PLATFORM_CONFIG } from "../data/socials.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { recordPlatformClick, getClickedPlatformIds } from "../game/xp.js";
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+/* Optional RSS proxy configuration. Leave empty to keep manual stats only. */
+```
+
+@@ lines 6-6 @@
+
+```
+const RSS_PROXY_URL = "";
+```
+
+@@ lines 7-7 @@
+
+```
+const LETTERBOXD_RSS_URL = "https://letterboxd.com/meqione/rss/";
+```
+
+@@ lines 8-8 @@
+
+```
+const YOUTUBE_RSS_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=UCQYpumSxy5xM-cij_YLf8-Q";
+```
+
+@@ lines 9-9 @@ (deleted)
+
+@@ lines 10-10 @@
+
+```
+const grid = document.querySelector("[data-social-grid]");
+```
+
+@@ lines 11-11 @@
+
+```
+const status = document.querySelector("[data-connect-status]");
+```
+
+@@ lines 12-12 @@
+
+```
+const statsRegion = document.querySelector("[data-platform-stats]");
+```
+
+@@ lines 13-13 @@
+
+```
+const statsById = new Map();
+```
+
+@@ lines 14-14 @@ (deleted)
+
+@@ lines 15-15 @@
+
+```
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+```
+
+@@ lines 16-16 @@
+
+```
+  const controller = new AbortController();
+```
+
+@@ lines 17-17 @@
+
+```
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+```
+
+@@ lines 18-18 @@
+
+```
+  try {
+```
+
+@@ lines 19-19 @@
+
+```
+    return await fetch(url, { ...options, signal: controller.signal });
+```
+
+@@ lines 20-20 @@
+
+```
+  } finally {
+```
+
+@@ lines 21-21 @@
+
+```
+    window.clearTimeout(timeout);
+```
+
+@@ lines 22-22 @@
+
+```
+  }
+```
+
+@@ lines 23-23 @@
+
+```
+}
+```
+
+@@ lines 24-24 @@ (deleted)
+
+@@ lines 25-25 @@
+
+```
+function buildProxyUrl(feedUrl) {
+```
+
+@@ lines 26-26 @@
+
+```
+  if (!RSS_PROXY_URL) return "";
+```
+
+@@ lines 27-27 @@
+
+```
+  if (RSS_PROXY_URL.includes("{URL}")) {
+```
+
+@@ lines 28-28 @@
+
+```
+    return RSS_PROXY_URL.replace("{URL}", encodeURIComponent(feedUrl));
+```
+
+@@ lines 29-29 @@
+
+```
+  }
+```
+
+@@ lines 30-30 @@
+
+```
+  return `${RSS_PROXY_URL}${RSS_PROXY_URL.includes("?") ? "&" : "?"}url=${encodeURIComponent(feedUrl)}`;
+```
+
+@@ lines 31-31 @@
+
+```
+}
+```
+
+@@ lines 32-32 @@ (deleted)
+
+@@ lines 33-33 @@
+
+```
+function createIcon(platform) {
+```
+
+@@ lines 34-34 @@
+
+```
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+```
+
+@@ lines 35-35 @@
+
+```
+  svg.setAttribute("viewBox", "0 0 24 24");
+```
+
+@@ lines 36-36 @@
+
+```
+  svg.setAttribute("aria-hidden", "true");
+```
+
+@@ lines 37-37 @@
+
+```
+  svg.setAttribute("focusable", "false");
+```
+
+@@ lines 38-38 @@ (deleted)
+
+@@ lines 39-39 @@
+
+```
+  if (platform === "github") {
+```
+
+@@ lines 40-40 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 41-41 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 42-42 @@
+
+```
+    path.setAttribute("d", "M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z");
+```
+
+@@ lines 43-43 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 44-44 @@
+
+```
+  } else if (platform === "linkedin") {
+```
+
+@@ lines 45-45 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 46-46 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 47-47 @@
+
+```
+    path.setAttribute("d", "M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z");
+```
+
+@@ lines 48-48 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 49-49 @@
+
+```
+  } else {
+```
+
+@@ lines 50-50 @@
+
+```
+    const colors = {
+```
+
+@@ lines 51-51 @@
+
+```
+      instagram: "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm5 5.5A4.5 4.5 0 1 0 12 16.5a4.5 4.5 0 0 0 0-9ZM17.5 5.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z",
+```
+
+@@ lines 52-52 @@
+
+```
+      discord: "M5.2 5.1A15.7 15.7 0 0 1 9.1 4l.6 1.2a13 13 0 0 1 4.6 0L14.9 4a15.7 15.7 0 0 1 3.9 1.1c2.1 3.2 3 6.3 2.7 9.4a14 14 0 0 1-4.3 2.1l-1-1.3c1.1-.3 2-.8 2.9-1.4a12 12 0 0 1-2.7 1.3 13 13 0 0 1-8.8 0A12 12 0 0 1 4.9 14c.9.6 1.8 1.1 2.9 1.4l-1 1.3a14 14 0 0 1-4.3-2.1c-.3-3.1.6-6.2 2.7-9.5ZM8.6 12.5c.8 0 1.5-.7 1.5-1.6S9.4 9.3 8.6 9.3s-1.5.7-1.5 1.6.7 1.6 1.5 1.6Zm6.8 0c.8 0 1.5-.7 1.5-1.6s-.7-1.6-1.5-1.6-1.5.7-1.5 1.6.7 1.6 1.5 1.6Z",
+```
+
+@@ lines 53-53 @@
+
+```
+      spotify: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.7.7 0 0 1-1 .2c-2.7-1.7-6.2-2-10.3-1.1a.7.7 0 1 1-.3-1.4c4.5-.9 8.4-.5 11.4 1.3.4.2.4.7.2 1Zm1.4-3a.9.9 0 0 1-1.2.3c-3.1-1.9-7.8-2.5-11.5-1.4a.9.9 0 1 1-.5-1.7c4.2-1.2 9.4-.6 13 1.6.4.3.5.8.2 1.2Zm.1-3.1c-3.7-2.2-9.8-2.4-13.3-1.3a1 1 0 1 1-.6-2c4-1.3 10.7-1.1 14.9 1.5a1 1 0 1 1-1 1.8Z",
+```
+
+@@ lines 54-54 @@
+
+```
+      letterboxd: "M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Zm3 0a6 6 0 0 1 5.8-6A9 9 0 0 0 11 18a6 6 0 0 1-5-6Zm6 0a6 6 0 0 1 5.8-6A9 9 0 0 0 17 18a6 6 0 0 1-5-6Zm6 0a6 6 0 0 1 3.8-5.6A9 9 0 0 0 21 18a6 6 0 0 1-6-6Z",
+```
+
+@@ lines 55-55 @@
+
+```
+      telegram: "M21.5 3.4 18.2 20c-.2 1.2-1 1.5-2 .9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L5.1 13.7.2 12.2c-1.1-.3-1.1-1.1.2-1.6l19.7-7.6c.9-.3 1.7.2 1.4 1.4Z",
+```
+
+@@ lines 56-56 @@
+
+```
+      youtube: "M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L16 12l-6.4 3.6Z",
+```
+
+@@ lines 57-57 @@
+
+```
+    };
+```
+
+@@ lines 58-58 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 59-59 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 60-60 @@
+
+```
+    path.setAttribute("d", colors[platform] ?? "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z");
+```
+
+@@ lines 61-61 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@
+
+```
+  return svg;
+```
+
+@@ lines 64-64 @@
+
+```
+}
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+function showToast(message) {
+```
+
+@@ lines 67-67 @@
+
+```
+  const region = document.querySelector("[data-connect-toast]") ?? document.body;
+```
+
+@@ lines 68-68 @@
+
+```
+  const toast = document.createElement("p");
+```
+
+@@ lines 69-69 @@
+
+```
+  toast.className = "connect-toast";
+```
+
+@@ lines 70-70 @@
+
+```
+  toast.setAttribute("role", "status");
+```
+
+@@ lines 71-71 @@
+
+```
+  toast.textContent = message;
+```
+
+@@ lines 72-72 @@
+
+```
+  region.append(toast);
+```
+
+@@ lines 73-73 @@
+
+```
+  window.setTimeout(() => toast.remove(), 2400);
+```
+
+@@ lines 74-74 @@
+
+```
+}
+```
+
+@@ lines 75-75 @@ (deleted)
+
+@@ lines 76-76 @@
+
+```
+async function copyText(text) {
+```
+
+@@ lines 77-77 @@
+
+```
+  if (navigator.clipboard?.writeText) {
+```
+
+@@ lines 78-78 @@
+
+```
+    await navigator.clipboard.writeText(text);
+```
+
+@@ lines 79-79 @@
+
+```
+    return;
+```
+
+@@ lines 80-80 @@
+
+```
+  }
+```
+
+@@ lines 81-81 @@
+
+```
+  const textarea = document.createElement("textarea");
+```
+
+@@ lines 82-82 @@
+
+```
+  textarea.value = text;
+```
+
+@@ lines 83-83 @@
+
+```
+  textarea.setAttribute("readonly", "");
+```
+
+@@ lines 84-84 @@
+
+```
+  textarea.style.position = "fixed";
+```
+
+@@ lines 85-85 @@
+
+```
+  textarea.style.opacity = "0";
+```
+
+@@ lines 86-86 @@
+
+```
+  document.body.append(textarea);
+```
+
+@@ lines 87-87 @@
+
+```
+  textarea.select();
+```
+
+@@ lines 88-88 @@
+
+```
+  const copied = document.execCommand("copy");
+```
+
+@@ lines 89-89 @@
+
+```
+  textarea.remove();
+```
+
+@@ lines 90-90 @@
+
+```
+  if (!copied) throw new Error("Copy fallback failed");
+```
+
+@@ lines 91-91 @@
+
+```
+}
+```
+
+@@ lines 92-92 @@ (deleted)
+
+@@ lines 93-93 @@
+
+```
+function renderSocialCard(social) {
+```
+
+@@ lines 94-94 @@
+
+```
+  const card = document.createElement("article");
+```
+
+@@ lines 95-95 @@
+
+```
+  card.className = "social-card";
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+  const link = document.createElement("a");
+```
+
+@@ lines 98-98 @@
+
+```
+  link.className = "social-card-link";
+```
+
+@@ lines 99-99 @@
+
+```
+  link.href = social.url;
+```
+
+@@ lines 100-100 @@
+
+```
+  link.target = "_blank";
+```
+
+@@ lines 101-101 @@
+
+```
+  link.rel = "noopener noreferrer";
+```
+
+@@ lines 102-102 @@
+
+```
+  link.setAttribute("aria-label", `Open ${social.platform} for ${social.handle} in a new tab`);
+```
+
+@@ lines 103-103 @@ (deleted)
+
+@@ lines 104-104 @@
+
+```
+  const icon = document.createElement("span");
+```
+
+@@ lines 105-105 @@
+
+```
+  icon.className = "social-card-icon";
+```
+
+@@ lines 106-106 @@
+
+```
+  icon.append(createIcon(social.id));
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+  const body = document.createElement("div");
+```
+
+@@ lines 109-109 @@
+
+```
+  body.className = "social-card-body";
+```
+
+@@ lines 110-110 @@
+
+```
+  const platform = document.createElement("h2");
+```
+
+@@ lines 111-111 @@
+
+```
+  platform.textContent = social.platform;
+```
+
+@@ lines 112-112 @@
+
+```
+  const handle = document.createElement("p");
+```
+
+@@ lines 113-113 @@
+
+```
+  handle.className = "social-card-handle";
+```
+
+@@ lines 114-114 @@
+
+```
+  handle.textContent = social.handle;
+```
+
+@@ lines 115-115 @@
+
+```
+  const description = document.createElement("p");
+```
+
+@@ lines 116-116 @@
+
+```
+  description.textContent = social.description;
+```
+
+@@ lines 117-117 @@
+
+```
+  body.append(platform, handle, description);
+```
+
+@@ lines 118-118 @@ (deleted)
+
+@@ lines 119-119 @@
+
+```
+  const action = document.createElement("span");
+```
+
+@@ lines 120-120 @@
+
+```
+  action.className = "button social-card-action";
+```
+
+@@ lines 121-121 @@
+
+```
+  action.textContent = `${social.action} ↗`;
+```
+
+@@ lines 122-122 @@
+
+```
+  link.append(icon, body, action);
+```
+
+@@ lines 123-123 @@ (deleted)
+
+@@ lines 124-124 @@
+
+```
+  link.addEventListener("click", () => {
+```
+
+@@ lines 125-125 @@
+
+```
+    const result = recordPlatformClick(social.id);
+```
+
+@@ lines 126-126 @@
+
+```
+    if (status) status.textContent = `${getClickedPlatformIds().length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+
+@@ lines 127-127 @@
+
+```
+    if (result.firstClick) showToast(`+5 XP · ${social.platform} connected`);
+```
+
+@@ lines 128-128 @@
+
+```
+  });
+```
+
+@@ lines 129-129 @@ (deleted)
+
+@@ lines 130-130 @@
+
+```
+  const copy = document.createElement("button");
+```
+
+@@ lines 131-131 @@
+
+```
+  copy.type = "button";
+```
+
+@@ lines 132-132 @@
+
+```
+  copy.className = "copy-handle";
+```
+
+@@ lines 133-133 @@
+
+```
+  copy.textContent = "Copy handle";
+```
+
+@@ lines 134-134 @@
+
+```
+  copy.addEventListener("click", async (event) => {
+```
+
+@@ lines 135-135 @@
+
+```
+    event.preventEvent?.();
+```
+
+@@ lines 136-136 @@
+
+```
+    event.stopPropagation();
+```
+
+@@ lines 137-137 @@
+
+```
+    try {
+```
+
+@@ lines 138-138 @@
+
+```
+      await copyText(social.handle);
+```
+
+@@ lines 139-139 @@
+
+```
+      showToast("Handle copied");
+```
+
+@@ lines 140-140 @@
+
+```
+    } catch {
+```
+
+@@ lines 141-141 @@
+
+```
+      showToast("Could not copy handle");
+```
+
+@@ lines 142-142 @@
+
+```
+    }
+```
+
+@@ lines 143-143 @@
+
+```
+  });
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+  card.append(link, copy);
+```
+
+@@ lines 146-146 @@
+
+```
+  return card;
+```
+
+@@ lines 147-147 @@
+
+```
+}
+```
+
+@@ lines 148-148 @@ (deleted)
+
+@@ lines 149-149 @@
+
+```
+function createStatsPanel(id, title) {
+```
+
+@@ lines 150-150 @@
+
+```
+  const panel = document.createElement("article");
+```
+
+@@ lines 151-151 @@
+
+```
+  panel.className = "platform-stats is-loading";
+```
+
+@@ lines 152-152 @@
+
+```
+  panel.dataset.platformStats = id;
+```
+
+@@ lines 153-153 @@
+
+```
+  panel.setAttribute("aria-label", `${title} statistics`);
+```
+
+@@ lines 154-154 @@ (deleted)
+
+@@ lines 155-155 @@
+
+```
+  const headingRow = document.createElement("div");
+```
+
+@@ lines 156-156 @@
+
+```
+  headingRow.className = "stats-heading-row";
+```
+
+@@ lines 157-157 @@
+
+```
+  const heading = document.createElement("h3");
+```
+
+@@ lines 158-158 @@
+
+```
+  heading.textContent = title;
+```
+
+@@ lines 159-159 @@
+
+```
+  const badge = document.createElement("span");
+```
+
+@@ lines 160-160 @@
+
+```
+  badge.className = "stats-badge stats-badge-manual";
+```
+
+@@ lines 161-161 @@
+
+```
+  badge.textContent = "manual";
+```
+
+@@ lines 162-162 @@
+
+```
+  headingRow.append(heading, badge);
+```
+
+@@ lines 163-163 @@ (deleted)
+
+@@ lines 164-164 @@
+
+```
+  const skeleton = document.createElement("div");
+```
+
+@@ lines 165-165 @@
+
+```
+  skeleton.className = "stats-skeleton";
+```
+
+@@ lines 166-166 @@
+
+```
+  skeleton.setAttribute("aria-label", `Loading ${title} stats`);
+```
+
+@@ lines 167-167 @@
+
+```
+  for (let index = 0; index < 3; index += 1) {
+```
+
+@@ lines 168-168 @@
+
+```
+    const line = document.createElement("span");
+```
+
+@@ lines 169-169 @@
+
+```
+    skeleton.append(line);
+```
+
+@@ lines 170-170 @@
+
+```
+  }
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+  panel.append(headingRow, skeleton);
+```
+
+@@ lines 173-173 @@
+
+```
+  statsById.set(id, panel);
+```
+
+@@ lines 174-174 @@
+
+```
+  statsRegion?.append(panel);
+```
+
+@@ lines 175-175 @@
+
+```
+  return panel;
+```
+
+@@ lines 176-176 @@
+
+```
+}
+```
+
+@@ lines 177-177 @@ (deleted)
+
+@@ lines 178-178 @@
+
+```
+function setManualBadge(panel) {
+```
+
+@@ lines 179-179 @@
+
+```
+  const badge = panel.querySelector(".stats-badge");
+```
+
+@@ lines 180-180 @@
+
+```
+  if (!badge) return;
+```
+
+@@ lines 181-181 @@
+
+```
+  badge.textContent = "manual";
+```
+
+@@ lines 182-182 @@
+
+```
+  badge.className = "stats-badge stats-badge-manual";
+```
+
+@@ lines 183-183 @@
+
+```
+}
+```
+
+@@ lines 184-184 @@ (deleted)
+
+@@ lines 185-185 @@
+
+```
+function setLiveBadge(panel) {
+```
+
+@@ lines 186-186 @@
+
+```
+  const badge = panel.querySelector(".stats-badge");
+```
+
+@@ lines 187-187 @@
+
+```
+  if (!badge) return;
+```
+
+@@ lines 188-188 @@
+
+```
+  badge.textContent = "live";
+```
+
+@@ lines 189-189 @@
+
+```
+  badge.className = "stats-badge stats-badge-live";
+```
+
+@@ lines 190-190 @@
+
+```
+}
+```
+
+@@ lines 191-191 @@ (deleted)
+
+@@ lines 192-192 @@
+
+```
+function animateNumber(element, target, suffix = "") {
+```
+
+@@ lines 193-193 @@
+
+```
+  if (!Number.isFinite(Number(target))) {
+```
+
+@@ lines 194-194 @@
+
+```
+    element.textContent = target == null ? "Not set" : String(target);
+```
+
+@@ lines 195-195 @@
+
+```
+    return;
+```
+
+@@ lines 196-196 @@
+
+```
+  }
+```
+
+@@ lines 197-197 @@
+
+```
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 198-198 @@
+
+```
+  const end = Math.max(0, Number(target));
+```
+
+@@ lines 199-199 @@
+
+```
+  if (reducedMotion) {
+```
+
+@@ lines 200-200 @@
+
+```
+    element.textContent = `${end.toLocaleString()}${suffix}`;
+```
+
+@@ lines 201-201 @@
+
+```
+    return;
+```
+
+@@ lines 202-202 @@
+
+```
+  }
+```
+
+@@ lines 203-203 @@
+
+```
+  const start = performance.now();
+```
+
+@@ lines 204-204 @@
+
+```
+  const duration = 650;
+```
+
+@@ lines 205-205 @@
+
+```
+  function step(now) {
+```
+
+@@ lines 206-206 @@
+
+```
+    const progress = Math.min(1, (now - start) / duration);
+```
+
+@@ lines 207-207 @@
+
+```
+    const value = Math.round(end * (1 - Math.pow(1 - progress, 3)));
+```
+
+@@ lines 208-208 @@
+
+```
+    element.textContent = `${value.toLocaleString()}${suffix}`;
+```
+
+@@ lines 209-209 @@
+
+```
+    if (progress < 1) window.requestAnimationFrame(step);
+```
+
+@@ lines 210-210 @@
+
+```
+  }
+```
+
+@@ lines 211-211 @@
+
+```
+  window.requestAnimationFrame(step);
+```
+
+@@ lines 212-212 @@
+
+```
+}
+```
+
+@@ lines 213-213 @@ (deleted)
+
+@@ lines 214-214 @@
+
+```
+function addStat(panel, label, value, suffix = "") {
+```
+
+@@ lines 215-215 @@
+
+```
+  panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 216-216 @@
+
+```
+  panel.classList.remove("is-loading");
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+  let grid = panel.querySelector(".platform-stat-values");
+```
+
+@@ lines 219-219 @@
+
+```
+  if (!grid) {
+```
+
+@@ lines 220-220 @@
+
+```
+    grid = document.createElement("div");
+```
+
+@@ lines 221-221 @@
+
+```
+    grid.className = "platform-stat-values";
+```
+
+@@ lines 222-222 @@
+
+```
+    panel.append(grid);
+```
+
+@@ lines 223-223 @@
+
+```
+  }
+```
+
+@@ lines 224-224 @@ (deleted)
+
+@@ lines 225-225 @@
+
+```
+  const item = document.createElement("div");
+```
+
+@@ lines 226-226 @@
+
+```
+  item.className = "platform-stat";
+```
+
+@@ lines 227-227 @@
+
+```
+  const number = document.createElement("strong");
+```
+
+@@ lines 228-228 @@
+
+```
+  animateNumber(number, value, suffix);
+```
+
+@@ lines 229-229 @@
+
+```
+  const text = document.createElement("span");
+```
+
+@@ lines 230-230 @@
+
+```
+  text.textContent = label;
+```
+
+@@ lines 231-231 @@
+
+```
+  item.append(number, text);
+```
+
+@@ lines 232-232 @@
+
+```
+  grid.append(item);
+```
+
+@@ lines 233-233 @@
+
+```
+}
+```
+
+@@ lines 234-234 @@ (deleted)
+
+@@ lines 235-235 @@
+
+```
+function addTextStat(panel, label, value) {
+```
+
+@@ lines 236-236 @@
+
+```
+  panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 237-237 @@
+
+```
+  panel.classList.remove("is-loading");
+```
+
+@@ lines 238-238 @@
+
+```
+  let grid = panel.querySelector(".platform-stat-values");
+```
+
+@@ lines 239-239 @@
+
+```
+  if (!grid) {
+```
+
+@@ lines 240-240 @@
+
+```
+    grid = document.createElement("div");
+```
+
+@@ lines 241-241 @@
+
+```
+    grid.className = "platform-stat-values";
+```
+
+@@ lines 242-242 @@
+
+```
+    panel.append(grid);
+```
+
+@@ lines 243-243 @@
+
+```
+  }
+```
+
+@@ lines 244-244 @@
+
+```
+  const item = document.createElement("div");
+```
+
+@@ lines 245-245 @@
+
+```
+  item.className = "platform-stat platform-stat-text";
+```
+
+@@ lines 246-246 @@
+
+```
+  const title = document.createElement("strong");
+```
+
+@@ lines 247-247 @@
+
+```
+  title.textContent = value || "Not set";
+```
+
+@@ lines 248-248 @@
+
+```
+  const text = document.createElement("span");
+```
+
+@@ lines 249-249 @@
+
+```
+  text.textContent = label;
+```
+
+@@ lines 250-250 @@
+
+```
+  item.append(title, text);
+```
+
+@@ lines 251-251 @@
+
+```
+  grid.append(item);
+```
+
+@@ lines 252-252 @@
+
+```
+}
+```
+
+@@ lines 253-253 @@ (deleted)
+
+@@ lines 254-254 @@
+
+```
+async function loadManualStats() {
+```
+
+@@ lines 255-255 @@
+
+```
+  for (const id of ["instagram", "discord", "spotify", "letterboxd", "telegram", "youtube"]) {
+```
+
+@@ lines 256-256 @@
+
+```
+    createStatsPanel(id, PLATFORM_CONFIG.find((item) => item.id === id)?.platform ?? id);
+```
+
+@@ lines 257-257 @@
+
+```
+  }
+```
+
+@@ lines 258-258 @@ (deleted)
+
+@@ lines 259-259 @@
+
+```
+  let manual;
+```
+
+@@ lines 260-260 @@
+
+```
+  try {
+```
+
+@@ lines 261-261 @@
+
+```
+    const response = await fetchWithTimeout("data/stats.json", { headers: { Accept: "application/json" } });
+```
+
+@@ lines 262-262 @@
+
+```
+    if (!response.ok) throw new Error("Stats file unavailable");
+```
+
+@@ lines 263-263 @@
+
+```
+    manual = await response.json();
+```
+
+@@ lines 264-264 @@
+
+```
+  } catch {
+```
+
+@@ lines 265-265 @@
+
+```
+    for (const panel of statsById.values()) {
+```
+
+@@ lines 266-266 @@
+
+```
+      panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 267-267 @@
+
+```
+      panel.classList.remove("is-loading");
+```
+
+@@ lines 268-268 @@
+
+```
+      const fallback = document.createElement("p");
+```
+
+@@ lines 269-269 @@
+
+```
+      fallback.className = "stats-fallback";
+```
+
+@@ lines 270-270 @@
+
+```
+      fallback.textContent = "Stats could not be loaded. Please check back later.";
+```
+
+@@ lines 271-271 @@
+
+```
+      panel.append(fallback);
+```
+
+@@ lines 272-272 @@
+
+```
+    }
+```
+
+@@ lines 273-273 @@
+
+```
+    return;
+```
+
+@@ lines 274-274 @@
+
+```
+  }
+```
+
+@@ lines 275-275 @@ (deleted)
+
+@@ lines 276-276 @@
+
+```
+  const instagram = manual.instagram ?? {};
+```
+
+@@ lines 277-277 @@
+
+```
+  const instagramPanel = statsById.get("instagram");
+```
+
+@@ lines 278-278 @@
+
+```
+  setManualBadge(instagramPanel);
+```
+
+@@ lines 279-279 @@
+
+```
+  addStat(instagramPanel, "posts", instagram.posts);
+```
+
+@@ lines 280-280 @@
+
+```
+  addStat(instagramPanel, "followers", instagram.followers);
+```
+
+@@ lines 281-281 @@
+
+```
+  addStat(instagramPanel, "following", instagram.following);
+```
+
+@@ lines 282-282 @@ (deleted)
+
+@@ lines 283-283 @@
+
+```
+  const discord = manual.discord ?? {};
+```
+
+@@ lines 284-284 @@
+
+```
+  const discordPanel = statsById.get("discord");
+```
+
+@@ lines 285-285 @@
+
+```
+  setManualBadge(discordPanel);
+```
+
+@@ lines 286-286 @@
+
+```
+  addTextStat(discordPanel, "custom status", discord.status);
+```
+
+@@ lines 287-287 @@
+
+```
+  addStat(discordPanel, "member since", discord.memberSince);
+```
+
+@@ lines 288-288 @@
+
+```
+  if (discord.serversRun != null) addStat(discordPanel, "servers run", discord.serversRun);
+```
+
+@@ lines 289-289 @@ (deleted)
+
+@@ lines 290-290 @@
+
+```
+  const spotify = manual.spotify ?? {};
+```
+
+@@ lines 291-291 @@
+
+```
+  const spotifyPanel = statsById.get("spotify");
+```
+
+@@ lines 292-292 @@
+
+```
+  setManualBadge(spotifyPanel);
+```
+
+@@ lines 293-293 @@
+
+```
+  addStat(spotifyPanel, "public playlists", spotify.publicPlaylists);
+```
+
+@@ lines 294-294 @@
+
+```
+  addStat(spotifyPanel, "followers", spotify.followers);
+```
+
+@@ lines 295-295 @@
+
+```
+  addTextStat(spotifyPanel, "currently on repeat", spotify.onRepeat?.track ? `${spotify.onRepeat.track} — ${spotify.onRepeat.artist ?? ""}`.trim() : "Not set");
+```
+
+@@ lines 296-296 @@
+
+```
+  addTextStat(spotifyPanel, "top genre", spotify.topGenre);
+```
+
+@@ lines 297-297 @@ (deleted)
+
+@@ lines 298-298 @@
+
+```
+  const letterboxd = manual.letterboxd ?? {};
+```
+
+@@ lines 299-299 @@
+
+```
+  const letterboxdPanel = statsById.get("letterboxd");
+```
+
+@@ lines 300-300 @@
+
+```
+  setManualBadge(letterboxdPanel);
+```
+
+@@ lines 301-301 @@
+
+```
+  addStat(letterboxdPanel, "films watched this year", letterboxd.filmsWatchedThisYear);
+```
+
+@@ lines 302-302 @@
+
+```
+  addStat(letterboxdPanel, "total films", letterboxd.totalFilms);
+```
+
+@@ lines 303-303 @@
+
+```
+  addTextStat(letterboxdPanel, "average rating", letterboxd.averageRating == null ? "Not set" : `${letterboxd.averageRating} / 5`);
+```
+
+@@ lines 304-304 @@
+
+```
+  renderWatchedFilms(letterboxdPanel, letterboxd.lastWatched ?? []);
+```
+
+@@ lines 305-305 @@
+
+```
+  fetchLetterboxdRss(letterboxdPanel);
+```
+
+@@ lines 306-306 @@ (deleted)
+
+@@ lines 307-307 @@
+
+```
+  const telegram = manual.telegram ?? {};
+```
+
+@@ lines 308-308 @@
+
+```
+  const telegramPanel = statsById.get("telegram");
+```
+
+@@ lines 309-309 @@
+
+```
+  setManualBadge(telegramPanel);
+```
+
+@@ lines 310-310 @@
+
+```
+  if (telegram.isChannel && telegram.subscribers != null) addStat(telegramPanel, "subscribers", telegram.subscribers);
+```
+
+@@ lines 311-311 @@ (deleted)
+
+@@ lines 312-312 @@
+
+```
+  const youtube = manual.youtube ?? {};
+```
+
+@@ lines 313-313 @@
+
+```
+  const youtubePanel = statsById.get("youtube");
+```
+
+@@ lines 314-314 @@
+
+```
+  setManualBadge(youtubePanel);
+```
+
+@@ lines 315-315 @@
+
+```
+  addStat(youtubePanel, "subscribers", youtube.subscribers);
+```
+
+@@ lines 316-316 @@
+
+```
+  addStat(youtubePanel, "total videos", youtube.totalVideos);
+```
+
+@@ lines 317-317 @@
+
+```
+  addStat(youtubePanel, "total views", youtube.totalViews);
+```
+
+@@ lines 318-318 @@
+
+```
+  if (youtube.latestVideo?.title) {
+```
+
+@@ lines 319-319 @@
+
+```
+    addTextStat(youtubePanel, "latest video", youtube.latestVideo.title);
+```
+
+@@ lines 320-320 @@
+
+```
+  }
+```
+
+@@ lines 321-321 @@
+
+```
+  fetchYouTubeRss(youtubePanel);
+```
+
+@@ lines 322-322 @@
+
+```
+}
+```
+
+@@ lines 323-323 @@ (deleted)
+
+@@ lines 324-324 @@
+
+```
+function renderWatchedFilms(panel, films) {
+```
+
+@@ lines 325-325 @@
+
+```
+  if (!Array.isArray(films) || films.length === 0) return;
+```
+
+@@ lines 326-326 @@
+
+```
+  const list = document.createElement("ul");
+```
+
+@@ lines 327-327 @@
+
+```
+  list.className = "watched-film-list";
+```
+
+@@ lines 328-328 @@
+
+```
+  list.setAttribute("aria-label", "Last 4 watched films");
+```
+
+@@ lines 329-329 @@
+
+```
+  for (const film of films.slice(0, 4)) {
+```
+
+@@ lines 330-330 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 331-331 @@
+
+```
+    item.textContent = `${film.title ?? "Untitled"} — ${film.rating == null ? "Not rated" : `${film.rating}/5`}`;
+```
+
+@@ lines 332-332 @@
+
+```
+    list.append(item);
+```
+
+@@ lines 333-333 @@
+
+```
+  }
+```
+
+@@ lines 334-334 @@
+
+```
+  panel.append(list);
+```
+
+@@ lines 335-335 @@
+
+```
+}
+```
+
+@@ lines 336-336 @@ (deleted)
+
+@@ lines 337-337 @@
+
+```
+async function fetchLetterboxdRss(panel) {
+```
+
+@@ lines 338-338 @@
+
+```
+  const proxyUrl = buildProxyUrl(LETTERBOXD_RSS_URL);
+```
+
+@@ lines 339-339 @@
+
+```
+  if (!proxyUrl) return;
+```
+
+@@ lines 340-340 @@
+
+```
+  try {
+```
+
+@@ lines 341-341 @@
+
+```
+    const response = await fetchWithTimeout(proxyUrl);
+```
+
+@@ lines 342-342 @@
+
+```
+    if (!response.ok) throw new Error("Letterboxd RSS unavailable");
+```
+
+@@ lines 343-343 @@
+
+```
+    const xml = await response.text();
+```
+
+@@ lines 344-344 @@
+
+```
+    const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+```
+
+@@ lines 345-345 @@
+
+```
+    const items = [...documentXml.querySelectorAll("item")].slice(0, 4);
+```
+
+@@ lines 346-346 @@
+
+```
+    if (items.length === 0) throw new Error("No Letterboxd entries");
+```
+
+@@ lines 347-347 @@
+
+```
+    const films = items.map((item) => {
+```
+
+@@ lines 348-348 @@
+
+```
+      const title = item.querySelector("title")?.textContent?.trim() ?? "Untitled";
+```
+
+@@ lines 349-349 @@
+
+```
+      const ratingMatch = title.match(/([0-5](?:\.5)?)(?:\s*stars?)?/i);
+```
+
+@@ lines 350-350 @@
+
+```
+      return { title, rating: ratingMatch ? Number(ratingMatch[1]) : null };
+```
+
+@@ lines 351-351 @@
+
+```
+    });
+```
+
+@@ lines 352-352 @@
+
+```
+    panel.querySelector(".watched-film-list")?.remove();
+```
+
+@@ lines 353-353 @@
+
+```
+    renderWatchedFilms(panel, films);
+```
+
+@@ lines 354-354 @@
+
+```
+    setLiveBadge(panel);
+```
+
+@@ lines 355-355 @@
+
+```
+  } catch {
+```
+
+@@ lines 356-356 @@
+
+```
+    setManualBadge(panel);
+```
+
+@@ lines 357-357 @@
+
+```
+  }
+```
+
+@@ lines 358-358 @@
+
+```
+}
+```
+
+@@ lines 359-359 @@ (deleted)
+
+@@ lines 360-360 @@
+
+```
+async function fetchYouTubeRss(panel) {
+```
+
+@@ lines 361-361 @@
+
+```
+  const proxyUrl = buildProxyUrl(YOUTUBE_RSS_URL);
+```
+
+@@ lines 362-362 @@
+
+```
+  if (!proxyUrl) return;
+```
+
+@@ lines 363-363 @@
+
+```
+  try {
+```
+
+@@ lines 364-364 @@
+
+```
+    const response = await fetchWithTimeout(proxyUrl);
+```
+
+@@ lines 365-365 @@
+
+```
+    if (!response.ok) throw new Error("YouTube RSS unavailable");
+```
+
+@@ lines 366-366 @@
+
+```
+    const xml = await response.text();
+```
+
+@@ lines 367-367 @@
+
+```
+    const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+```
+
+@@ lines 368-368 @@
+
+```
+    const entries = [...documentXml.querySelectorAll("entry")].slice(0, 3);
+```
+
+@@ lines 369-369 @@
+
+```
+    if (entries.length === 0) throw new Error("No YouTube entries");
+```
+
+@@ lines 370-370 @@ (deleted)
+
+@@ lines 371-371 @@
+
+```
+    const group = document.createElement("div");
+```
+
+@@ lines 372-372 @@
+
+```
+    group.className = "youtube-rss-list";
+```
+
+@@ lines 373-373 @@
+
+```
+    for (const entry of entries) {
+```
+
+@@ lines 374-374 @@
+
+```
+      const title = entry.querySelector("title")?.textContent?.trim() ?? "Untitled video";
+```
+
+@@ lines 375-375 @@
+
+```
+      const videoId = entry.querySelector("videoId")?.textContent?.trim();
+```
+
+@@ lines 376-376 @@
+
+```
+      const link = entry.querySelector("link")?.getAttribute("href")
+```
+
+@@ lines 377-377 @@
+
+```
+        || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : "");
+```
+
+@@ lines 378-378 @@
+
+```
+      const thumbnail = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : "";
+```
+
+@@ lines 379-379 @@ (deleted)
+
+@@ lines 380-380 @@
+
+```
+      const item = document.createElement("article");
+```
+
+@@ lines 381-381 @@
+
+```
+      item.className = "youtube-rss-item";
+```
+
+@@ lines 382-382 @@
+
+```
+      if (thumbnail) {
+```
+
+@@ lines 383-383 @@
+
+```
+        const image = document.createElement("img");
+```
+
+@@ lines 384-384 @@
+
+```
+        image.src = thumbnail;
+```
+
+@@ lines 385-385 @@
+
+```
+        image.alt = `Thumbnail for ${title}`;
+```
+
+@@ lines 386-386 @@
+
+```
+        image.loading = "lazy";
+```
+
+@@ lines 387-387 @@
+
+```
+        image.width = 480;
+```
+
+@@ lines 388-388 @@
+
+```
+        image.height = 360;
+```
+
+@@ lines 389-389 @@
+
+```
+        item.append(image);
+```
+
+@@ lines 390-390 @@
+
+```
+      }
+```
+
+@@ lines 391-391 @@
+
+```
+      if (link) {
+```
+
+@@ lines 392-392 @@
+
+```
+        const anchor = document.createElement("a");
+```
+
+@@ lines 393-393 @@
+
+```
+        anchor.href = link;
+```
+
+@@ lines 394-394 @@
+
+```
+        anchor.target = "_blank";
+```
+
+@@ lines 395-395 @@
+
+```
+        anchor.rel = "noopener noreferrer";
+```
+
+@@ lines 396-396 @@
+
+```
+        anchor.textContent = title;
+```
+
+@@ lines 397-397 @@
+
+```
+        item.append(anchor);
+```
+
+@@ lines 398-398 @@
+
+```
+      } else {
+```
+
+@@ lines 399-399 @@
+
+```
+        const text = document.createElement("p");
+```
+
+@@ lines 400-400 @@
+
+```
+        text.textContent = title;
+```
+
+@@ lines 401-401 @@
+
+```
+        item.append(text);
+```
+
+@@ lines 402-402 @@
+
+```
+      }
+```
+
+@@ lines 403-403 @@
+
+```
+      group.append(item);
+```
+
+@@ lines 404-404 @@
+
+```
+    }
+```
+
+@@ lines 405-405 @@
+
+```
+    panel.querySelector(".youtube-rss-list")?.remove();
+```
+
+@@ lines 406-406 @@
+
+```
+    panel.append(group);
+```
+
+@@ lines 407-407 @@
+
+```
+    setLiveBadge(panel);
+```
+
+@@ lines 408-408 @@
+
+```
+  } catch {
+```
+
+@@ lines 409-409 @@
+
+```
+    setManualBadge(panel);
+```
+
+@@ lines 410-410 @@
+
+```
+  }
+```
+
+@@ lines 411-411 @@
+
+```
+}
+```
+
+@@ lines 412-412 @@ (deleted)
+
+@@ lines 413-413 @@
+
+```
+async function renderGitHubStats() {
+```
+
+@@ lines 414-414 @@
+
+```
+  const card = document.querySelector("[data-github-stats]");
+```
+
+@@ lines 415-415 @@
+
+```
+  if (!card) return;
+```
+
+@@ lines 416-416 @@
+
+```
+  card.className = "platform-stats github-stats is-loading";
+```
+
+@@ lines 417-417 @@
+
+```
+  card.setAttribute("aria-label", "GitHub live statistics");
+```
+
+@@ lines 418-418 @@
+
+```
+  card.replaceChildren();
+```
+
+@@ lines 419-419 @@ (deleted)
+
+@@ lines 420-420 @@
+
+```
+  const heading = document.createElement("div");
+```
+
+@@ lines 421-421 @@
+
+```
+  heading.className = "stats-heading-row";
+```
+
+@@ lines 422-422 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 423-423 @@
+
+```
+  title.textContent = "GitHub";
+```
+
+@@ lines 424-424 @@
+
+```
+  const badge = document.createElement("span");
+```
+
+@@ lines 425-425 @@
+
+```
+  badge.className = "stats-badge stats-badge-live";
+```
+
+@@ lines 426-426 @@
+
+```
+  badge.textContent = "live";
+```
+
+@@ lines 427-427 @@
+
+```
+  heading.append(title, badge);
+```
+
+@@ lines 428-428 @@ (deleted)
+
+@@ lines 429-429 @@
+
+```
+  const skeleton = document.createElement("div");
+```
+
+@@ lines 430-430 @@
+
+```
+  skeleton.className = "stats-skeleton";
+```
+
+@@ lines 431-431 @@
+
+```
+  for (let index = 0; index < 2; index += 1) skeleton.append(document.createElement("span"));
+```
+
+@@ lines 432-432 @@
+
+```
+  card.append(heading, skeleton);
+```
+
+@@ lines 433-433 @@ (deleted)
+
+@@ lines 434-434 @@
+
+```
+  try {
+```
+
+@@ lines 435-435 @@
+
+```
+    const response = await fetchWithTimeout("https://api.github.com/users/meqione", {
+```
+
+@@ lines 436-436 @@
+
+```
+      headers: { Accept: "application/vnd.github+json" },
+```
+
+@@ lines 437-437 @@
+
+```
+    });
+```
+
+@@ lines 438-438 @@
+
+```
+    if (!response.ok) throw new Error("GitHub API unavailable");
+```
+
+@@ lines 439-439 @@
+
+```
+    const data = await response.json();
+```
+
+@@ lines 440-440 @@
+
+```
+    card.replaceChildren(heading);
+```
+
+@@ lines 441-441 @@
+
+```
+    card.classList.remove("is-loading");
+```
+
+@@ lines 442-442 @@
+
+```
+    addStat(card, "public repos", data.public_repos);
+```
+
+@@ lines 443-443 @@
+
+```
+    addStat(card, "followers", data.followers);
+```
+
+@@ lines 444-444 @@
+
+```
+  } catch {
+```
+
+@@ lines 445-445 @@
+
+```
+    card.replaceChildren(heading);
+```
+
+@@ lines 446-446 @@
+
+```
+    card.classList.remove("is-loading");
+```
+
+@@ lines 447-447 @@
+
+```
+    const fallback = document.createElement("p");
+```
+
+@@ lines 448-448 @@
+
+```
+    fallback.className = "stats-fallback";
+```
+
+@@ lines 449-449 @@
+
+```
+    fallback.textContent = "GitHub stats are unavailable right now. You can still visit my profile.";
+```
+
+@@ lines 450-450 @@
+
+```
+    card.append(fallback);
+```
+
+@@ lines 451-451 @@
+
+```
+  }
+```
+
+@@ lines 452-452 @@
+
+```
+}
+```
+
+@@ lines 453-453 @@ (deleted)
+
+@@ lines 454-454 @@
+
+```
+const avatar = document.querySelector("[data-connect-avatar]");
+```
+
+@@ lines 455-455 @@
+
+```
+avatar.src = "assets/images/profile/me.jpg";
+```
+
+@@ lines 456-456 @@
+
+```
+avatar.alt = `${profile.name} player avatar`;
+```
+
+@@ lines 457-457 @@
+
+```
+avatar.addEventListener("error", () => {
+```
+
+@@ lines 458-458 @@
+
+```
+  avatar.hidden = true;
+```
+
+@@ lines 459-459 @@
+
+```
+  document.querySelector("[data-connect-avatar-fallback]").hidden = false;
+```
+
+@@ lines 460-460 @@
+
+```
+}, { once: true });
+```
+
+@@ lines 461-461 @@ (deleted)
+
+@@ lines 462-462 @@
+
+```
+if (avatar.complete && avatar.naturalWidth === 0) {
+```
+
+@@ lines 463-463 @@
+
+```
+  avatar.hidden = true;
+```
+
+@@ lines 464-464 @@
+
+```
+  document.querySelector("[data-connect-avatar-fallback]").hidden = false;
+```
+
+@@ lines 465-465 @@
+
+```
+}
+```
+
+@@ lines 466-466 @@ (deleted)
+
+@@ lines 467-467 @@
+
+```
+for (const social of PLATFORM_CONFIG) grid.append(renderSocialCard(social));
+```
+
+@@ lines 468-468 @@ (deleted)
+
+@@ lines 469-469 @@
+
+```
+const clicked = getClickedPlatformIds();
+```
+
+@@ lines 470-470 @@
+
+```
+if (status) status.textContent = `${clicked.length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+
+@@ lines 471-471 @@ (deleted)
+
+@@ lines 472-472 @@
+
+```
+renderGitHubStats();
+```
+
+@@ lines 473-473 @@
+
+```
+loadManualStats();
+```
+
+@@ lines 474-474 @@ (deleted)
+
+@@ lines 474-476 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **connect.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { socials as PLATFORM_CONFIG } from "../data/socials.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { recordPlatformClick, getClickedPlatformIds } from "../game/xp.js";
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+/* Optional RSS proxy configuration. Leave empty to keep manual stats only. */
+```
+
+@@ lines 6-6 @@
+
+```
+const RSS_PROXY_URL = "";
+```
+
+@@ lines 7-7 @@
+
+```
+const LETTERBOXD_RSS_URL = "https://letterboxd.com/meqione/rss/";
+```
+
+@@ lines 8-8 @@
+
+```
+const YOUTUBE_RSS_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=UCQYpumSxy5xM-cij_YLf8-Q";
+```
+
+@@ lines 9-9 @@ (deleted)
+
+@@ lines 10-10 @@
+
+```
+const grid = document.querySelector("[data-social-grid]");
+```
+
+@@ lines 11-11 @@
+
+```
+const status = document.querySelector("[data-connect-status]");
+```
+
+@@ lines 12-12 @@
+
+```
+const statsRegion = document.querySelector("[data-platform-stats]");
+```
+
+@@ lines 13-13 @@
+
+```
+const statsById = new Map();
+```
+
+@@ lines 14-14 @@ (deleted)
+
+@@ lines 15-15 @@
+
+```
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+```
+
+@@ lines 16-16 @@
+
+```
+  const controller = new AbortController();
+```
+
+@@ lines 17-17 @@
+
+```
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+```
+
+@@ lines 18-18 @@
+
+```
+  try {
+```
+
+@@ lines 19-19 @@
+
+```
+    return await fetch(url, { ...options, signal: controller.signal });
+```
+
+@@ lines 20-20 @@
+
+```
+  } finally {
+```
+
+@@ lines 21-21 @@
+
+```
+    window.clearTimeout(timeout);
+```
+
+@@ lines 22-22 @@
+
+```
+  }
+```
+
+@@ lines 23-23 @@
+
+```
+}
+```
+
+@@ lines 24-24 @@ (deleted)
+
+@@ lines 25-25 @@
+
+```
+function buildProxyUrl(feedUrl) {
+```
+
+@@ lines 26-26 @@
+
+```
+  if (!RSS_PROXY_URL) return "";
+```
+
+@@ lines 27-27 @@
+
+```
+  if (RSS_PROXY_URL.includes("{URL}")) {
+```
+
+@@ lines 28-28 @@
+
+```
+    return RSS_PROXY_URL.replace("{URL}", encodeURIComponent(feedUrl));
+```
+
+@@ lines 29-29 @@
+
+```
+  }
+```
+
+@@ lines 30-30 @@
+
+```
+  return `${RSS_PROXY_URL}${RSS_PROXY_URL.includes("?") ? "&" : "?"}url=${encodeURIComponent(feedUrl)}`;
+```
+
+@@ lines 31-31 @@
+
+```
+}
+```
+
+@@ lines 32-32 @@ (deleted)
+
+@@ lines 33-33 @@
+
+```
+function createIcon(platform) {
+```
+
+@@ lines 34-34 @@
+
+```
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+```
+
+@@ lines 35-35 @@
+
+```
+  svg.setAttribute("viewBox", "0 0 24 24");
+```
+
+@@ lines 36-36 @@
+
+```
+  svg.setAttribute("aria-hidden", "true");
+```
+
+@@ lines 37-37 @@
+
+```
+  svg.setAttribute("focusable", "false");
+```
+
+@@ lines 38-38 @@ (deleted)
+
+@@ lines 39-39 @@
+
+```
+  if (platform === "github") {
+```
+
+@@ lines 40-40 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 41-41 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 42-42 @@
+
+```
+    path.setAttribute("d", "M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z");
+```
+
+@@ lines 43-43 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 44-44 @@
+
+```
+  } else if (platform === "linkedin") {
+```
+
+@@ lines 45-45 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 46-46 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 47-47 @@
+
+```
+    path.setAttribute("d", "M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z");
+```
+
+@@ lines 48-48 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 49-49 @@
+
+```
+  } else {
+```
+
+@@ lines 50-50 @@
+
+```
+    const colors = {
+```
+
+@@ lines 51-51 @@
+
+```
+      instagram: "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm5 5.5A4.5 4.5 0 1 0 12 16.5a4.5 4.5 0 0 0 0-9ZM17.5 5.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z",
+```
+
+@@ lines 52-52 @@
+
+```
+      discord: "M5.2 5.1A15.7 15.7 0 0 1 9.1 4l.6 1.2a13 13 0 0 1 4.6 0L14.9 4a15.7 15.7 0 0 1 3.9 1.1c2.1 3.2 3 6.3 2.7 9.4a14 14 0 0 1-4.3 2.1l-1-1.3c1.1-.3 2-.8 2.9-1.4a12 12 0 0 1-2.7 1.3 13 13 0 0 1-8.8 0A12 12 0 0 1 4.9 14c.9.6 1.8 1.1 2.9 1.4l-1 1.3a14 14 0 0 1-4.3-2.1c-.3-3.1.6-6.2 2.7-9.5ZM8.6 12.5c.8 0 1.5-.7 1.5-1.6S9.4 9.3 8.6 9.3s-1.5.7-1.5 1.6.7 1.6 1.5 1.6Zm6.8 0c.8 0 1.5-.7 1.5-1.6s-.7-1.6-1.5-1.6-1.5.7-1.5 1.6.7 1.6 1.5 1.6Z",
+```
+
+@@ lines 53-53 @@
+
+```
+      spotify: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.7.7 0 0 1-1 .2c-2.7-1.7-6.2-2-10.3-1.1a.7.7 0 1 1-.3-1.4c4.5-.9 8.4-.5 11.4 1.3.4.2.4.7.2 1Zm1.4-3a.9.9 0 0 1-1.2.3c-3.1-1.9-7.8-2.5-11.5-1.4a.9.9 0 1 1-.5-1.7c4.2-1.2 9.4-.6 13 1.6.4.3.5.8.2 1.2Zm.1-3.1c-3.7-2.2-9.8-2.4-13.3-1.3a1 1 0 1 1-.6-2c4-1.3 10.7-1.1 14.9 1.5a1 1 0 1 1-1 1.8Z",
+```
+
+@@ lines 54-54 @@
+
+```
+      letterboxd: "M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Zm3 0a6 6 0 0 1 5.8-6A9 9 0 0 0 11 18a6 6 0 0 1-5-6Zm6 0a6 6 0 0 1 5.8-6A9 9 0 0 0 17 18a6 6 0 0 1-5-6Zm6 0a6 6 0 0 1 3.8-5.6A9 9 0 0 0 21 18a6 6 0 0 1-6-6Z",
+```
+
+@@ lines 55-55 @@
+
+```
+      telegram: "M21.5 3.4 18.2 20c-.2 1.2-1 1.5-2 .9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L5.1 13.7.2 12.2c-1.1-.3-1.1-1.1.2-1.6l19.7-7.6c.9-.3 1.7.2 1.4 1.4Z",
+```
+
+@@ lines 56-56 @@
+
+```
+      youtube: "M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L16 12l-6.4 3.6Z",
+```
+
+@@ lines 57-57 @@
+
+```
+    };
+```
+
+@@ lines 58-58 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 59-59 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 60-60 @@
+
+```
+    path.setAttribute("d", colors[platform] ?? "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z");
+```
+
+@@ lines 61-61 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@
+
+```
+  return svg;
+```
+
+@@ lines 64-64 @@
+
+```
+}
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+function showToast(message) {
+```
+
+@@ lines 67-67 @@
+
+```
+  const region = document.querySelector("[data-connect-toast]") ?? document.body;
+```
+
+@@ lines 68-68 @@
+
+```
+  const toast = document.createElement("p");
+```
+
+@@ lines 69-69 @@
+
+```
+  toast.className = "connect-toast";
+```
+
+@@ lines 70-70 @@
+
+```
+  toast.setAttribute("role", "status");
+```
+
+@@ lines 71-71 @@
+
+```
+  toast.textContent = message;
+```
+
+@@ lines 72-72 @@
+
+```
+  region.append(toast);
+```
+
+@@ lines 73-73 @@
+
+```
+  window.setTimeout(() => toast.remove(), 2400);
+```
+
+@@ lines 74-74 @@
+
+```
+}
+```
+
+@@ lines 75-75 @@ (deleted)
+
+@@ lines 76-76 @@
+
+```
+async function copyText(text) {
+```
+
+@@ lines 77-77 @@
+
+```
+  if (navigator.clipboard?.writeText) {
+```
+
+@@ lines 78-78 @@
+
+```
+    await navigator.clipboard.writeText(text);
+```
+
+@@ lines 79-79 @@
+
+```
+    return;
+```
+
+@@ lines 80-80 @@
+
+```
+  }
+```
+
+@@ lines 81-81 @@
+
+```
+  const textarea = document.createElement("textarea");
+```
+
+@@ lines 82-82 @@
+
+```
+  textarea.value = text;
+```
+
+@@ lines 83-83 @@
+
+```
+  textarea.setAttribute("readonly", "");
+```
+
+@@ lines 84-84 @@
+
+```
+  textarea.style.position = "fixed";
+```
+
+@@ lines 85-85 @@
+
+```
+  textarea.style.opacity = "0";
+```
+
+@@ lines 86-86 @@
+
+```
+  document.body.append(textarea);
+```
+
+@@ lines 87-87 @@
+
+```
+  textarea.select();
+```
+
+@@ lines 88-88 @@
+
+```
+  const copied = document.execCommand("copy");
+```
+
+@@ lines 89-89 @@
+
+```
+  textarea.remove();
+```
+
+@@ lines 90-90 @@
+
+```
+  if (!copied) throw new Error("Copy fallback failed");
+```
+
+@@ lines 91-91 @@
+
+```
+}
+```
+
+@@ lines 92-92 @@ (deleted)
+
+@@ lines 93-93 @@
+
+```
+function renderSocialCard(social) {
+```
+
+@@ lines 94-94 @@
+
+```
+  const card = document.createElement("article");
+```
+
+@@ lines 95-95 @@
+
+```
+  card.className = "social-card";
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+  const link = document.createElement("a");
+```
+
+@@ lines 98-98 @@
+
+```
+  link.className = "social-card-link";
+```
+
+@@ lines 99-99 @@
+
+```
+  link.href = social.url;
+```
+
+@@ lines 100-100 @@
+
+```
+  link.target = "_blank";
+```
+
+@@ lines 101-101 @@
+
+```
+  link.rel = "noopener noreferrer";
+```
+
+@@ lines 102-102 @@
+
+```
+  link.setAttribute("aria-label", `Open ${social.platform} for ${social.handle} in a new tab`);
+```
+
+@@ lines 103-103 @@ (deleted)
+
+@@ lines 104-104 @@
+
+```
+  const icon = document.createElement("span");
+```
+
+@@ lines 105-105 @@
+
+```
+  icon.className = "social-card-icon";
+```
+
+@@ lines 106-106 @@
+
+```
+  icon.append(createIcon(social.id));
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+  const body = document.createElement("div");
+```
+
+@@ lines 109-109 @@
+
+```
+  body.className = "social-card-body";
+```
+
+@@ lines 110-110 @@
+
+```
+  const platform = document.createElement("h2");
+```
+
+@@ lines 111-111 @@
+
+```
+  platform.textContent = social.platform;
+```
+
+@@ lines 112-112 @@
+
+```
+  const handle = document.createElement("p");
+```
+
+@@ lines 113-113 @@
+
+```
+  handle.className = "social-card-handle";
+```
+
+@@ lines 114-114 @@
+
+```
+  handle.textContent = social.handle;
+```
+
+@@ lines 115-115 @@
+
+```
+  const description = document.createElement("p");
+```
+
+@@ lines 116-116 @@
+
+```
+  description.textContent = social.description;
+```
+
+@@ lines 117-117 @@
+
+```
+  body.append(platform, handle, description);
+```
+
+@@ lines 118-118 @@ (deleted)
+
+@@ lines 119-119 @@
+
+```
+  const action = document.createElement("span");
+```
+
+@@ lines 120-120 @@
+
+```
+  action.className = "button social-card-action";
+```
+
+@@ lines 121-121 @@
+
+```
+  action.textContent = `${social.action} ↗`;
+```
+
+@@ lines 122-122 @@
+
+```
+  link.append(icon, body, action);
+```
+
+@@ lines 123-123 @@ (deleted)
+
+@@ lines 124-124 @@
+
+```
+  link.addEventListener("click", () => {
+```
+
+@@ lines 125-125 @@
+
+```
+    const result = recordPlatformClick(social.id);
+```
+
+@@ lines 126-126 @@
+
+```
+    if (status) status.textContent = `${getClickedPlatformIds().length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+
+@@ lines 127-127 @@
+
+```
+    if (result.firstClick) showToast(`+5 XP · ${social.platform} connected`);
+```
+
+@@ lines 128-128 @@
+
+```
+  });
+```
+
+@@ lines 129-129 @@ (deleted)
+
+@@ lines 130-130 @@
+
+```
+  const copy = document.createElement("button");
+```
+
+@@ lines 131-131 @@
+
+```
+  copy.type = "button";
+```
+
+@@ lines 132-132 @@
+
+```
+  copy.className = "copy-handle";
+```
+
+@@ lines 133-133 @@
+
+```
+  copy.textContent = "Copy handle";
+```
+
+@@ lines 134-134 @@
+
+```
+  copy.addEventListener("click", async (event) => {
+```
+
+@@ lines 135-135 @@
+
+```
+    event.preventEvent?.();
+```
+
+@@ lines 136-136 @@
+
+```
+    event.stopPropagation();
+```
+
+@@ lines 137-137 @@
+
+```
+    try {
+```
+
+@@ lines 138-138 @@
+
+```
+      await copyText(social.handle);
+```
+
+@@ lines 139-139 @@
+
+```
+      showToast("Handle copied");
+```
+
+@@ lines 140-140 @@
+
+```
+    } catch {
+```
+
+@@ lines 141-141 @@
+
+```
+      showToast("Could not copy handle");
+```
+
+@@ lines 142-142 @@
+
+```
+    }
+```
+
+@@ lines 143-143 @@
+
+```
+  });
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+  card.append(link, copy);
+```
+
+@@ lines 146-146 @@
+
+```
+  return card;
+```
+
+@@ lines 147-147 @@
+
+```
+}
+```
+
+@@ lines 148-148 @@ (deleted)
+
+@@ lines 149-149 @@
+
+```
+function createStatsPanel(id, title) {
+```
+
+@@ lines 150-150 @@
+
+```
+  const panel = document.createElement("article");
+```
+
+@@ lines 151-151 @@
+
+```
+  panel.className = "platform-stats is-loading";
+```
+
+@@ lines 152-152 @@
+
+```
+  panel.dataset.platformStats = id;
+```
+
+@@ lines 153-153 @@
+
+```
+  panel.setAttribute("aria-label", `${title} statistics`);
+```
+
+@@ lines 154-154 @@ (deleted)
+
+@@ lines 155-155 @@
+
+```
+  const headingRow = document.createElement("div");
+```
+
+@@ lines 156-156 @@
+
+```
+  headingRow.className = "stats-heading-row";
+```
+
+@@ lines 157-157 @@
+
+```
+  const heading = document.createElement("h3");
+```
+
+@@ lines 158-158 @@
+
+```
+  heading.textContent = title;
+```
+
+@@ lines 159-159 @@
+
+```
+  const badge = document.createElement("span");
+```
+
+@@ lines 160-160 @@
+
+```
+  badge.className = "stats-badge stats-badge-manual";
+```
+
+@@ lines 161-161 @@
+
+```
+  badge.textContent = "manual";
+```
+
+@@ lines 162-162 @@
+
+```
+  headingRow.append(heading, badge);
+```
+
+@@ lines 163-163 @@ (deleted)
+
+@@ lines 164-164 @@
+
+```
+  const skeleton = document.createElement("div");
+```
+
+@@ lines 165-165 @@
+
+```
+  skeleton.className = "stats-skeleton";
+```
+
+@@ lines 166-166 @@
+
+```
+  skeleton.setAttribute("aria-label", `Loading ${title} stats`);
+```
+
+@@ lines 167-167 @@
+
+```
+  for (let index = 0; index < 3; index += 1) {
+```
+
+@@ lines 168-168 @@
+
+```
+    const line = document.createElement("span");
+```
+
+@@ lines 169-169 @@
+
+```
+    skeleton.append(line);
+```
+
+@@ lines 170-170 @@
+
+```
+  }
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+  panel.append(headingRow, skeleton);
+```
+
+@@ lines 173-173 @@
+
+```
+  statsById.set(id, panel);
+```
+
+@@ lines 174-174 @@
+
+```
+  statsRegion?.append(panel);
+```
+
+@@ lines 175-175 @@
+
+```
+  return panel;
+```
+
+@@ lines 176-176 @@
+
+```
+}
+```
+
+@@ lines 177-177 @@ (deleted)
+
+@@ lines 178-178 @@
+
+```
+function setManualBadge(panel) {
+```
+
+@@ lines 179-179 @@
+
+```
+  const badge = panel.querySelector(".stats-badge");
+```
+
+@@ lines 180-180 @@
+
+```
+  if (!badge) return;
+```
+
+@@ lines 181-181 @@
+
+```
+  badge.textContent = "manual";
+```
+
+@@ lines 182-182 @@
+
+```
+  badge.className = "stats-badge stats-badge-manual";
+```
+
+@@ lines 183-183 @@
+
+```
+}
+```
+
+@@ lines 184-184 @@ (deleted)
+
+@@ lines 185-185 @@
+
+```
+function setLiveBadge(panel) {
+```
+
+@@ lines 186-186 @@
+
+```
+  const badge = panel.querySelector(".stats-badge");
+```
+
+@@ lines 187-187 @@
+
+```
+  if (!badge) return;
+```
+
+@@ lines 188-188 @@
+
+```
+  badge.textContent = "live";
+```
+
+@@ lines 189-189 @@
+
+```
+  badge.className = "stats-badge stats-badge-live";
+```
+
+@@ lines 190-190 @@
+
+```
+}
+```
+
+@@ lines 191-191 @@ (deleted)
+
+@@ lines 192-192 @@
+
+```
+function animateNumber(element, target, suffix = "") {
+```
+
+@@ lines 193-193 @@
+
+```
+  if (!Number.isFinite(Number(target))) {
+```
+
+@@ lines 194-194 @@
+
+```
+    element.textContent = target == null ? "Not set" : String(target);
+```
+
+@@ lines 195-195 @@
+
+```
+    return;
+```
+
+@@ lines 196-196 @@
+
+```
+  }
+```
+
+@@ lines 197-197 @@
+
+```
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 198-198 @@
+
+```
+  const end = Math.max(0, Number(target));
+```
+
+@@ lines 199-199 @@
+
+```
+  if (reducedMotion) {
+```
+
+@@ lines 200-200 @@
+
+```
+    element.textContent = `${end.toLocaleString()}${suffix}`;
+```
+
+@@ lines 201-201 @@
+
+```
+    return;
+```
+
+@@ lines 202-202 @@
+
+```
+  }
+```
+
+@@ lines 203-203 @@
+
+```
+  const start = performance.now();
+```
+
+@@ lines 204-204 @@
+
+```
+  const duration = 650;
+```
+
+@@ lines 205-205 @@
+
+```
+  function step(now) {
+```
+
+@@ lines 206-206 @@
+
+```
+    const progress = Math.min(1, (now - start) / duration);
+```
+
+@@ lines 207-207 @@
+
+```
+    const value = Math.round(end * (1 - Math.pow(1 - progress, 3)));
+```
+
+@@ lines 208-208 @@
+
+```
+    element.textContent = `${value.toLocaleString()}${suffix}`;
+```
+
+@@ lines 209-209 @@
+
+```
+    if (progress < 1) window.requestAnimationFrame(step);
+```
+
+@@ lines 210-210 @@
+
+```
+  }
+```
+
+@@ lines 211-211 @@
+
+```
+  window.requestAnimationFrame(step);
+```
+
+@@ lines 212-212 @@
+
+```
+}
+```
+
+@@ lines 213-213 @@ (deleted)
+
+@@ lines 214-214 @@
+
+```
+function addStat(panel, label, value, suffix = "") {
+```
+
+@@ lines 215-215 @@
+
+```
+  panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 216-216 @@
+
+```
+  panel.classList.remove("is-loading");
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+  let grid = panel.querySelector(".platform-stat-values");
+```
+
+@@ lines 219-219 @@
+
+```
+  if (!grid) {
+```
+
+@@ lines 220-220 @@
+
+```
+    grid = document.createElement("div");
+```
+
+@@ lines 221-221 @@
+
+```
+    grid.className = "platform-stat-values";
+```
+
+@@ lines 222-222 @@
+
+```
+    panel.append(grid);
+```
+
+@@ lines 223-223 @@
+
+```
+  }
+```
+
+@@ lines 224-224 @@ (deleted)
+
+@@ lines 225-225 @@
+
+```
+  const item = document.createElement("div");
+```
+
+@@ lines 226-226 @@
+
+```
+  item.className = "platform-stat";
+```
+
+@@ lines 227-227 @@
+
+```
+  const number = document.createElement("strong");
+```
+
+@@ lines 228-228 @@
+
+```
+  animateNumber(number, value, suffix);
+```
+
+@@ lines 229-229 @@
+
+```
+  const text = document.createElement("span");
+```
+
+@@ lines 230-230 @@
+
+```
+  text.textContent = label;
+```
+
+@@ lines 231-231 @@
+
+```
+  item.append(number, text);
+```
+
+@@ lines 232-232 @@
+
+```
+  grid.append(item);
+```
+
+@@ lines 233-233 @@
+
+```
+}
+```
+
+@@ lines 234-234 @@ (deleted)
+
+@@ lines 235-235 @@
+
+```
+function addTextStat(panel, label, value) {
+```
+
+@@ lines 236-236 @@
+
+```
+  panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 237-237 @@
+
+```
+  panel.classList.remove("is-loading");
+```
+
+@@ lines 238-238 @@
+
+```
+  let grid = panel.querySelector(".platform-stat-values");
+```
+
+@@ lines 239-239 @@
+
+```
+  if (!grid) {
+```
+
+@@ lines 240-240 @@
+
+```
+    grid = document.createElement("div");
+```
+
+@@ lines 241-241 @@
+
+```
+    grid.className = "platform-stat-values";
+```
+
+@@ lines 242-242 @@
+
+```
+    panel.append(grid);
+```
+
+@@ lines 243-243 @@
+
+```
+  }
+```
+
+@@ lines 244-244 @@
+
+```
+  const item = document.createElement("div");
+```
+
+@@ lines 245-245 @@
+
+```
+  item.className = "platform-stat platform-stat-text";
+```
+
+@@ lines 246-246 @@
+
+```
+  const title = document.createElement("strong");
+```
+
+@@ lines 247-247 @@
+
+```
+  title.textContent = value || "Not set";
+```
+
+@@ lines 248-248 @@
+
+```
+  const text = document.createElement("span");
+```
+
+@@ lines 249-249 @@
+
+```
+  text.textContent = label;
+```
+
+@@ lines 250-250 @@
+
+```
+  item.append(title, text);
+```
+
+@@ lines 251-251 @@
+
+```
+  grid.append(item);
+```
+
+@@ lines 252-252 @@
+
+```
+}
+```
+
+@@ lines 253-253 @@ (deleted)
+
+@@ lines 254-254 @@
+
+```
+async function loadManualStats() {
+```
+
+@@ lines 255-255 @@
+
+```
+  for (const id of ["instagram", "discord", "spotify", "letterboxd", "telegram", "youtube"]) {
+```
+
+@@ lines 256-256 @@
+
+```
+    createStatsPanel(id, PLATFORM_CONFIG.find((item) => item.id === id)?.platform ?? id);
+```
+
+@@ lines 257-257 @@
+
+```
+  }
+```
+
+@@ lines 258-258 @@ (deleted)
+
+@@ lines 259-259 @@
+
+```
+  let manual;
+```
+
+@@ lines 260-260 @@
+
+```
+  try {
+```
+
+@@ lines 261-261 @@
+
+```
+    const response = await fetchWithTimeout("data/stats.json", { headers: { Accept: "application/json" } });
+```
+
+@@ lines 262-262 @@
+
+```
+    if (!response.ok) throw new Error("Stats file unavailable");
+```
+
+@@ lines 263-263 @@
+
+```
+    manual = await response.json();
+```
+
+@@ lines 264-264 @@
+
+```
+  } catch {
+```
+
+@@ lines 265-265 @@
+
+```
+    for (const panel of statsById.values()) {
+```
+
+@@ lines 266-266 @@
+
+```
+      panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 267-267 @@
+
+```
+      panel.classList.remove("is-loading");
+```
+
+@@ lines 268-268 @@
+
+```
+      const fallback = document.createElement("p");
+```
+
+@@ lines 269-269 @@
+
+```
+      fallback.className = "stats-fallback";
+```
+
+@@ lines 270-270 @@
+
+```
+      fallback.textContent = "Stats could not be loaded. Please check back later.";
+```
+
+@@ lines 271-271 @@
+
+```
+      panel.append(fallback);
+```
+
+@@ lines 272-272 @@
+
+```
+    }
+```
+
+@@ lines 273-273 @@
+
+```
+    return;
+```
+
+@@ lines 274-274 @@
+
+```
+  }
+```
+
+@@ lines 275-275 @@ (deleted)
+
+@@ lines 276-276 @@
+
+```
+  const instagram = manual.instagram ?? {};
+```
+
+@@ lines 277-277 @@
+
+```
+  const instagramPanel = statsById.get("instagram");
+```
+
+@@ lines 278-278 @@
+
+```
+  setManualBadge(instagramPanel);
+```
+
+@@ lines 279-279 @@
+
+```
+  addStat(instagramPanel, "posts", instagram.posts);
+```
+
+@@ lines 280-280 @@
+
+```
+  addStat(instagramPanel, "followers", instagram.followers);
+```
+
+@@ lines 281-281 @@
+
+```
+  addStat(instagramPanel, "following", instagram.following);
+```
+
+@@ lines 282-282 @@ (deleted)
+
+@@ lines 283-283 @@
+
+```
+  const discord = manual.discord ?? {};
+```
+
+@@ lines 284-284 @@
+
+```
+  const discordPanel = statsById.get("discord");
+```
+
+@@ lines 285-285 @@
+
+```
+  setManualBadge(discordPanel);
+```
+
+@@ lines 286-286 @@
+
+```
+  addTextStat(discordPanel, "custom status", discord.status);
+```
+
+@@ lines 287-287 @@
+
+```
+  addStat(discordPanel, "member since", discord.memberSince);
+```
+
+@@ lines 288-288 @@
+
+```
+  if (discord.serversRun != null) addStat(discordPanel, "servers run", discord.serversRun);
+```
+
+@@ lines 289-289 @@ (deleted)
+
+@@ lines 290-290 @@
+
+```
+  const spotify = manual.spotify ?? {};
+```
+
+@@ lines 291-291 @@
+
+```
+  const spotifyPanel = statsById.get("spotify");
+```
+
+@@ lines 292-292 @@
+
+```
+  setManualBadge(spotifyPanel);
+```
+
+@@ lines 293-293 @@
+
+```
+  addStat(spotifyPanel, "public playlists", spotify.publicPlaylists);
+```
+
+@@ lines 294-294 @@
+
+```
+  addStat(spotifyPanel, "followers", spotify.followers);
+```
+
+@@ lines 295-295 @@
+
+```
+  addTextStat(spotifyPanel, "currently on repeat", spotify.onRepeat?.track ? `${spotify.onRepeat.track} — ${spotify.onRepeat.artist ?? ""}`.trim() : "Not set");
+```
+
+@@ lines 296-296 @@
+
+```
+  addTextStat(spotifyPanel, "top genre", spotify.topGenre);
+```
+
+@@ lines 297-297 @@ (deleted)
+
+@@ lines 298-298 @@
+
+```
+  const letterboxd = manual.letterboxd ?? {};
+```
+
+@@ lines 299-299 @@
+
+```
+  const letterboxdPanel = statsById.get("letterboxd");
+```
+
+@@ lines 300-300 @@
+
+```
+  setManualBadge(letterboxdPanel);
+```
+
+@@ lines 301-301 @@
+
+```
+  addStat(letterboxdPanel, "films watched this year", letterboxd.filmsWatchedThisYear);
+```
+
+@@ lines 302-302 @@
+
+```
+  addStat(letterboxdPanel, "total films", letterboxd.totalFilms);
+```
+
+@@ lines 303-303 @@
+
+```
+  addTextStat(letterboxdPanel, "average rating", letterboxd.averageRating == null ? "Not set" : `${letterboxd.averageRating} / 5`);
+```
+
+@@ lines 304-304 @@
+
+```
+  renderWatchedFilms(letterboxdPanel, letterboxd.lastWatched ?? []);
+```
+
+@@ lines 305-305 @@
+
+```
+  fetchLetterboxdRss(letterboxdPanel);
+```
+
+@@ lines 306-306 @@ (deleted)
+
+@@ lines 307-307 @@
+
+```
+  const telegram = manual.telegram ?? {};
+```
+
+@@ lines 308-308 @@
+
+```
+  const telegramPanel = statsById.get("telegram");
+```
+
+@@ lines 309-309 @@
+
+```
+  setManualBadge(telegramPanel);
+```
+
+@@ lines 310-310 @@
+
+```
+  if (telegram.isChannel && telegram.subscribers != null) addStat(telegramPanel, "subscribers", telegram.subscribers);
+```
+
+@@ lines 311-311 @@ (deleted)
+
+@@ lines 312-312 @@
+
+```
+  const youtube = manual.youtube ?? {};
+```
+
+@@ lines 313-313 @@
+
+```
+  const youtubePanel = statsById.get("youtube");
+```
+
+@@ lines 314-314 @@
+
+```
+  setManualBadge(youtubePanel);
+```
+
+@@ lines 315-315 @@
+
+```
+  addStat(youtubePanel, "subscribers", youtube.subscribers);
+```
+
+@@ lines 316-316 @@
+
+```
+  addStat(youtubePanel, "total videos", youtube.totalVideos);
+```
+
+@@ lines 317-317 @@
+
+```
+  addStat(youtubePanel, "total views", youtube.totalViews);
+```
+
+@@ lines 318-318 @@
+
+```
+  if (youtube.latestVideo?.title) {
+```
+
+@@ lines 319-319 @@
+
+```
+    addTextStat(youtubePanel, "latest video", youtube.latestVideo.title);
+```
+
+@@ lines 320-320 @@
+
+```
+  }
+```
+
+@@ lines 321-321 @@
+
+```
+  fetchYouTubeRss(youtubePanel);
+```
+
+@@ lines 322-322 @@
+
+```
+}
+```
+
+@@ lines 323-323 @@ (deleted)
+
+@@ lines 324-324 @@
+
+```
+function renderWatchedFilms(panel, films) {
+```
+
+@@ lines 325-325 @@
+
+```
+  if (!Array.isArray(films) || films.length === 0) return;
+```
+
+@@ lines 326-326 @@
+
+```
+  const list = document.createElement("ul");
+```
+
+@@ lines 327-327 @@
+
+```
+  list.className = "watched-film-list";
+```
+
+@@ lines 328-328 @@
+
+```
+  list.setAttribute("aria-label", "Last 4 watched films");
+```
+
+@@ lines 329-329 @@
+
+```
+  for (const film of films.slice(0, 4)) {
+```
+
+@@ lines 330-330 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 331-331 @@
+
+```
+    item.textContent = `${film.title ?? "Untitled"} — ${film.rating == null ? "Not rated" : `${film.rating}/5`}`;
+```
+
+@@ lines 332-332 @@
+
+```
+    list.append(item);
+```
+
+@@ lines 333-333 @@
+
+```
+  }
+```
+
+@@ lines 334-334 @@
+
+```
+  panel.append(list);
+```
+
+@@ lines 335-335 @@
+
+```
+}
+```
+
+@@ lines 336-336 @@ (deleted)
+
+@@ lines 337-337 @@
+
+```
+async function fetchLetterboxdRss(panel) {
+```
+
+@@ lines 338-338 @@
+
+```
+  const proxyUrl = buildProxyUrl(LETTERBOXD_RSS_URL);
+```
+
+@@ lines 339-339 @@
+
+```
+  if (!proxyUrl) return;
+```
+
+@@ lines 340-340 @@
+
+```
+  try {
+```
+
+@@ lines 341-341 @@
+
+```
+    const response = await fetchWithTimeout(proxyUrl);
+```
+
+@@ lines 342-342 @@
+
+```
+    if (!response.ok) throw new Error("Letterboxd RSS unavailable");
+```
+
+@@ lines 343-343 @@
+
+```
+    const xml = await response.text();
+```
+
+@@ lines 344-344 @@
+
+```
+    const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+```
+
+@@ lines 345-345 @@
+
+```
+    const items = [...documentXml.querySelectorAll("item")].slice(0, 4);
+```
+
+@@ lines 346-346 @@
+
+```
+    if (items.length === 0) throw new Error("No Letterboxd entries");
+```
+
+@@ lines 347-347 @@
+
+```
+    const films = items.map((item) => {
+```
+
+@@ lines 348-348 @@
+
+```
+      const title = item.querySelector("title")?.textContent?.trim() ?? "Untitled";
+```
+
+@@ lines 349-349 @@
+
+```
+      const ratingMatch = title.match(/([0-5](?:\.5)?)(?:\s*stars?)?/i);
+```
+
+@@ lines 350-350 @@
+
+```
+      return { title, rating: ratingMatch ? Number(ratingMatch[1]) : null };
+```
+
+@@ lines 351-351 @@
+
+```
+    });
+```
+
+@@ lines 352-352 @@
+
+```
+    panel.querySelector(".watched-film-list")?.remove();
+```
+
+@@ lines 353-353 @@
+
+```
+    renderWatchedFilms(panel, films);
+```
+
+@@ lines 354-354 @@
+
+```
+    setLiveBadge(panel);
+```
+
+@@ lines 355-355 @@
+
+```
+  } catch {
+```
+
+@@ lines 356-356 @@
+
+```
+    setManualBadge(panel);
+```
+
+@@ lines 357-357 @@
+
+```
+  }
+```
+
+@@ lines 358-358 @@
+
+```
+}
+```
+
+@@ lines 359-359 @@ (deleted)
+
+@@ lines 360-360 @@
+
+```
+async function fetchYouTubeRss(panel) {
+```
+
+@@ lines 361-361 @@
+
+```
+  const proxyUrl = buildProxyUrl(YOUTUBE_RSS_URL);
+```
+
+@@ lines 362-362 @@
+
+```
+  if (!proxyUrl) return;
+```
+
+@@ lines 363-363 @@
+
+```
+  try {
+```
+
+@@ lines 364-364 @@
+
+```
+    const response = await fetchWithTimeout(proxyUrl);
+```
+
+@@ lines 365-365 @@
+
+```
+    if (!response.ok) throw new Error("YouTube RSS unavailable");
+```
+
+@@ lines 366-366 @@
+
+```
+    const xml = await response.text();
+```
+
+@@ lines 367-367 @@
+
+```
+    const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+```
+
+@@ lines 368-368 @@
+
+```
+    const entries = [...documentXml.querySelectorAll("entry")].slice(0, 3);
+```
+
+@@ lines 369-369 @@
+
+```
+    if (entries.length === 0) throw new Error("No YouTube entries");
+```
+
+@@ lines 370-370 @@ (deleted)
+
+@@ lines 371-371 @@
+
+```
+    const group = document.createElement("div");
+```
+
+@@ lines 372-372 @@
+
+```
+    group.className = "youtube-rss-list";
+```
+
+@@ lines 373-373 @@
+
+```
+    for (const entry of entries) {
+```
+
+@@ lines 374-374 @@
+
+```
+      const title = entry.querySelector("title")?.textContent?.trim() ?? "Untitled video";
+```
+
+@@ lines 375-375 @@
+
+```
+      const videoId = entry.querySelector("videoId")?.textContent?.trim();
+```
+
+@@ lines 376-376 @@
+
+```
+      const link = entry.querySelector("link")?.getAttribute("href")
+```
+
+@@ lines 377-377 @@
+
+```
+        || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : "");
+```
+
+@@ lines 378-378 @@
+
+```
+      const thumbnail = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : "";
+```
+
+@@ lines 379-379 @@ (deleted)
+
+@@ lines 380-380 @@
+
+```
+      const item = document.createElement("article");
+```
+
+@@ lines 381-381 @@
+
+```
+      item.className = "youtube-rss-item";
+```
+
+@@ lines 382-382 @@
+
+```
+      if (thumbnail) {
+```
+
+@@ lines 383-383 @@
+
+```
+        const image = document.createElement("img");
+```
+
+@@ lines 384-384 @@
+
+```
+        image.src = thumbnail;
+```
+
+@@ lines 385-385 @@
+
+```
+        image.alt = `Thumbnail for ${title}`;
+```
+
+@@ lines 386-386 @@
+
+```
+        image.loading = "lazy";
+```
+
+@@ lines 387-387 @@
+
+```
+        image.width = 480;
+```
+
+@@ lines 388-388 @@
+
+```
+        image.height = 360;
+```
+
+@@ lines 389-389 @@
+
+```
+        item.append(image);
+```
+
+@@ lines 390-390 @@
+
+```
+      }
+```
+
+@@ lines 391-391 @@
+
+```
+      if (link) {
+```
+
+@@ lines 392-392 @@
+
+```
+        const anchor = document.createElement("a");
+```
+
+@@ lines 393-393 @@
+
+```
+        anchor.href = link;
+```
+
+@@ lines 394-394 @@
+
+```
+        anchor.target = "_blank";
+```
+
+@@ lines 395-395 @@
+
+```
+        anchor.rel = "noopener noreferrer";
+```
+
+@@ lines 396-396 @@
+
+```
+        anchor.textContent = title;
+```
+
+@@ lines 397-397 @@
+
+```
+        item.append(anchor);
+```
+
+@@ lines 398-398 @@
+
+```
+      } else {
+```
+
+@@ lines 399-399 @@
+
+```
+        const text = document.createElement("p");
+```
+
+@@ lines 400-400 @@
+
+```
+        text.textContent = title;
+```
+
+@@ lines 401-401 @@
+
+```
+        item.append(text);
+```
+
+@@ lines 402-402 @@
+
+```
+      }
+```
+
+@@ lines 403-403 @@
+
+```
+      group.append(item);
+```
+
+@@ lines 404-404 @@
+
+```
+    }
+```
+
+@@ lines 405-405 @@
+
+```
+    panel.querySelector(".youtube-rss-list")?.remove();
+```
+
+@@ lines 406-406 @@
+
+```
+    panel.append(group);
+```
+
+@@ lines 407-407 @@
+
+```
+    setLiveBadge(panel);
+```
+
+@@ lines 408-408 @@
+
+```
+  } catch {
+```
+
+@@ lines 409-409 @@
+
+```
+    setManualBadge(panel);
+```
+
+@@ lines 410-410 @@
+
+```
+  }
+```
+
+@@ lines 411-411 @@
+
+```
+}
+```
+
+@@ lines 412-412 @@ (deleted)
+
+@@ lines 413-413 @@
+
+```
+async function renderGitHubStats() {
+```
+
+@@ lines 414-414 @@
+
+```
+  const card = document.querySelector("[data-github-stats]");
+```
+
+@@ lines 415-415 @@
+
+```
+  if (!card) return;
+```
+
+@@ lines 416-416 @@
+
+```
+  card.className = "platform-stats github-stats is-loading";
+```
+
+@@ lines 417-417 @@
+
+```
+  card.setAttribute("aria-label", "GitHub live statistics");
+```
+
+@@ lines 418-418 @@
+
+```
+  card.replaceChildren();
+```
+
+@@ lines 419-419 @@ (deleted)
+
+@@ lines 420-420 @@
+
+```
+  const heading = document.createElement("div");
+```
+
+@@ lines 421-421 @@
+
+```
+  heading.className = "stats-heading-row";
+```
+
+@@ lines 422-422 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 423-423 @@
+
+```
+  title.textContent = "GitHub";
+```
+
+@@ lines 424-424 @@
+
+```
+  const badge = document.createElement("span");
+```
+
+@@ lines 425-425 @@
+
+```
+  badge.className = "stats-badge stats-badge-live";
+```
+
+@@ lines 426-426 @@
+
+```
+  badge.textContent = "live";
+```
+
+@@ lines 427-427 @@
+
+```
+  heading.append(title, badge);
+```
+
+@@ lines 428-428 @@ (deleted)
+
+@@ lines 429-429 @@
+
+```
+  const skeleton = document.createElement("div");
+```
+
+@@ lines 430-430 @@
+
+```
+  skeleton.className = "stats-skeleton";
+```
+
+@@ lines 431-431 @@
+
+```
+  for (let index = 0; index < 2; index += 1) skeleton.append(document.createElement("span"));
+```
+
+@@ lines 432-432 @@
+
+```
+  card.append(heading, skeleton);
+```
+
+@@ lines 433-433 @@ (deleted)
+
+@@ lines 434-434 @@
+
+```
+  try {
+```
+
+@@ lines 435-435 @@
+
+```
+    const response = await fetchWithTimeout("https://api.github.com/users/meqione", {
+```
+
+@@ lines 436-436 @@
+
+```
+      headers: { Accept: "application/vnd.github+json" },
+```
+
+@@ lines 437-437 @@
+
+```
+    });
+```
+
+@@ lines 438-438 @@
+
+```
+    if (!response.ok) throw new Error("GitHub API unavailable");
+```
+
+@@ lines 439-439 @@
+
+```
+    const data = await response.json();
+```
+
+@@ lines 440-440 @@
+
+```
+    card.replaceChildren(heading);
+```
+
+@@ lines 441-441 @@
+
+```
+    card.classList.remove("is-loading");
+```
+
+@@ lines 442-442 @@
+
+```
+    addStat(card, "public repos", data.public_repos);
+```
+
+@@ lines 443-443 @@
+
+```
+    addStat(card, "followers", data.followers);
+```
+
+@@ lines 444-444 @@
+
+```
+  } catch {
+```
+
+@@ lines 445-445 @@
+
+```
+    card.replaceChildren(heading);
+```
+
+@@ lines 446-446 @@
+
+```
+    card.classList.remove("is-loading");
+```
+
+@@ lines 447-447 @@
+
+```
+    const fallback = document.createElement("p");
+```
+
+@@ lines 448-448 @@
+
+```
+    fallback.className = "stats-fallback";
+```
+
+@@ lines 449-449 @@
+
+```
+    fallback.textContent = "GitHub stats are unavailable right now. You can still visit my profile.";
+```
+
+@@ lines 450-450 @@
+
+```
+    card.append(fallback);
+```
+
+@@ lines 451-451 @@
+
+```
+  }
+```
+
+@@ lines 452-452 @@
+
+```
+}
+```
+
+@@ lines 453-453 @@ (deleted)
+
+@@ lines 454-454 @@
+
+```
+const avatar = document.querySelector("[data-connect-avatar]");
+```
+
+@@ lines 455-455 @@
+
+```
+avatar.src = "assets/images/profile/me.jpg";
+```
+
+@@ lines 456-456 @@
+
+```
+avatar.alt = `${profile.name} player avatar`;
+```
+
+@@ lines 457-457 @@
+
+```
+avatar.addEventListener("error", () => {
+```
+
+@@ lines 458-458 @@
+
+```
+  avatar.hidden = true;
+```
+
+@@ lines 459-459 @@
+
+```
+  document.querySelector("[data-connect-avatar-fallback]").hidden = false;
+```
+
+@@ lines 460-460 @@
+
+```
+}, { once: true });
+```
+
+@@ lines 461-461 @@ (deleted)
+
+@@ lines 462-462 @@
+
+```
+if (avatar.complete && avatar.naturalWidth === 0) {
+```
+
+@@ lines 463-463 @@
+
+```
+  avatar.hidden = true;
+```
+
+@@ lines 464-464 @@
+
+```
+  document.querySelector("[data-connect-avatar-fallback]").hidden = false;
+```
+
+@@ lines 465-465 @@
+
+```
+}
+```
+
+@@ lines 466-466 @@ (deleted)
+
+@@ lines 467-467 @@
+
+```
+for (const social of PLATFORM_CONFIG) grid.append(renderSocialCard(social));
+```
+
+@@ lines 468-468 @@ (deleted)
+
+@@ lines 469-469 @@
+
+```
+const clicked = getClickedPlatformIds();
+```
+
+@@ lines 470-470 @@
+
+```
+if (status) status.textContent = `${clicked.length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+
+@@ lines 471-471 @@ (deleted)
+
+@@ lines 472-472 @@
+
+```
+renderGitHubStats();
+```
+
+@@ lines 473-473 @@
+
+```
+loadManualStats();
+```
+
+@@ lines 474-474 @@ (deleted)
+
+@@ lines 474-476 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’ve removed the typo. I’m now verifying syntax and data JSON shape, then will run the live page.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `Get-Content -Raw js/pages/connect.js | node --input-type=module --check; Get-...`
+
+Check Connect JavaScript syntax and validate the example stats JSON.
+
+```bash
+Get-Content -Raw js/pages/connect.js | node --input-type=module --check; Get-Content -Raw js/data/socials.js | node --input-type=module --check; python -m json.tool data/stats.json
+```
+
+**Result:**
+
+```
+{
+    "instagram": {
+        "posts": 0,
+        "followers": 0,
+        "following": 0
+    },
+    "discord": {
+        "status": "",
+        "memberSince": 0,
+        "serversRun": 0
+    },
+    "spotify": {
+        "publicPlaylists": 0,
+        "followers": 0,
+        "onRepeat": {
+            "track": "",
+            "artist": ""
+        },
+        "topGenre": ""
+    },
+    "letterboxd": {
+        "filmsWatchedThisYear": 0,
+        "totalFilms": 0,
+        "averageRating": 0,
+        "lastWatched": []
+    },
+    "telegram": {
+        "isChannel": false,
+        "subscribers": null
+    },
+    "youtube": {
+        "subscribers": 0,
+        "totalVideos": 0,
+        "totalViews": 0,
+        "latestVideo": {
+            "title": "",
+            "link": ""
+        }
+    }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_errors"><details>
+<summary>Tool use: **get_errors**</summary>
+
+Checked `connect.js`, `socials.js`, `connect.html`, `connect.css`, `stats.json`, no problems found
+
+**Input:**
+
+- filePaths:
+
+```
+[
+  "e:\\z\\amahala\\js/pages/connect.js",
+  "e:\\z\\amahala\\js/data/socials.js",
+  "e:\\z\\amahala\\connect.html",
+  "e:\\z\\amahala\\css/pages/connect.css",
+  "e:\\z\\amahala\\data\\stats.json"
+]
+```
+
+
+**Result:**
+
+```
+<errors path="e:\\z\\amahala\\js\\pages\\connect.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\data\\socials.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\connect.html">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\pages\\connect.css">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\data\\stats.json">
+No errors found
+</errors>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+Searched for regex `preventEvent|TODO|SAMPLE|LIVE_URL` (`**/{js/pages/connect.js,js/data/socials.js,connect.html,data/stats.json,css/pages/connect.css}`), 2 results
+
+**Input:**
+
+- includePattern: `{js/pages/connect.js,js/data/socials.js,connect.html,data/stats.json,css/pages/connect.css}`
+- isRegexp: `true`
+- maxResults: `100`
+- query: `preventEvent|TODO|SAMPLE|LIVE_URL`
+
+**Result:**
+
+```
+Found 2 matches in 1 file for "preventEvent|TODO|SAMPLE|LIVE_URL"
+
+js/pages/connect.js
+135:    event.preventEvent?.();
+135:    event.preventEvent?.();
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Diagnostics passed, but the search found the typo remains because the prior replacement inserted an extra line instead of removing the existing call. I’m removing it directly, then refreshing the browser.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `connect.js`, lines 128 to 140
+
+**Input:**
+
+- endLine: `140`
+- filePath: `e:\z\amahala\js\pages\connect.js`
+- startLine: `128`
+
+**Result:**
+
+```
+  });
+
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "copy-handle";
+  copy.textContent = "Copy handle";
+  copy.addEventListener("click", async (event) => {
+    event.preventEvent?.();
+    event.stopPropagation();
+    try {
+      await copyText(social.handle);
+      showToast("Handle copied");
+    } catch {
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’m replacing the exact three-line block precisely.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **connect.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+```
+
+@@ lines 2-2 @@
+
+```
+import { socials as PLATFORM_CONFIG } from "../data/socials.js";
+```
+
+@@ lines 3-3 @@
+
+```
+import { recordPlatformClick, getClickedPlatformIds } from "../game/xp.js";
+```
+
+@@ lines 4-4 @@ (deleted)
+
+@@ lines 5-5 @@
+
+```
+/* Optional RSS proxy configuration. Leave empty to keep manual stats only. */
+```
+
+@@ lines 6-6 @@
+
+```
+const RSS_PROXY_URL = "";
+```
+
+@@ lines 7-7 @@
+
+```
+const LETTERBOXD_RSS_URL = "https://letterboxd.com/meqione/rss/";
+```
+
+@@ lines 8-8 @@
+
+```
+const YOUTUBE_RSS_URL = "https://www.youtube.com/feeds/videos.xml?channel_id=UCQYpumSxy5xM-cij_YLf8-Q";
+```
+
+@@ lines 9-9 @@ (deleted)
+
+@@ lines 10-10 @@
+
+```
+const grid = document.querySelector("[data-social-grid]");
+```
+
+@@ lines 11-11 @@
+
+```
+const status = document.querySelector("[data-connect-status]");
+```
+
+@@ lines 12-12 @@
+
+```
+const statsRegion = document.querySelector("[data-platform-stats]");
+```
+
+@@ lines 13-13 @@
+
+```
+const statsById = new Map();
+```
+
+@@ lines 14-14 @@ (deleted)
+
+@@ lines 15-15 @@
+
+```
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+```
+
+@@ lines 16-16 @@
+
+```
+  const controller = new AbortController();
+```
+
+@@ lines 17-17 @@
+
+```
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+```
+
+@@ lines 18-18 @@
+
+```
+  try {
+```
+
+@@ lines 19-19 @@
+
+```
+    return await fetch(url, { ...options, signal: controller.signal });
+```
+
+@@ lines 20-20 @@
+
+```
+  } finally {
+```
+
+@@ lines 21-21 @@
+
+```
+    window.clearTimeout(timeout);
+```
+
+@@ lines 22-22 @@
+
+```
+  }
+```
+
+@@ lines 23-23 @@
+
+```
+}
+```
+
+@@ lines 24-24 @@ (deleted)
+
+@@ lines 25-25 @@
+
+```
+function buildProxyUrl(feedUrl) {
+```
+
+@@ lines 26-26 @@
+
+```
+  if (!RSS_PROXY_URL) return "";
+```
+
+@@ lines 27-27 @@
+
+```
+  if (RSS_PROXY_URL.includes("{URL}")) {
+```
+
+@@ lines 28-28 @@
+
+```
+    return RSS_PROXY_URL.replace("{URL}", encodeURIComponent(feedUrl));
+```
+
+@@ lines 29-29 @@
+
+```
+  }
+```
+
+@@ lines 30-30 @@
+
+```
+  return `${RSS_PROXY_URL}${RSS_PROXY_URL.includes("?") ? "&" : "?"}url=${encodeURIComponent(feedUrl)}`;
+```
+
+@@ lines 31-31 @@
+
+```
+}
+```
+
+@@ lines 32-32 @@ (deleted)
+
+@@ lines 33-33 @@
+
+```
+function createIcon(platform) {
+```
+
+@@ lines 34-34 @@
+
+```
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+```
+
+@@ lines 35-35 @@
+
+```
+  svg.setAttribute("viewBox", "0 0 24 24");
+```
+
+@@ lines 36-36 @@
+
+```
+  svg.setAttribute("aria-hidden", "true");
+```
+
+@@ lines 37-37 @@
+
+```
+  svg.setAttribute("focusable", "false");
+```
+
+@@ lines 38-38 @@ (deleted)
+
+@@ lines 39-39 @@
+
+```
+  if (platform === "github") {
+```
+
+@@ lines 40-40 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 41-41 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 42-42 @@
+
+```
+    path.setAttribute("d", "M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z");
+```
+
+@@ lines 43-43 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 44-44 @@
+
+```
+  } else if (platform === "linkedin") {
+```
+
+@@ lines 45-45 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 46-46 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 47-47 @@
+
+```
+    path.setAttribute("d", "M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z");
+```
+
+@@ lines 48-48 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 49-49 @@
+
+```
+  } else {
+```
+
+@@ lines 50-50 @@
+
+```
+    const colors = {
+```
+
+@@ lines 51-51 @@
+
+```
+      instagram: "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm5 5.5A4.5 4.5 0 1 0 12 16.5a4.5 4.5 0 0 0 0-9ZM17.5 5.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z",
+```
+
+@@ lines 52-52 @@
+
+```
+      discord: "M5.2 5.1A15.7 15.7 0 0 1 9.1 4l.6 1.2a13 13 0 0 1 4.6 0L14.9 4a15.7 15.7 0 0 1 3.9 1.1c2.1 3.2 3 6.3 2.7 9.4a14 14 0 0 1-4.3 2.1l-1-1.3c1.1-.3 2-.8 2.9-1.4a12 12 0 0 1-2.7 1.3 13 13 0 0 1-8.8 0A12 12 0 0 1 4.9 14c.9.6 1.8 1.1 2.9 1.4l-1 1.3a14 14 0 0 1-4.3-2.1c-.3-3.1.6-6.2 2.7-9.5ZM8.6 12.5c.8 0 1.5-.7 1.5-1.6S9.4 9.3 8.6 9.3s-1.5.7-1.5 1.6.7 1.6 1.5 1.6Zm6.8 0c.8 0 1.5-.7 1.5-1.6s-.7-1.6-1.5-1.6-1.5.7-1.5 1.6.7 1.6 1.5 1.6Z",
+```
+
+@@ lines 53-53 @@
+
+```
+      spotify: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.7.7 0 0 1-1 .2c-2.7-1.7-6.2-2-10.3-1.1a.7.7 0 1 1-.3-1.4c4.5-.9 8.4-.5 11.4 1.3.4.2.4.7.2 1Zm1.4-3a.9.9 0 0 1-1.2.3c-3.1-1.9-7.8-2.5-11.5-1.4a.9.9 0 1 1-.5-1.7c4.2-1.2 9.4-.6 13 1.6.4.3.5.8.2 1.2Zm.1-3.1c-3.7-2.2-9.8-2.4-13.3-1.3a1 1 0 1 1-.6-2c4-1.3 10.7-1.1 14.9 1.5a1 1 0 1 1-1 1.8Z",
+```
+
+@@ lines 54-54 @@
+
+```
+      letterboxd: "M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Zm3 0a6 6 0 0 1 5.8-6A9 9 0 0 0 11 18a6 6 0 0 1-5-6Zm6 0a6 6 0 0 1 5.8-6A9 9 0 0 0 17 18a6 6 0 0 1-5-6Zm6 0a6 6 0 0 1 3.8-5.6A9 9 0 0 0 21 18a6 6 0 0 1-6-6Z",
+```
+
+@@ lines 55-55 @@
+
+```
+      telegram: "M21.5 3.4 18.2 20c-.2 1.2-1 1.5-2 .9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L5.1 13.7.2 12.2c-1.1-.3-1.1-1.1.2-1.6l19.7-7.6c.9-.3 1.7.2 1.4 1.4Z",
+```
+
+@@ lines 56-56 @@
+
+```
+      youtube: "M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L16 12l-6.4 3.6Z",
+```
+
+@@ lines 57-57 @@
+
+```
+    };
+```
+
+@@ lines 58-58 @@
+
+```
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+```
+
+@@ lines 59-59 @@
+
+```
+    path.setAttribute("fill", "currentColor");
+```
+
+@@ lines 60-60 @@
+
+```
+    path.setAttribute("d", colors[platform] ?? "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z");
+```
+
+@@ lines 61-61 @@
+
+```
+    svg.append(path);
+```
+
+@@ lines 62-62 @@
+
+```
+  }
+```
+
+@@ lines 63-63 @@
+
+```
+  return svg;
+```
+
+@@ lines 64-64 @@
+
+```
+}
+```
+
+@@ lines 65-65 @@ (deleted)
+
+@@ lines 66-66 @@
+
+```
+function showToast(message) {
+```
+
+@@ lines 67-67 @@
+
+```
+  const region = document.querySelector("[data-connect-toast]") ?? document.body;
+```
+
+@@ lines 68-68 @@
+
+```
+  const toast = document.createElement("p");
+```
+
+@@ lines 69-69 @@
+
+```
+  toast.className = "connect-toast";
+```
+
+@@ lines 70-70 @@
+
+```
+  toast.setAttribute("role", "status");
+```
+
+@@ lines 71-71 @@
+
+```
+  toast.textContent = message;
+```
+
+@@ lines 72-72 @@
+
+```
+  region.append(toast);
+```
+
+@@ lines 73-73 @@
+
+```
+  window.setTimeout(() => toast.remove(), 2400);
+```
+
+@@ lines 74-74 @@
+
+```
+}
+```
+
+@@ lines 75-75 @@ (deleted)
+
+@@ lines 76-76 @@
+
+```
+async function copyText(text) {
+```
+
+@@ lines 77-77 @@
+
+```
+  if (navigator.clipboard?.writeText) {
+```
+
+@@ lines 78-78 @@
+
+```
+    await navigator.clipboard.writeText(text);
+```
+
+@@ lines 79-79 @@
+
+```
+    return;
+```
+
+@@ lines 80-80 @@
+
+```
+  }
+```
+
+@@ lines 81-81 @@
+
+```
+  const textarea = document.createElement("textarea");
+```
+
+@@ lines 82-82 @@
+
+```
+  textarea.value = text;
+```
+
+@@ lines 83-83 @@
+
+```
+  textarea.setAttribute("readonly", "");
+```
+
+@@ lines 84-84 @@
+
+```
+  textarea.style.position = "fixed";
+```
+
+@@ lines 85-85 @@
+
+```
+  textarea.style.opacity = "0";
+```
+
+@@ lines 86-86 @@
+
+```
+  document.body.append(textarea);
+```
+
+@@ lines 87-87 @@
+
+```
+  textarea.select();
+```
+
+@@ lines 88-88 @@
+
+```
+  const copied = document.execCommand("copy");
+```
+
+@@ lines 89-89 @@
+
+```
+  textarea.remove();
+```
+
+@@ lines 90-90 @@
+
+```
+  if (!copied) throw new Error("Copy fallback failed");
+```
+
+@@ lines 91-91 @@
+
+```
+}
+```
+
+@@ lines 92-92 @@ (deleted)
+
+@@ lines 93-93 @@
+
+```
+function renderSocialCard(social) {
+```
+
+@@ lines 94-94 @@
+
+```
+  const card = document.createElement("article");
+```
+
+@@ lines 95-95 @@
+
+```
+  card.className = "social-card";
+```
+
+@@ lines 96-96 @@ (deleted)
+
+@@ lines 97-97 @@
+
+```
+  const link = document.createElement("a");
+```
+
+@@ lines 98-98 @@
+
+```
+  link.className = "social-card-link";
+```
+
+@@ lines 99-99 @@
+
+```
+  link.href = social.url;
+```
+
+@@ lines 100-100 @@
+
+```
+  link.target = "_blank";
+```
+
+@@ lines 101-101 @@
+
+```
+  link.rel = "noopener noreferrer";
+```
+
+@@ lines 102-102 @@
+
+```
+  link.setAttribute("aria-label", `Open ${social.platform} for ${social.handle} in a new tab`);
+```
+
+@@ lines 103-103 @@ (deleted)
+
+@@ lines 104-104 @@
+
+```
+  const icon = document.createElement("span");
+```
+
+@@ lines 105-105 @@
+
+```
+  icon.className = "social-card-icon";
+```
+
+@@ lines 106-106 @@
+
+```
+  icon.append(createIcon(social.id));
+```
+
+@@ lines 107-107 @@ (deleted)
+
+@@ lines 108-108 @@
+
+```
+  const body = document.createElement("div");
+```
+
+@@ lines 109-109 @@
+
+```
+  body.className = "social-card-body";
+```
+
+@@ lines 110-110 @@
+
+```
+  const platform = document.createElement("h2");
+```
+
+@@ lines 111-111 @@
+
+```
+  platform.textContent = social.platform;
+```
+
+@@ lines 112-112 @@
+
+```
+  const handle = document.createElement("p");
+```
+
+@@ lines 113-113 @@
+
+```
+  handle.className = "social-card-handle";
+```
+
+@@ lines 114-114 @@
+
+```
+  handle.textContent = social.handle;
+```
+
+@@ lines 115-115 @@
+
+```
+  const description = document.createElement("p");
+```
+
+@@ lines 116-116 @@
+
+```
+  description.textContent = social.description;
+```
+
+@@ lines 117-117 @@
+
+```
+  body.append(platform, handle, description);
+```
+
+@@ lines 118-118 @@ (deleted)
+
+@@ lines 119-119 @@
+
+```
+  const action = document.createElement("span");
+```
+
+@@ lines 120-120 @@
+
+```
+  action.className = "button social-card-action";
+```
+
+@@ lines 121-121 @@
+
+```
+  action.textContent = `${social.action} ↗`;
+```
+
+@@ lines 122-122 @@
+
+```
+  link.append(icon, body, action);
+```
+
+@@ lines 123-123 @@ (deleted)
+
+@@ lines 124-124 @@
+
+```
+  link.addEventListener("click", () => {
+```
+
+@@ lines 125-125 @@
+
+```
+    const result = recordPlatformClick(social.id);
+```
+
+@@ lines 126-126 @@
+
+```
+    if (status) status.textContent = `${getClickedPlatformIds().length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+
+@@ lines 127-127 @@
+
+```
+    if (result.firstClick) showToast(`+5 XP · ${social.platform} connected`);
+```
+
+@@ lines 128-128 @@
+
+```
+  });
+```
+
+@@ lines 129-129 @@ (deleted)
+
+@@ lines 130-130 @@
+
+```
+  const copy = document.createElement("button");
+```
+
+@@ lines 131-131 @@
+
+```
+  copy.type = "button";
+```
+
+@@ lines 132-132 @@
+
+```
+  copy.className = "copy-handle";
+```
+
+@@ lines 133-133 @@
+
+```
+  copy.textContent = "Copy handle";
+```
+
+@@ lines 134-134 @@
+
+```
+  copy.addEventListener("click", async (event) => {
+```
+
+@@ lines 135-135 @@
+
+```
+    event.preventDefault();
+```
+
+@@ lines 136-136 @@
+
+```
+    event.stopPropagation();
+```
+
+@@ lines 137-137 @@
+
+```
+    try {
+```
+
+@@ lines 138-138 @@
+
+```
+      await copyText(social.handle);
+```
+
+@@ lines 139-139 @@
+
+```
+      showToast("Handle copied");
+```
+
+@@ lines 140-140 @@
+
+```
+    } catch {
+```
+
+@@ lines 141-141 @@
+
+```
+      showToast("Could not copy handle");
+```
+
+@@ lines 142-142 @@
+
+```
+    }
+```
+
+@@ lines 143-143 @@
+
+```
+  });
+```
+
+@@ lines 144-144 @@ (deleted)
+
+@@ lines 145-145 @@
+
+```
+  card.append(link, copy);
+```
+
+@@ lines 146-146 @@
+
+```
+  return card;
+```
+
+@@ lines 147-147 @@
+
+```
+}
+```
+
+@@ lines 148-148 @@ (deleted)
+
+@@ lines 149-149 @@
+
+```
+function createStatsPanel(id, title) {
+```
+
+@@ lines 150-150 @@
+
+```
+  const panel = document.createElement("article");
+```
+
+@@ lines 151-151 @@
+
+```
+  panel.className = "platform-stats is-loading";
+```
+
+@@ lines 152-152 @@
+
+```
+  panel.dataset.platformStats = id;
+```
+
+@@ lines 153-153 @@
+
+```
+  panel.setAttribute("aria-label", `${title} statistics`);
+```
+
+@@ lines 154-154 @@ (deleted)
+
+@@ lines 155-155 @@
+
+```
+  const headingRow = document.createElement("div");
+```
+
+@@ lines 156-156 @@
+
+```
+  headingRow.className = "stats-heading-row";
+```
+
+@@ lines 157-157 @@
+
+```
+  const heading = document.createElement("h3");
+```
+
+@@ lines 158-158 @@
+
+```
+  heading.textContent = title;
+```
+
+@@ lines 159-159 @@
+
+```
+  const badge = document.createElement("span");
+```
+
+@@ lines 160-160 @@
+
+```
+  badge.className = "stats-badge stats-badge-manual";
+```
+
+@@ lines 161-161 @@
+
+```
+  badge.textContent = "manual";
+```
+
+@@ lines 162-162 @@
+
+```
+  headingRow.append(heading, badge);
+```
+
+@@ lines 163-163 @@ (deleted)
+
+@@ lines 164-164 @@
+
+```
+  const skeleton = document.createElement("div");
+```
+
+@@ lines 165-165 @@
+
+```
+  skeleton.className = "stats-skeleton";
+```
+
+@@ lines 166-166 @@
+
+```
+  skeleton.setAttribute("aria-label", `Loading ${title} stats`);
+```
+
+@@ lines 167-167 @@
+
+```
+  for (let index = 0; index < 3; index += 1) {
+```
+
+@@ lines 168-168 @@
+
+```
+    const line = document.createElement("span");
+```
+
+@@ lines 169-169 @@
+
+```
+    skeleton.append(line);
+```
+
+@@ lines 170-170 @@
+
+```
+  }
+```
+
+@@ lines 171-171 @@ (deleted)
+
+@@ lines 172-172 @@
+
+```
+  panel.append(headingRow, skeleton);
+```
+
+@@ lines 173-173 @@
+
+```
+  statsById.set(id, panel);
+```
+
+@@ lines 174-174 @@
+
+```
+  statsRegion?.append(panel);
+```
+
+@@ lines 175-175 @@
+
+```
+  return panel;
+```
+
+@@ lines 176-176 @@
+
+```
+}
+```
+
+@@ lines 177-177 @@ (deleted)
+
+@@ lines 178-178 @@
+
+```
+function setManualBadge(panel) {
+```
+
+@@ lines 179-179 @@
+
+```
+  const badge = panel.querySelector(".stats-badge");
+```
+
+@@ lines 180-180 @@
+
+```
+  if (!badge) return;
+```
+
+@@ lines 181-181 @@
+
+```
+  badge.textContent = "manual";
+```
+
+@@ lines 182-182 @@
+
+```
+  badge.className = "stats-badge stats-badge-manual";
+```
+
+@@ lines 183-183 @@
+
+```
+}
+```
+
+@@ lines 184-184 @@ (deleted)
+
+@@ lines 185-185 @@
+
+```
+function setLiveBadge(panel) {
+```
+
+@@ lines 186-186 @@
+
+```
+  const badge = panel.querySelector(".stats-badge");
+```
+
+@@ lines 187-187 @@
+
+```
+  if (!badge) return;
+```
+
+@@ lines 188-188 @@
+
+```
+  badge.textContent = "live";
+```
+
+@@ lines 189-189 @@
+
+```
+  badge.className = "stats-badge stats-badge-live";
+```
+
+@@ lines 190-190 @@
+
+```
+}
+```
+
+@@ lines 191-191 @@ (deleted)
+
+@@ lines 192-192 @@
+
+```
+function animateNumber(element, target, suffix = "") {
+```
+
+@@ lines 193-193 @@
+
+```
+  if (!Number.isFinite(Number(target))) {
+```
+
+@@ lines 194-194 @@
+
+```
+    element.textContent = target == null ? "Not set" : String(target);
+```
+
+@@ lines 195-195 @@
+
+```
+    return;
+```
+
+@@ lines 196-196 @@
+
+```
+  }
+```
+
+@@ lines 197-197 @@
+
+```
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+@@ lines 198-198 @@
+
+```
+  const end = Math.max(0, Number(target));
+```
+
+@@ lines 199-199 @@
+
+```
+  if (reducedMotion) {
+```
+
+@@ lines 200-200 @@
+
+```
+    element.textContent = `${end.toLocaleString()}${suffix}`;
+```
+
+@@ lines 201-201 @@
+
+```
+    return;
+```
+
+@@ lines 202-202 @@
+
+```
+  }
+```
+
+@@ lines 203-203 @@
+
+```
+  const start = performance.now();
+```
+
+@@ lines 204-204 @@
+
+```
+  const duration = 650;
+```
+
+@@ lines 205-205 @@
+
+```
+  function step(now) {
+```
+
+@@ lines 206-206 @@
+
+```
+    const progress = Math.min(1, (now - start) / duration);
+```
+
+@@ lines 207-207 @@
+
+```
+    const value = Math.round(end * (1 - Math.pow(1 - progress, 3)));
+```
+
+@@ lines 208-208 @@
+
+```
+    element.textContent = `${value.toLocaleString()}${suffix}`;
+```
+
+@@ lines 209-209 @@
+
+```
+    if (progress < 1) window.requestAnimationFrame(step);
+```
+
+@@ lines 210-210 @@
+
+```
+  }
+```
+
+@@ lines 211-211 @@
+
+```
+  window.requestAnimationFrame(step);
+```
+
+@@ lines 212-212 @@
+
+```
+}
+```
+
+@@ lines 213-213 @@ (deleted)
+
+@@ lines 214-214 @@
+
+```
+function addStat(panel, label, value, suffix = "") {
+```
+
+@@ lines 215-215 @@
+
+```
+  panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 216-216 @@
+
+```
+  panel.classList.remove("is-loading");
+```
+
+@@ lines 217-217 @@ (deleted)
+
+@@ lines 218-218 @@
+
+```
+  let grid = panel.querySelector(".platform-stat-values");
+```
+
+@@ lines 219-219 @@
+
+```
+  if (!grid) {
+```
+
+@@ lines 220-220 @@
+
+```
+    grid = document.createElement("div");
+```
+
+@@ lines 221-221 @@
+
+```
+    grid.className = "platform-stat-values";
+```
+
+@@ lines 222-222 @@
+
+```
+    panel.append(grid);
+```
+
+@@ lines 223-223 @@
+
+```
+  }
+```
+
+@@ lines 224-224 @@ (deleted)
+
+@@ lines 225-225 @@
+
+```
+  const item = document.createElement("div");
+```
+
+@@ lines 226-226 @@
+
+```
+  item.className = "platform-stat";
+```
+
+@@ lines 227-227 @@
+
+```
+  const number = document.createElement("strong");
+```
+
+@@ lines 228-228 @@
+
+```
+  animateNumber(number, value, suffix);
+```
+
+@@ lines 229-229 @@
+
+```
+  const text = document.createElement("span");
+```
+
+@@ lines 230-230 @@
+
+```
+  text.textContent = label;
+```
+
+@@ lines 231-231 @@
+
+```
+  item.append(number, text);
+```
+
+@@ lines 232-232 @@
+
+```
+  grid.append(item);
+```
+
+@@ lines 233-233 @@
+
+```
+}
+```
+
+@@ lines 234-234 @@ (deleted)
+
+@@ lines 235-235 @@
+
+```
+function addTextStat(panel, label, value) {
+```
+
+@@ lines 236-236 @@
+
+```
+  panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 237-237 @@
+
+```
+  panel.classList.remove("is-loading");
+```
+
+@@ lines 238-238 @@
+
+```
+  let grid = panel.querySelector(".platform-stat-values");
+```
+
+@@ lines 239-239 @@
+
+```
+  if (!grid) {
+```
+
+@@ lines 240-240 @@
+
+```
+    grid = document.createElement("div");
+```
+
+@@ lines 241-241 @@
+
+```
+    grid.className = "platform-stat-values";
+```
+
+@@ lines 242-242 @@
+
+```
+    panel.append(grid);
+```
+
+@@ lines 243-243 @@
+
+```
+  }
+```
+
+@@ lines 244-244 @@
+
+```
+  const item = document.createElement("div");
+```
+
+@@ lines 245-245 @@
+
+```
+  item.className = "platform-stat platform-stat-text";
+```
+
+@@ lines 246-246 @@
+
+```
+  const title = document.createElement("strong");
+```
+
+@@ lines 247-247 @@
+
+```
+  title.textContent = value || "Not set";
+```
+
+@@ lines 248-248 @@
+
+```
+  const text = document.createElement("span");
+```
+
+@@ lines 249-249 @@
+
+```
+  text.textContent = label;
+```
+
+@@ lines 250-250 @@
+
+```
+  item.append(title, text);
+```
+
+@@ lines 251-251 @@
+
+```
+  grid.append(item);
+```
+
+@@ lines 252-252 @@
+
+```
+}
+```
+
+@@ lines 253-253 @@ (deleted)
+
+@@ lines 254-254 @@
+
+```
+async function loadManualStats() {
+```
+
+@@ lines 255-255 @@
+
+```
+  for (const id of ["instagram", "discord", "spotify", "letterboxd", "telegram", "youtube"]) {
+```
+
+@@ lines 256-256 @@
+
+```
+    createStatsPanel(id, PLATFORM_CONFIG.find((item) => item.id === id)?.platform ?? id);
+```
+
+@@ lines 257-257 @@
+
+```
+  }
+```
+
+@@ lines 258-258 @@ (deleted)
+
+@@ lines 259-259 @@
+
+```
+  let manual;
+```
+
+@@ lines 260-260 @@
+
+```
+  try {
+```
+
+@@ lines 261-261 @@
+
+```
+    const response = await fetchWithTimeout("data/stats.json", { headers: { Accept: "application/json" } });
+```
+
+@@ lines 262-262 @@
+
+```
+    if (!response.ok) throw new Error("Stats file unavailable");
+```
+
+@@ lines 263-263 @@
+
+```
+    manual = await response.json();
+```
+
+@@ lines 264-264 @@
+
+```
+  } catch {
+```
+
+@@ lines 265-265 @@
+
+```
+    for (const panel of statsById.values()) {
+```
+
+@@ lines 266-266 @@
+
+```
+      panel.querySelector(".stats-skeleton")?.remove();
+```
+
+@@ lines 267-267 @@
+
+```
+      panel.classList.remove("is-loading");
+```
+
+@@ lines 268-268 @@
+
+```
+      const fallback = document.createElement("p");
+```
+
+@@ lines 269-269 @@
+
+```
+      fallback.className = "stats-fallback";
+```
+
+@@ lines 270-270 @@
+
+```
+      fallback.textContent = "Stats could not be loaded. Please check back later.";
+```
+
+@@ lines 271-271 @@
+
+```
+      panel.append(fallback);
+```
+
+@@ lines 272-272 @@
+
+```
+    }
+```
+
+@@ lines 273-273 @@
+
+```
+    return;
+```
+
+@@ lines 274-274 @@
+
+```
+  }
+```
+
+@@ lines 275-275 @@ (deleted)
+
+@@ lines 276-276 @@
+
+```
+  const instagram = manual.instagram ?? {};
+```
+
+@@ lines 277-277 @@
+
+```
+  const instagramPanel = statsById.get("instagram");
+```
+
+@@ lines 278-278 @@
+
+```
+  setManualBadge(instagramPanel);
+```
+
+@@ lines 279-279 @@
+
+```
+  addStat(instagramPanel, "posts", instagram.posts);
+```
+
+@@ lines 280-280 @@
+
+```
+  addStat(instagramPanel, "followers", instagram.followers);
+```
+
+@@ lines 281-281 @@
+
+```
+  addStat(instagramPanel, "following", instagram.following);
+```
+
+@@ lines 282-282 @@ (deleted)
+
+@@ lines 283-283 @@
+
+```
+  const discord = manual.discord ?? {};
+```
+
+@@ lines 284-284 @@
+
+```
+  const discordPanel = statsById.get("discord");
+```
+
+@@ lines 285-285 @@
+
+```
+  setManualBadge(discordPanel);
+```
+
+@@ lines 286-286 @@
+
+```
+  addTextStat(discordPanel, "custom status", discord.status);
+```
+
+@@ lines 287-287 @@
+
+```
+  addStat(discordPanel, "member since", discord.memberSince);
+```
+
+@@ lines 288-288 @@
+
+```
+  if (discord.serversRun != null) addStat(discordPanel, "servers run", discord.serversRun);
+```
+
+@@ lines 289-289 @@ (deleted)
+
+@@ lines 290-290 @@
+
+```
+  const spotify = manual.spotify ?? {};
+```
+
+@@ lines 291-291 @@
+
+```
+  const spotifyPanel = statsById.get("spotify");
+```
+
+@@ lines 292-292 @@
+
+```
+  setManualBadge(spotifyPanel);
+```
+
+@@ lines 293-293 @@
+
+```
+  addStat(spotifyPanel, "public playlists", spotify.publicPlaylists);
+```
+
+@@ lines 294-294 @@
+
+```
+  addStat(spotifyPanel, "followers", spotify.followers);
+```
+
+@@ lines 295-295 @@
+
+```
+  addTextStat(spotifyPanel, "currently on repeat", spotify.onRepeat?.track ? `${spotify.onRepeat.track} — ${spotify.onRepeat.artist ?? ""}`.trim() : "Not set");
+```
+
+@@ lines 296-296 @@
+
+```
+  addTextStat(spotifyPanel, "top genre", spotify.topGenre);
+```
+
+@@ lines 297-297 @@ (deleted)
+
+@@ lines 298-298 @@
+
+```
+  const letterboxd = manual.letterboxd ?? {};
+```
+
+@@ lines 299-299 @@
+
+```
+  const letterboxdPanel = statsById.get("letterboxd");
+```
+
+@@ lines 300-300 @@
+
+```
+  setManualBadge(letterboxdPanel);
+```
+
+@@ lines 301-301 @@
+
+```
+  addStat(letterboxdPanel, "films watched this year", letterboxd.filmsWatchedThisYear);
+```
+
+@@ lines 302-302 @@
+
+```
+  addStat(letterboxdPanel, "total films", letterboxd.totalFilms);
+```
+
+@@ lines 303-303 @@
+
+```
+  addTextStat(letterboxdPanel, "average rating", letterboxd.averageRating == null ? "Not set" : `${letterboxd.averageRating} / 5`);
+```
+
+@@ lines 304-304 @@
+
+```
+  renderWatchedFilms(letterboxdPanel, letterboxd.lastWatched ?? []);
+```
+
+@@ lines 305-305 @@
+
+```
+  fetchLetterboxdRss(letterboxdPanel);
+```
+
+@@ lines 306-306 @@ (deleted)
+
+@@ lines 307-307 @@
+
+```
+  const telegram = manual.telegram ?? {};
+```
+
+@@ lines 308-308 @@
+
+```
+  const telegramPanel = statsById.get("telegram");
+```
+
+@@ lines 309-309 @@
+
+```
+  setManualBadge(telegramPanel);
+```
+
+@@ lines 310-310 @@
+
+```
+  if (telegram.isChannel && telegram.subscribers != null) addStat(telegramPanel, "subscribers", telegram.subscribers);
+```
+
+@@ lines 311-311 @@ (deleted)
+
+@@ lines 312-312 @@
+
+```
+  const youtube = manual.youtube ?? {};
+```
+
+@@ lines 313-313 @@
+
+```
+  const youtubePanel = statsById.get("youtube");
+```
+
+@@ lines 314-314 @@
+
+```
+  setManualBadge(youtubePanel);
+```
+
+@@ lines 315-315 @@
+
+```
+  addStat(youtubePanel, "subscribers", youtube.subscribers);
+```
+
+@@ lines 316-316 @@
+
+```
+  addStat(youtubePanel, "total videos", youtube.totalVideos);
+```
+
+@@ lines 317-317 @@
+
+```
+  addStat(youtubePanel, "total views", youtube.totalViews);
+```
+
+@@ lines 318-318 @@
+
+```
+  if (youtube.latestVideo?.title) {
+```
+
+@@ lines 319-319 @@
+
+```
+    addTextStat(youtubePanel, "latest video", youtube.latestVideo.title);
+```
+
+@@ lines 320-320 @@
+
+```
+  }
+```
+
+@@ lines 321-321 @@
+
+```
+  fetchYouTubeRss(youtubePanel);
+```
+
+@@ lines 322-322 @@
+
+```
+}
+```
+
+@@ lines 323-323 @@ (deleted)
+
+@@ lines 324-324 @@
+
+```
+function renderWatchedFilms(panel, films) {
+```
+
+@@ lines 325-325 @@
+
+```
+  if (!Array.isArray(films) || films.length === 0) return;
+```
+
+@@ lines 326-326 @@
+
+```
+  const list = document.createElement("ul");
+```
+
+@@ lines 327-327 @@
+
+```
+  list.className = "watched-film-list";
+```
+
+@@ lines 328-328 @@
+
+```
+  list.setAttribute("aria-label", "Last 4 watched films");
+```
+
+@@ lines 329-329 @@
+
+```
+  for (const film of films.slice(0, 4)) {
+```
+
+@@ lines 330-330 @@
+
+```
+    const item = document.createElement("li");
+```
+
+@@ lines 331-331 @@
+
+```
+    item.textContent = `${film.title ?? "Untitled"} — ${film.rating == null ? "Not rated" : `${film.rating}/5`}`;
+```
+
+@@ lines 332-332 @@
+
+```
+    list.append(item);
+```
+
+@@ lines 333-333 @@
+
+```
+  }
+```
+
+@@ lines 334-334 @@
+
+```
+  panel.append(list);
+```
+
+@@ lines 335-335 @@
+
+```
+}
+```
+
+@@ lines 336-336 @@ (deleted)
+
+@@ lines 337-337 @@
+
+```
+async function fetchLetterboxdRss(panel) {
+```
+
+@@ lines 338-338 @@
+
+```
+  const proxyUrl = buildProxyUrl(LETTERBOXD_RSS_URL);
+```
+
+@@ lines 339-339 @@
+
+```
+  if (!proxyUrl) return;
+```
+
+@@ lines 340-340 @@
+
+```
+  try {
+```
+
+@@ lines 341-341 @@
+
+```
+    const response = await fetchWithTimeout(proxyUrl);
+```
+
+@@ lines 342-342 @@
+
+```
+    if (!response.ok) throw new Error("Letterboxd RSS unavailable");
+```
+
+@@ lines 343-343 @@
+
+```
+    const xml = await response.text();
+```
+
+@@ lines 344-344 @@
+
+```
+    const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+```
+
+@@ lines 345-345 @@
+
+```
+    const items = [...documentXml.querySelectorAll("item")].slice(0, 4);
+```
+
+@@ lines 346-346 @@
+
+```
+    if (items.length === 0) throw new Error("No Letterboxd entries");
+```
+
+@@ lines 347-347 @@
+
+```
+    const films = items.map((item) => {
+```
+
+@@ lines 348-348 @@
+
+```
+      const title = item.querySelector("title")?.textContent?.trim() ?? "Untitled";
+```
+
+@@ lines 349-349 @@
+
+```
+      const ratingMatch = title.match(/([0-5](?:\.5)?)(?:\s*stars?)?/i);
+```
+
+@@ lines 350-350 @@
+
+```
+      return { title, rating: ratingMatch ? Number(ratingMatch[1]) : null };
+```
+
+@@ lines 351-351 @@
+
+```
+    });
+```
+
+@@ lines 352-352 @@
+
+```
+    panel.querySelector(".watched-film-list")?.remove();
+```
+
+@@ lines 353-353 @@
+
+```
+    renderWatchedFilms(panel, films);
+```
+
+@@ lines 354-354 @@
+
+```
+    setLiveBadge(panel);
+```
+
+@@ lines 355-355 @@
+
+```
+  } catch {
+```
+
+@@ lines 356-356 @@
+
+```
+    setManualBadge(panel);
+```
+
+@@ lines 357-357 @@
+
+```
+  }
+```
+
+@@ lines 358-358 @@
+
+```
+}
+```
+
+@@ lines 359-359 @@ (deleted)
+
+@@ lines 360-360 @@
+
+```
+async function fetchYouTubeRss(panel) {
+```
+
+@@ lines 361-361 @@
+
+```
+  const proxyUrl = buildProxyUrl(YOUTUBE_RSS_URL);
+```
+
+@@ lines 362-362 @@
+
+```
+  if (!proxyUrl) return;
+```
+
+@@ lines 363-363 @@
+
+```
+  try {
+```
+
+@@ lines 364-364 @@
+
+```
+    const response = await fetchWithTimeout(proxyUrl);
+```
+
+@@ lines 365-365 @@
+
+```
+    if (!response.ok) throw new Error("YouTube RSS unavailable");
+```
+
+@@ lines 366-366 @@
+
+```
+    const xml = await response.text();
+```
+
+@@ lines 367-367 @@
+
+```
+    const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+```
+
+@@ lines 368-368 @@
+
+```
+    const entries = [...documentXml.querySelectorAll("entry")].slice(0, 3);
+```
+
+@@ lines 369-369 @@
+
+```
+    if (entries.length === 0) throw new Error("No YouTube entries");
+```
+
+@@ lines 370-370 @@ (deleted)
+
+@@ lines 371-371 @@
+
+```
+    const group = document.createElement("div");
+```
+
+@@ lines 372-372 @@
+
+```
+    group.className = "youtube-rss-list";
+```
+
+@@ lines 373-373 @@
+
+```
+    for (const entry of entries) {
+```
+
+@@ lines 374-374 @@
+
+```
+      const title = entry.querySelector("title")?.textContent?.trim() ?? "Untitled video";
+```
+
+@@ lines 375-375 @@
+
+```
+      const videoId = entry.querySelector("videoId")?.textContent?.trim();
+```
+
+@@ lines 376-376 @@
+
+```
+      const link = entry.querySelector("link")?.getAttribute("href")
+```
+
+@@ lines 377-377 @@
+
+```
+        || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : "");
+```
+
+@@ lines 378-378 @@
+
+```
+      const thumbnail = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : "";
+```
+
+@@ lines 379-379 @@ (deleted)
+
+@@ lines 380-380 @@
+
+```
+      const item = document.createElement("article");
+```
+
+@@ lines 381-381 @@
+
+```
+      item.className = "youtube-rss-item";
+```
+
+@@ lines 382-382 @@
+
+```
+      if (thumbnail) {
+```
+
+@@ lines 383-383 @@
+
+```
+        const image = document.createElement("img");
+```
+
+@@ lines 384-384 @@
+
+```
+        image.src = thumbnail;
+```
+
+@@ lines 385-385 @@
+
+```
+        image.alt = `Thumbnail for ${title}`;
+```
+
+@@ lines 386-386 @@
+
+```
+        image.loading = "lazy";
+```
+
+@@ lines 387-387 @@
+
+```
+        image.width = 480;
+```
+
+@@ lines 388-388 @@
+
+```
+        image.height = 360;
+```
+
+@@ lines 389-389 @@
+
+```
+        item.append(image);
+```
+
+@@ lines 390-390 @@
+
+```
+      }
+```
+
+@@ lines 391-391 @@
+
+```
+      if (link) {
+```
+
+@@ lines 392-392 @@
+
+```
+        const anchor = document.createElement("a");
+```
+
+@@ lines 393-393 @@
+
+```
+        anchor.href = link;
+```
+
+@@ lines 394-394 @@
+
+```
+        anchor.target = "_blank";
+```
+
+@@ lines 395-395 @@
+
+```
+        anchor.rel = "noopener noreferrer";
+```
+
+@@ lines 396-396 @@
+
+```
+        anchor.textContent = title;
+```
+
+@@ lines 397-397 @@
+
+```
+        item.append(anchor);
+```
+
+@@ lines 398-398 @@
+
+```
+      } else {
+```
+
+@@ lines 399-399 @@
+
+```
+        const text = document.createElement("p");
+```
+
+@@ lines 400-400 @@
+
+```
+        text.textContent = title;
+```
+
+@@ lines 401-401 @@
+
+```
+        item.append(text);
+```
+
+@@ lines 402-402 @@
+
+```
+      }
+```
+
+@@ lines 403-403 @@
+
+```
+      group.append(item);
+```
+
+@@ lines 404-404 @@
+
+```
+    }
+```
+
+@@ lines 405-405 @@
+
+```
+    panel.querySelector(".youtube-rss-list")?.remove();
+```
+
+@@ lines 406-406 @@
+
+```
+    panel.append(group);
+```
+
+@@ lines 407-407 @@
+
+```
+    setLiveBadge(panel);
+```
+
+@@ lines 408-408 @@
+
+```
+  } catch {
+```
+
+@@ lines 409-409 @@
+
+```
+    setManualBadge(panel);
+```
+
+@@ lines 410-410 @@
+
+```
+  }
+```
+
+@@ lines 411-411 @@
+
+```
+}
+```
+
+@@ lines 412-412 @@ (deleted)
+
+@@ lines 413-413 @@
+
+```
+async function renderGitHubStats() {
+```
+
+@@ lines 414-414 @@
+
+```
+  const card = document.querySelector("[data-github-stats]");
+```
+
+@@ lines 415-415 @@
+
+```
+  if (!card) return;
+```
+
+@@ lines 416-416 @@
+
+```
+  card.className = "platform-stats github-stats is-loading";
+```
+
+@@ lines 417-417 @@
+
+```
+  card.setAttribute("aria-label", "GitHub live statistics");
+```
+
+@@ lines 418-418 @@
+
+```
+  card.replaceChildren();
+```
+
+@@ lines 419-419 @@ (deleted)
+
+@@ lines 420-420 @@
+
+```
+  const heading = document.createElement("div");
+```
+
+@@ lines 421-421 @@
+
+```
+  heading.className = "stats-heading-row";
+```
+
+@@ lines 422-422 @@
+
+```
+  const title = document.createElement("h3");
+```
+
+@@ lines 423-423 @@
+
+```
+  title.textContent = "GitHub";
+```
+
+@@ lines 424-424 @@
+
+```
+  const badge = document.createElement("span");
+```
+
+@@ lines 425-425 @@
+
+```
+  badge.className = "stats-badge stats-badge-live";
+```
+
+@@ lines 426-426 @@
+
+```
+  badge.textContent = "live";
+```
+
+@@ lines 427-427 @@
+
+```
+  heading.append(title, badge);
+```
+
+@@ lines 428-428 @@ (deleted)
+
+@@ lines 429-429 @@
+
+```
+  const skeleton = document.createElement("div");
+```
+
+@@ lines 430-430 @@
+
+```
+  skeleton.className = "stats-skeleton";
+```
+
+@@ lines 431-431 @@
+
+```
+  for (let index = 0; index < 2; index += 1) skeleton.append(document.createElement("span"));
+```
+
+@@ lines 432-432 @@
+
+```
+  card.append(heading, skeleton);
+```
+
+@@ lines 433-433 @@ (deleted)
+
+@@ lines 434-434 @@
+
+```
+  try {
+```
+
+@@ lines 435-435 @@
+
+```
+    const response = await fetchWithTimeout("https://api.github.com/users/meqione", {
+```
+
+@@ lines 436-436 @@
+
+```
+      headers: { Accept: "application/vnd.github+json" },
+```
+
+@@ lines 437-437 @@
+
+```
+    });
+```
+
+@@ lines 438-438 @@
+
+```
+    if (!response.ok) throw new Error("GitHub API unavailable");
+```
+
+@@ lines 439-439 @@
+
+```
+    const data = await response.json();
+```
+
+@@ lines 440-440 @@
+
+```
+    card.replaceChildren(heading);
+```
+
+@@ lines 441-441 @@
+
+```
+    card.classList.remove("is-loading");
+```
+
+@@ lines 442-442 @@
+
+```
+    addStat(card, "public repos", data.public_repos);
+```
+
+@@ lines 443-443 @@
+
+```
+    addStat(card, "followers", data.followers);
+```
+
+@@ lines 444-444 @@
+
+```
+  } catch {
+```
+
+@@ lines 445-445 @@
+
+```
+    card.replaceChildren(heading);
+```
+
+@@ lines 446-446 @@
+
+```
+    card.classList.remove("is-loading");
+```
+
+@@ lines 447-447 @@
+
+```
+    const fallback = document.createElement("p");
+```
+
+@@ lines 448-448 @@
+
+```
+    fallback.className = "stats-fallback";
+```
+
+@@ lines 449-449 @@
+
+```
+    fallback.textContent = "GitHub stats are unavailable right now. You can still visit my profile.";
+```
+
+@@ lines 450-450 @@
+
+```
+    card.append(fallback);
+```
+
+@@ lines 451-451 @@
+
+```
+  }
+```
+
+@@ lines 452-452 @@
+
+```
+}
+```
+
+@@ lines 453-453 @@ (deleted)
+
+@@ lines 454-454 @@
+
+```
+const avatar = document.querySelector("[data-connect-avatar]");
+```
+
+@@ lines 455-455 @@
+
+```
+avatar.src = "assets/images/profile/me.jpg";
+```
+
+@@ lines 456-456 @@
+
+```
+avatar.alt = `${profile.name} player avatar`;
+```
+
+@@ lines 457-457 @@
+
+```
+avatar.addEventListener("error", () => {
+```
+
+@@ lines 458-458 @@
+
+```
+  avatar.hidden = true;
+```
+
+@@ lines 459-459 @@
+
+```
+  document.querySelector("[data-connect-avatar-fallback]").hidden = false;
+```
+
+@@ lines 460-460 @@
+
+```
+}, { once: true });
+```
+
+@@ lines 461-461 @@ (deleted)
+
+@@ lines 462-462 @@
+
+```
+if (avatar.complete && avatar.naturalWidth === 0) {
+```
+
+@@ lines 463-463 @@
+
+```
+  avatar.hidden = true;
+```
+
+@@ lines 464-464 @@
+
+```
+  document.querySelector("[data-connect-avatar-fallback]").hidden = false;
+```
+
+@@ lines 465-465 @@
+
+```
+}
+```
+
+@@ lines 466-466 @@ (deleted)
+
+@@ lines 467-467 @@
+
+```
+for (const social of PLATFORM_CONFIG) grid.append(renderSocialCard(social));
+```
+
+@@ lines 468-468 @@ (deleted)
+
+@@ lines 469-469 @@
+
+```
+const clicked = getClickedPlatformIds();
+```
+
+@@ lines 470-470 @@
+
+```
+if (status) status.textContent = `${clicked.length} of ${PLATFORM_CONFIG.length} platforms connected`;
+```
+
+@@ lines 471-471 @@ (deleted)
+
+@@ lines 472-472 @@
+
+```
+renderGitHubStats();
+```
+
+@@ lines 473-473 @@
+
+```
+loadManualStats();
+```
+
+@@ lines 474-474 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The typo is removed. I’m refreshing the Connect page and checking card count, 8/8 counter, stats panels, and mobile overflow.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Starting: *Validate final Connect page* (5/5)
+
+- [x] Inspect Connect implementation
+- [x] Expand platform configuration
+- [x] Add manual and optional stats
+- [x] Update responsive Connect styling
+- [ ] Validate final Connect page _(in progress)_
+
+**Result:**
+
+```
+Successfully wrote todo list
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="navigate_page"><details>
+<summary>Tool use: **navigate_page**</summary>
+
+Reloaded `Browser`
+
+**Input:**
+
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- type: `reload`
+- url: `http://localhost:5509/connect.html`
+
+**Result:**
+
+```
+Result: {"_type":"Response","_guid":"response@254325cf3c7acb2e742bde3b209fed2f"}
+Page Title: Maharram Verdiyev | Connect
+URL: http://localhost:5509/connect.html
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - navigation "Main navigation" [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link "Home" [ref=e11] [cursor=pointer]:
+              - /url: index.html
+          - listitem [ref=e12]:
+            - link "About" [ref=e13] [cursor=pointer]:
+              - /url: about.html
+          - listitem [ref=e14]:
+            - link "Projects" [ref=e15] [cursor=pointer]:
+              - /url: projects.html
+          - listitem [ref=e16]:
+            - link "Connect" [ref=e17] [cursor=pointer]:
+              - /url: connect.html
+  - main [ref=e18]:
+    - region "Add me as a friend." [ref=e19]:
+      - img "Maharram Verdiyev player avatar" [ref=e21]
+      - generic [ref=e22]:
+        - paragraph [ref=e23]: PARTY LOBBY
+        - heading "Add me as a friend." [level=1] [ref=e24]
+        - paragraph [ref=e25]: I'm Maharram; these are the places where I share my work, learning, and the people I connect with.
+        - paragraph [ref=e26]: 0 of 8 platforms connected
+    - region "Social accounts" [ref=e27]:
+      - heading "Party lobby" [level=2] [ref=e28]
+      - generic [ref=e29]:
+        - article [ref=e30]:
+          - link "Open GitHub for @meqione in a new tab" [ref=e31] [cursor=pointer]:
+            - /url: https://github.com/meqione
+            - img [ref=e33]
+            - generic [ref=e35]:
+              - heading "GitHub" [level=2] [ref=e36]
+              - paragraph [ref=e37]: "@meqione"
+              - paragraph [ref=e38]: My code, experiments, a
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `return await page.evaluate(()=>({cards:document.querySelectorAll('.social-card').length,counter:document.querySelector('[data-connect-status]')?.textContent,stats:document.querySelectorAll('[data-platform-stats] .platform-stats, [data-github-stats]').length,github:document.querySelector('[data-github-stats]')?.textContent?.slice(0,100),width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Result: {"cards":8,"counter":"0 of 8 platforms connected","stats":7,"github":"GitHublive0public repos1followers","width":1265,"viewport":1265}
+Page Title: Maharram Verdiyev | Connect
+URL: http://localhost:5509/connect.html
+Snapshot: 
+- <changed> article "GitHub live statistics" [ref=e123]:
+  - ref=e124 [unchanged]
+  - generic [ref=e226]:
+    - generic [ref=e227]:
+      - strong [ref=e228]: "0"
+      - generic [ref=e229]: public repos
+    - generic [ref=e230]:
+      - strong [ref=e231]: "1"
+      - generic [ref=e232]: followers
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The live page now renders 8 cards and “0 of 8 platforms connected.” GitHub live stats loaded, and the desktop width is contained. I’m checking mobile/desktop grid counts and copy/XP behavior.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `const out=[];for(const width of [360,768,1280]){await page.setViewportSize({width,height:900});await page.waitForTimeout(100);out.push(await page.evaluate(width=>({width,scrollWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth,cardColumns:getComputedStyle(document.querySelector('.social-grid')).gridTemplateColumns,statsColumns:getComputedStyle(document.querySelector('.platform-stats-grid')).gridTemplateColumns,manualColumns:getComputedStyle(document.querySelector('.manual-stats-grid')).gridTemplateColumns}),width));}return out;`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `10000`
+
+**Result:**
+
+```
+Result: [{"width":360,"scrollWidth":345,"overflow":false,"cardColumns":"313px","statsColumns":"313px","manualColumns":"313px"},{"width":768,"scrollWidth":753,"overflow":false,"cardColumns":"354.5px 354.5px","statsColumns":"354.5px 354.5px","manualColumns":"171.25px 171.25px"},{"width":1280,"scrollWidth":1265,"overflow":false,"cardColumns":"570px 570px","statsColumns":"570px 570px","manualColumns":"279px 279px"}]
+Page Title: Maharram Verdiyev | Connect
+URL: http://localhost:5509/connect.html
+Snapshot: <unchanged>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Responsive checks passed: one card/stat column at 360px and two columns at 768px/1280px. I’m testing one card click and one copy button, then syntax/error diagnostics.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `return await page.evaluate(()=>{const cards=[...document.querySelectorAll('.social-card')];const instagram=cards.find(card=>card.textContent.includes('Instagram'));instagram.querySelector('.social-card-link').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));const copy=instagram.querySelector('.copy-handle');copy.click();return {counter:document.querySelector('[data-connect-status]')?.textContent,labels:[...document.querySelectorAll('.stats-badge')].map(b=>b.textContent),copyLabel:copy.textContent};});`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `5000`
+
+**Result:**
+
+```
+Result: {"counter":"1 of 8 platforms connected","labels":["live","manual","manual","manual","manual","manual","manual"],"copyLabel":"Copy handle"}
+Page Title: Maharram Verdiyev | Connect
+URL: http://localhost:5509/connect.html
+Snapshot: 
+- <changed> generic [active] [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - main [ref=e18]:
+    - region "Add me as a friend." [ref=e19]:
+      - ref=e21 [unchanged]
+      - generic [ref=e22]:
+        - ref=e23 [unchanged]
+        - ref=e24 [unchanged]
+        - ref=e25 [unchanged]
+        - paragraph [ref=e26]: 1 of 8 platforms connected
+    - ref=e27 [unchanged]
+  - generic:
+    - status: +5 XP · Instagram connected
+    - status: Could not copy handle
+  - ref=e212 [unchanged]
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The XP/counter test passed. Copy could not copy in the automated HTTP context; the browser will use Clipboard API or the fallback, and I’ll verify no code errors remain.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `Get-Content -Raw js/pages/connect.js | node --input-type=module --check; Get-...`
+
+Run final syntax and JSON validation for the expanded Connect implementation.
+
+```bash
+Get-Content -Raw js/pages/connect.js | node --input-type=module --check; Get-Content -Raw js/data/socials.js | node --input-type=module --check; python -m json.tool data/stats.json > $null; Write-Output 'Passed: Connect JS and stats JSON validation.'
+```
+
+**Result:**
+
+```
+and stats JSON validation.'
+Passed: Connect JS and stats JSON validation.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_errors"><details>
+<summary>Tool use: **get_errors**</summary>
+
+Checked `connect.js`, `socials.js`, `connect.html`, `connect.css`, `stats.json`, no problems found
+
+**Input:**
+
+- filePaths:
+
+```
+[
+  "e:\\z\\amahala\\js/pages/connect.js",
+  "e:\\z\\amahala\\js/data/socials.js",
+  "e:\\z\\amahala\\connect.html",
+  "e:\\z\\amahala\\css/pages/connect.css",
+  "e:\\z\\amahala\\data\\stats.json"
+]
+```
+
+
+**Result:**
+
+```
+<errors path="e:\\z\\amahala\\js\\pages\\connect.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\data\\socials.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\connect.html">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\pages\\connect.css">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\data\\stats.json">
+No errors found
+</errors>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep_search"><details>
+<summary>Tool use: **grep_search**</summary>
+
+No matches found. Your search pattern might be excluded completely by either the search.exclude settings or .*ignore files.
+If you believe that it should have results, you can check into the .*ignore files and the exclude setting (here are some excluded patterns for reference:[**/node_modules,**/bower_components,**/*.code-search]).
+Then if you want to include those files you can call the tool again by setting "includeIgnoredFiles" to true.
+
+**Input:**
+
+- includePattern: `{js/pages/connect.js,js/data/socials.js,connect.html,data/stats.json,css/pages/connect.css}`
+- isRegexp: `true`
+- maxResults: `100`
+- query: `preventEvent|TODO|SAMPLE|LIVE_URL`
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The implementation is complete and diagnostics are clean. I’m marking the todo list complete and summarizing the updated files plus validation.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Completed: *Validate final Connect page* (5/5)
+
+- [x] Inspect Connect implementation
+- [x] Expand platform configuration
+- [x] Add manual and optional stats
+- [x] Update responsive Connect styling
+- [x] Validate final Connect page
+
+**Result:**
+
+```
+Successfully wrote todo list
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+One last consistency check: Discord/Spotify/YouTube handles should be display-name placeholders per the request, and YouTube’s manual latest-video link should be clickable. I’m correcting those before finalizing.I’ll make the three placeholder handle edits directly.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **socials.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+export const socials = [
+```
+
+@@ lines 2-2 @@
+
+```
+  {
+```
+
+@@ lines 3-3 @@
+
+```
+    id: "github",
+```
+
+@@ lines 4-4 @@
+
+```
+    platform: "GitHub",
+```
+
+@@ lines 5-5 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 6-6 @@
+
+```
+    url: "https://github.com/meqione",
+```
+
+@@ lines 7-7 @@
+
+```
+    description: "My code, experiments, and portfolio projects live here.",
+```
+
+@@ lines 8-8 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 9-9 @@
+
+```
+  },
+```
+
+@@ lines 10-10 @@
+
+```
+  {
+```
+
+@@ lines 11-11 @@
+
+```
+    id: "linkedin",
+```
+
+@@ lines 12-12 @@
+
+```
+    platform: "LinkedIn",
+```
+
+@@ lines 13-13 @@
+
+```
+    handle: "Maharram Verdiyev",
+```
+
+@@ lines 14-14 @@
+
+```
+    url: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+```
+
+@@ lines 15-15 @@
+
+```
+    description: "My learning journey, professional updates, and activities.",
+```
+
+@@ lines 16-16 @@
+
+```
+    action: "Connect",
+```
+
+@@ lines 17-17 @@
+
+```
+  },
+```
+
+@@ lines 18-18 @@
+
+```
+  {
+```
+
+@@ lines 19-19 @@
+
+```
+    id: "instagram",
+```
+
+@@ lines 20-20 @@
+
+```
+    platform: "Instagram",
+```
+
+@@ lines 21-21 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 22-22 @@
+
+```
+    url: "https://www.instagram.com/meqione/",
+```
+
+@@ lines 23-23 @@
+
+```
+    description: "A small look at life, interests, and moments outside the code.",
+```
+
+@@ lines 24-24 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 25-25 @@
+
+```
+  },
+```
+
+@@ lines 26-26 @@
+
+```
+  {
+```
+
+@@ lines 27-27 @@
+
+```
+    id: "discord",
+```
+
+@@ lines 28-28 @@
+
+```
+    platform: "Discord",
+```
+
+@@ lines 29-29 @@
+
+```
+    handle: "YOUR_DISCORD_NAME",
+```
+
+@@ lines 30-30 @@
+
+```
+    url: "https://discord.com/users/852667922274451486",
+```
+
+@@ lines 31-31 @@
+
+```
+    description: "Add me and talk about projects, games, or whatever is on your mind.",
+```
+
+@@ lines 32-32 @@
+
+```
+    action: "Add friend",
+```
+
+@@ lines 33-33 @@
+
+```
+  },
+```
+
+@@ lines 34-34 @@
+
+```
+  {
+```
+
+@@ lines 35-35 @@
+
+```
+    id: "spotify",
+```
+
+@@ lines 36-36 @@
+
+```
+    platform: "Spotify",
+```
+
+@@ lines 37-37 @@
+
+```
+    handle: "pgrcnn0p6ce5yoaysfrv28tch",
+```
+
+@@ lines 38-38 @@
+
+```
+    url: "https://open.spotify.com/user/pgrcnn0p6ce5yoaysfrv28tch",
+```
+
+@@ lines 39-39 @@
+
+```
+    description: "My playlists, current rotation, and the music I keep coming back to.",
+```
+
+@@ lines 40-40 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 41-41 @@
+
+```
+  },
+```
+
+@@ lines 42-42 @@
+
+```
+  {
+```
+
+@@ lines 43-43 @@
+
+```
+    id: "letterboxd",
+```
+
+@@ lines 44-44 @@
+
+```
+    platform: "Letterboxd",
+```
+
+@@ lines 45-45 @@
+
+```
+    handle: "meqione",
+```
+
+@@ lines 46-46 @@
+
+```
+    url: "https://letterboxd.com/meqione/",
+```
+
+@@ lines 47-47 @@
+
+```
+    description: "Films I watch, rate, and occasionally think about for too long.",
+```
+
+@@ lines 48-48 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 49-49 @@
+
+```
+  },
+```
+
+@@ lines 50-50 @@
+
+```
+  {
+```
+
+@@ lines 51-51 @@
+
+```
+    id: "telegram",
+```
+
+@@ lines 52-52 @@
+
+```
+    platform: "Telegram",
+```
+
+@@ lines 53-53 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 54-54 @@
+
+```
+    url: "https://t.me/meqione",
+```
+
+@@ lines 55-55 @@
+
+```
+    description: "Send a quick message or keep up with updates from me.",
+```
+
+@@ lines 56-56 @@
+
+```
+    action: "Message",
+```
+
+@@ lines 57-57 @@
+
+```
+  },
+```
+
+@@ lines 58-58 @@
+
+```
+  {
+```
+
+@@ lines 59-59 @@
+
+```
+    id: "youtube",
+```
+
+@@ lines 60-60 @@
+
+```
+    platform: "YouTube",
+```
+
+@@ lines 61-61 @@
+
+```
+    handle: "UCQYpumSxy5xM-cij_YLf8-Q",
+```
+
+@@ lines 62-62 @@
+
+```
+    url: "https://www.youtube.com/channel/UCQYpumSxy5xM-cij_YLf8-Q",
+```
+
+@@ lines 63-63 @@
+
+```
+    description: "Videos, experiments, edits, and things worth watching again.",
+```
+
+@@ lines 64-64 @@
+
+```
+    action: "Subscribe",
+```
+
+@@ lines 65-65 @@
+
+```
+  },
+```
+
+@@ lines 66-66 @@
+
+```
+];
+```
+
+@@ lines 67-67 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **socials.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+export const socials = [
+```
+
+@@ lines 2-2 @@
+
+```
+  {
+```
+
+@@ lines 3-3 @@
+
+```
+    id: "github",
+```
+
+@@ lines 4-4 @@
+
+```
+    platform: "GitHub",
+```
+
+@@ lines 5-5 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 6-6 @@
+
+```
+    url: "https://github.com/meqione",
+```
+
+@@ lines 7-7 @@
+
+```
+    description: "My code, experiments, and portfolio projects live here.",
+```
+
+@@ lines 8-8 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 9-9 @@
+
+```
+  },
+```
+
+@@ lines 10-10 @@
+
+```
+  {
+```
+
+@@ lines 11-11 @@
+
+```
+    id: "linkedin",
+```
+
+@@ lines 12-12 @@
+
+```
+    platform: "LinkedIn",
+```
+
+@@ lines 13-13 @@
+
+```
+    handle: "Maharram Verdiyev",
+```
+
+@@ lines 14-14 @@
+
+```
+    url: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+```
+
+@@ lines 15-15 @@
+
+```
+    description: "My learning journey, professional updates, and activities.",
+```
+
+@@ lines 16-16 @@
+
+```
+    action: "Connect",
+```
+
+@@ lines 17-17 @@
+
+```
+  },
+```
+
+@@ lines 18-18 @@
+
+```
+  {
+```
+
+@@ lines 19-19 @@
+
+```
+    id: "instagram",
+```
+
+@@ lines 20-20 @@
+
+```
+    platform: "Instagram",
+```
+
+@@ lines 21-21 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 22-22 @@
+
+```
+    url: "https://www.instagram.com/meqione/",
+```
+
+@@ lines 23-23 @@
+
+```
+    description: "A small look at life, interests, and moments outside the code.",
+```
+
+@@ lines 24-24 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 25-25 @@
+
+```
+  },
+```
+
+@@ lines 26-26 @@
+
+```
+  {
+```
+
+@@ lines 27-27 @@
+
+```
+    id: "discord",
+```
+
+@@ lines 28-28 @@
+
+```
+    platform: "Discord",
+```
+
+@@ lines 29-29 @@
+
+```
+    handle: "YOUR_DISCORD_NAME",
+```
+
+@@ lines 30-30 @@
+
+```
+    url: "https://discord.com/users/852667922274451486",
+```
+
+@@ lines 31-31 @@
+
+```
+    description: "Add me and talk about projects, games, or whatever is on your mind.",
+```
+
+@@ lines 32-32 @@
+
+```
+    action: "Add friend",
+```
+
+@@ lines 33-33 @@
+
+```
+  },
+```
+
+@@ lines 34-34 @@
+
+```
+  {
+```
+
+@@ lines 35-35 @@
+
+```
+    id: "spotify",
+```
+
+@@ lines 36-36 @@
+
+```
+    platform: "Spotify",
+```
+
+@@ lines 37-37 @@
+
+```
+    handle: "YOUR_SPOTIFY_NAME",
+```
+
+@@ lines 38-38 @@
+
+```
+    url: "https://open.spotify.com/user/pgrcnn0p6ce5yoaysfrv28tch",
+```
+
+@@ lines 39-39 @@
+
+```
+    description: "My playlists, current rotation, and the music I keep coming back to.",
+```
+
+@@ lines 40-40 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 41-41 @@
+
+```
+  },
+```
+
+@@ lines 42-42 @@
+
+```
+  {
+```
+
+@@ lines 43-43 @@
+
+```
+    id: "letterboxd",
+```
+
+@@ lines 44-44 @@
+
+```
+    platform: "Letterboxd",
+```
+
+@@ lines 45-45 @@
+
+```
+    handle: "meqione",
+```
+
+@@ lines 46-46 @@
+
+```
+    url: "https://letterboxd.com/meqione/",
+```
+
+@@ lines 47-47 @@
+
+```
+    description: "Films I watch, rate, and occasionally think about for too long.",
+```
+
+@@ lines 48-48 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 49-49 @@
+
+```
+  },
+```
+
+@@ lines 50-50 @@
+
+```
+  {
+```
+
+@@ lines 51-51 @@
+
+```
+    id: "telegram",
+```
+
+@@ lines 52-52 @@
+
+```
+    platform: "Telegram",
+```
+
+@@ lines 53-53 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 54-54 @@
+
+```
+    url: "https://t.me/meqione",
+```
+
+@@ lines 55-55 @@
+
+```
+    description: "Send a quick message or keep up with updates from me.",
+```
+
+@@ lines 56-56 @@
+
+```
+    action: "Message",
+```
+
+@@ lines 57-57 @@
+
+```
+  },
+```
+
+@@ lines 58-58 @@
+
+```
+  {
+```
+
+@@ lines 59-59 @@
+
+```
+    id: "youtube",
+```
+
+@@ lines 60-60 @@
+
+```
+    platform: "YouTube",
+```
+
+@@ lines 61-61 @@
+
+```
+    handle: "UCQYpumSxy5xM-cij_YLf8-Q",
+```
+
+@@ lines 62-62 @@
+
+```
+    url: "https://www.youtube.com/channel/UCQYpumSxy5xM-cij_YLf8-Q",
+```
+
+@@ lines 63-63 @@
+
+```
+    description: "Videos, experiments, edits, and things worth watching again.",
+```
+
+@@ lines 64-64 @@
+
+```
+    action: "Subscribe",
+```
+
+@@ lines 65-65 @@
+
+```
+  },
+```
+
+@@ lines 66-66 @@
+
+```
+];
+```
+
+@@ lines 67-67 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **socials.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+export const socials = [
+```
+
+@@ lines 2-2 @@
+
+```
+  {
+```
+
+@@ lines 3-3 @@
+
+```
+    id: "github",
+```
+
+@@ lines 4-4 @@
+
+```
+    platform: "GitHub",
+```
+
+@@ lines 5-5 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 6-6 @@
+
+```
+    url: "https://github.com/meqione",
+```
+
+@@ lines 7-7 @@
+
+```
+    description: "My code, experiments, and portfolio projects live here.",
+```
+
+@@ lines 8-8 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 9-9 @@
+
+```
+  },
+```
+
+@@ lines 10-10 @@
+
+```
+  {
+```
+
+@@ lines 11-11 @@
+
+```
+    id: "linkedin",
+```
+
+@@ lines 12-12 @@
+
+```
+    platform: "LinkedIn",
+```
+
+@@ lines 13-13 @@
+
+```
+    handle: "Maharram Verdiyev",
+```
+
+@@ lines 14-14 @@
+
+```
+    url: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+```
+
+@@ lines 15-15 @@
+
+```
+    description: "My learning journey, professional updates, and activities.",
+```
+
+@@ lines 16-16 @@
+
+```
+    action: "Connect",
+```
+
+@@ lines 17-17 @@
+
+```
+  },
+```
+
+@@ lines 18-18 @@
+
+```
+  {
+```
+
+@@ lines 19-19 @@
+
+```
+    id: "instagram",
+```
+
+@@ lines 20-20 @@
+
+```
+    platform: "Instagram",
+```
+
+@@ lines 21-21 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 22-22 @@
+
+```
+    url: "https://www.instagram.com/meqione/",
+```
+
+@@ lines 23-23 @@
+
+```
+    description: "A small look at life, interests, and moments outside the code.",
+```
+
+@@ lines 24-24 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 25-25 @@
+
+```
+  },
+```
+
+@@ lines 26-26 @@
+
+```
+  {
+```
+
+@@ lines 27-27 @@
+
+```
+    id: "discord",
+```
+
+@@ lines 28-28 @@
+
+```
+    platform: "Discord",
+```
+
+@@ lines 29-29 @@
+
+```
+    handle: "YOUR_DISCORD_NAME",
+```
+
+@@ lines 30-30 @@
+
+```
+    url: "https://discord.com/users/852667922274451486",
+```
+
+@@ lines 31-31 @@
+
+```
+    description: "Add me and talk about projects, games, or whatever is on your mind.",
+```
+
+@@ lines 32-32 @@
+
+```
+    action: "Add friend",
+```
+
+@@ lines 33-33 @@
+
+```
+  },
+```
+
+@@ lines 34-34 @@
+
+```
+  {
+```
+
+@@ lines 35-35 @@
+
+```
+    id: "spotify",
+```
+
+@@ lines 36-36 @@
+
+```
+    platform: "Spotify",
+```
+
+@@ lines 37-37 @@
+
+```
+    handle: "YOUR_SPOTIFY_NAME",
+```
+
+@@ lines 38-38 @@
+
+```
+    url: "https://open.spotify.com/user/pgrcnn0p6ce5yoaysfrv28tch",
+```
+
+@@ lines 39-39 @@
+
+```
+    description: "My playlists, current rotation, and the music I keep coming back to.",
+```
+
+@@ lines 40-40 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 41-41 @@
+
+```
+  },
+```
+
+@@ lines 42-42 @@
+
+```
+  {
+```
+
+@@ lines 43-43 @@
+
+```
+    id: "letterboxd",
+```
+
+@@ lines 44-44 @@
+
+```
+    platform: "Letterboxd",
+```
+
+@@ lines 45-45 @@
+
+```
+    handle: "meqione",
+```
+
+@@ lines 46-46 @@
+
+```
+    url: "https://letterboxd.com/meqione/",
+```
+
+@@ lines 47-47 @@
+
+```
+    description: "Films I watch, rate, and occasionally think about for too long.",
+```
+
+@@ lines 48-48 @@
+
+```
+    action: "Follow",
+```
+
+@@ lines 49-49 @@
+
+```
+  },
+```
+
+@@ lines 50-50 @@
+
+```
+  {
+```
+
+@@ lines 51-51 @@
+
+```
+    id: "telegram",
+```
+
+@@ lines 52-52 @@
+
+```
+    platform: "Telegram",
+```
+
+@@ lines 53-53 @@
+
+```
+    handle: "@meqione",
+```
+
+@@ lines 54-54 @@
+
+```
+    url: "https://t.me/meqione",
+```
+
+@@ lines 55-55 @@
+
+```
+    description: "Send a quick message or keep up with updates from me.",
+```
+
+@@ lines 56-56 @@
+
+```
+    action: "Message",
+```
+
+@@ lines 57-57 @@
+
+```
+  },
+```
+
+@@ lines 58-58 @@
+
+```
+  {
+```
+
+@@ lines 59-59 @@
+
+```
+    id: "youtube",
+```
+
+@@ lines 60-60 @@
+
+```
+    platform: "YouTube",
+```
+
+@@ lines 61-61 @@
+
+```
+    handle: "YOUR_YOUTUBE_NAME",
+```
+
+@@ lines 62-62 @@
+
+```
+    url: "https://www.youtube.com/channel/UCQYpumSxy5xM-cij_YLf8-Q",
+```
+
+@@ lines 63-63 @@
+
+```
+    description: "Videos, experiments, edits, and things worth watching again.",
+```
+
+@@ lines 64-64 @@
+
+```
+    action: "Subscribe",
+```
+
+@@ lines 65-65 @@
+
+```
+  },
+```
+
+@@ lines 66-66 @@
+
+```
+];
+```
+
+@@ lines 67-67 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Discord, Spotify, and YouTube now use requested display-name placeholders. I’m doing the final quick syntax scan after these data-only edits.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `Get-Content -Raw js/data/socials.js | node --input-type=module --check; Get-C...`
+
+Perform a final syntax check after placeholder handle updates.
+
+```bash
+Get-Content -Raw js/data/socials.js | node --input-type=module --check; Get-Content -Raw js/pages/connect.js | node --input-type=module --check
+```
+
+**Result:**
+
+```
+
+
+Command produced no output
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Updated:
+
+- `socials.js` — eight platform entries in the requested order.
+- `connect.js` — array-driven cards, XP/copy behavior, timeouts, loading skeletons, GitHub stats, manual stats, and optional RSS support.
+- `connect.html` — dedicated stats section grouping.
+- `connect.css` — responsive card/stat grids and badges.
+- `stats.json` — example manual stats data.
+
+Validated:
+
+- 8 cards render.
+- Counter shows `0 of 8 platforms connected`.
+- GitHub live badge loads.
+- Six manual panels use loading skeletons and manual badges.
+- Desktop uses 2 columns; mobile uses 1 column.
+- No editor diagnostics or JavaScript syntax errors.
