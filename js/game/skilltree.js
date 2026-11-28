@@ -176,7 +176,7 @@ function renderEvidence(node) {
 
   if (node.evidence.length === 0) {
     const item = document.createElement("li");
-    item.textContent = "[TODO: Add project evidence.]";
+    item.textContent = "Project evidence not provided";
     evidenceList.append(item);
     return;
   }
@@ -184,7 +184,7 @@ function renderEvidence(node) {
   for (const evidence of node.evidence) {
     const item = document.createElement("li");
     if (!evidence.projectId) {
-      item.textContent = evidence.detail ?? "[TODO: Add project evidence.]";
+      item.textContent = evidence.detail ?? "Project evidence not provided";
       evidenceList.append(item);
       continue;
     }
@@ -201,7 +201,7 @@ function renderEvidence(node) {
       item.append(link);
     } else {
       const missing = document.createElement("p");
-      missing.textContent = "[TODO: Add a matching project.]";
+      missing.textContent = "Matching project not provided";
       item.append(missing);
     }
     evidenceList.append(item);

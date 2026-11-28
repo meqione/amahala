@@ -714,3 +714,15 @@
     animation: none;
   }
 }
+
+.hud-button,
+.skill-panel-close,
+.terminal-close,
+.terminal-prompt input {
+  min-height: 44px;
+}
+
+.skill-panel-close,
+.terminal-close {
+  min-width: 44px;
+}

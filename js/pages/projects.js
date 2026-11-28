@@ -13,14 +13,14 @@ let returnFocusTarget = null;
 let galleryReturnFocusTarget = null;
 let switchingToLightbox = false;
 
-function isTodo(value) {
-  return typeof value === "string" && value.startsWith("[TODO:");
+function isMissingValue(value) {
+  return typeof value !== "string" || value.trim() === "";
 }
 
 function hasImageSource(image) {
   return (
     Boolean(image?.src) &&
-    !isTodo(image.src) &&
+    !isMissingValue(image.src) &&
     !image.src.startsWith("/") &&
     !/^[a-z][a-z\d+.-]*:/i.test(image.src)
   );
@@ -43,7 +43,7 @@ function addCover(project) {
   if (!hasImageSource(imageData)) {
     cover.append(
       createImagePlaceholder(
-        imageData?.alt ?? "[TODO: Add a project image.]",
+        imageData?.alt ?? "Project image not provided",
         "image-placeholder",
       ),
     );
@@ -147,7 +147,7 @@ function setDetailText(selector, value) {
 }
 
 function addGalleryPlaceholder(imageData) {
-  const label = imageData?.alt ?? "[TODO: Add a project image.]";
+  const label = imageData?.alt ?? "Project image not provided";
   return createImagePlaceholder(label, "gallery-placeholder");
 }
 
@@ -202,7 +202,7 @@ function renderLinks(project) {
     const item = document.createElement("li");
     const displayLabel = label === "repository" ? "Repository" : "Demo";
 
-    if (url && !isTodo(url)) {
+    if (url && !isMissingValue(url)) {
       const link = document.createElement("a");
       link.href = url;
       link.textContent = displayLabel;

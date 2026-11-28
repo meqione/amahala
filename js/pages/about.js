@@ -115,9 +115,7 @@ function getInitials(name) {
 function renderCharacterCard() {
   document.querySelector("[data-class-title]").textContent = profile.classTitle;
   document.querySelector("[data-character-name]").textContent = profile.name;
-  document.querySelector("[data-character-bio]").textContent =
-    profile.about.find((sentence) => !sentence.startsWith("[TODO:")) ??
-    "[TODO: Add a short bio.]";
+  document.querySelector("[data-character-bio]").textContent = profile.about[0] ?? "Maharram Verdiyev's portfolio profile.";
 
   const photo = document.querySelector("[data-character-photo]");
   const avatar = document.querySelector("[data-character-avatar]");

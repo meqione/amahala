@@ -8,18 +8,10 @@ export const projects = [
     tools: ["DaVinci Resolve", "iPhone 16 Pro"],
     learned:
       "I learned to build logic gates and about their role in processing binary inputs and producing outputs.",
-    challenges: "[TODO: Add the challenges you faced.]",
-    result: "[TODO: Add the project result.]",
-    images: [
-      {
-        src: "",
-        alt: "[TODO: Describe the Logic Gates Project image when provided.]",
-      },
-    ],
-    links: {
-      repository: "[TODO: Add the repository URL if available.]",
-      demo: "[TODO: Add the demo URL if available.]",
-    },
+    challenges: "Not specified.",
+    result: "Not specified.",
+    images: [{ src: "assets/images/projects/logic-gates.png", alt: "Logic Gates Project preview" }],
+    links: { repository: "", demo: "" },
   },
   {
     id: "hour-of-code",
@@ -29,18 +21,10 @@ export const projects = [
     role: "Editor & Cameraman & Educator",
     tools: ["DaVinci Resolve", "iPhone 16 Pro"],
     learned: "I learned how to be a pedagogue and how hard it is.",
-    challenges: "[TODO: Add the challenges you faced.]",
-    result: "[TODO: Add the project result.]",
-    images: [
-      {
-        src: "",
-        alt: "[TODO: Describe the Hour of Code image when provided.]",
-      },
-    ],
-    links: {
-      repository: "[TODO: Add the repository URL if available.]",
-      demo: "[TODO: Add the demo URL if available.]",
-    },
+    challenges: "Not specified.",
+    result: "Not specified.",
+    images: [{ src: "assets/images/projects/hour-of-code.png", alt: "Hour of Code project preview" }],
+    links: { repository: "", demo: "" },
   },
   {
     id: "robotics",
@@ -49,18 +33,10 @@ export const projects = [
       "A LEGO Mindstorms EV3 robot programmed in MakeCode (JavaScript) to follow a black-tape line along two predefined paths: a rectangle and a complex path.",
     role: "Editor & Cameraman",
     tools: ["DaVinci Resolve", "iPhone 16 Pro", "MakeCode (JavaScript)"],
-    learned: "[TODO: Add what you learned.]",
-    challenges: "[TODO: Add the challenges you faced.]",
-    result: "[TODO: Add the project result.]",
-    images: [
-      {
-        src: "",
-        alt: "[TODO: Describe the Robotics project image when provided.]",
-      },
-    ],
-    links: {
-      repository: "[TODO: Add the repository URL if available.]",
-      demo: "[TODO: Add the demo URL if available.]",
-    },
+    learned: "Not specified.",
+    challenges: "Not specified.",
+    result: "Not specified.",
+    images: [{ src: "assets/images/projects/robotics.png", alt: "Robotics project preview" }],
+    links: { repository: "", demo: "" },
   },
 ];
