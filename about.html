@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="css/game.css">
     <link rel="stylesheet" href="css/pages/about.css">
     <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/pages/about.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -40,10 +41,122 @@
         </nav>
       </div>
     </header>
-    <main class="container page-content" id="main-content">
-      <h1>About</h1>
-      <p>[TODO: Add your background and resume details.]</p>
+    <aside class="game-hud" aria-label="Player status" data-game-hud>
+      <div class="hud-player">
+        <span class="hud-avatar" aria-hidden="true" data-player-initials></span>
+        <span class="hud-name" data-player-name></span>
+        <span class="hud-level" data-level-label>LV 1</span>
+      </div>
+      <div class="hud-xp">
+        <div class="xp-track" role="progressbar" aria-label="Experience points" aria-valuemin="0" aria-valuemax="550" aria-valuenow="0" data-xp-bar>
+          <span class="xp-fill" data-xp-fill></span>
+        </div>
+        <span class="xp-readout" data-xp-readout>0 / 40 XP</span>
+      </div>
+      <p class="hud-achievements">Achievements <span data-achievement-count>0 / 0</span></p>
+      <div class="hud-actions">
+        <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
+        <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+        <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+      </div>
+    </aside>
+    <main class="container page-content about-page" id="main-content">
+      <header class="about-heading">
+        <p class="eyebrow">PLAYER ONE</p>
+        <h1>PLAYER ONE</h1>
+      </header>
+      <div class="classic-controls" data-classic-controls hidden>
+        <button class="button button-secondary" type="button" data-return-to-game>Return to game view</button>
+      </div>
+      <div class="game-sections" data-game-content>
+        <section class="game-section" aria-labelledby="character-heading">
+          <h2 id="character-heading">Character</h2>
+          <article class="character-card game-panel" data-character-card>
+            <div class="character-intro">
+              <figure class="character-portrait">
+                <img class="character-photo" src="assets/images/profile/me.jpg" alt="" data-character-photo>
+                <div class="character-avatar" data-character-avatar hidden>
+                  <span data-character-initials aria-hidden="true"></span>
+                  <small>[TODO: Add assets/images/profile/me.jpg.]</small>
+                </div>
+              </figure>
+              <div class="character-identity">
+                <p class="eyebrow">CLASS</p>
+                <p class="character-class" data-class-title></p>
+                <h3 data-character-name></h3>
+                <p class="character-bio" data-character-bio></p>
+              </div>
+            </div>
+            <div class="character-stats">
+              <h3>Stats</h3>
+              <ul class="stat-list" data-character-stats></ul>
+            </div>
+            <div class="character-loadout">
+              <div>
+                <h3>Languages</h3>
+                <ul class="character-pills" data-character-languages></ul>
+              </div>
+              <div>
+                <h3>Equipped tools</h3>
+                <ul class="character-pills" data-character-tools></ul>
+              </div>
+            </div>
+          </article>
+        </section>
+        <section class="game-section skill-tree-section" aria-labelledby="skill-tree-heading">
+          <h2 id="skill-tree-heading">Skill Tree</h2>
+          <div class="skill-tree-layout" data-skill-tree-layout>
+            <div class="skill-graph" role="group" aria-label="Skill tree nodes" data-skill-graph></div>
+            <aside class="skill-detail-panel" aria-labelledby="skill-detail-title" data-skill-panel hidden tabindex="-1">
+              <div class="skill-panel-heading">
+                <div>
+                  <p class="eyebrow">SKILL NODE</p>
+                  <h3 id="skill-detail-title" data-skill-panel-title></h3>
+                </div>
+                <button class="skill-panel-close" type="button" aria-label="Close skill details" data-skill-panel-close>&times;</button>
+              </div>
+              <p class="skill-panel-level" data-skill-panel-level></p>
+              <h4>Evidence</h4>
+              <ul class="skill-evidence" data-skill-panel-evidence></ul>
+            </aside>
+          </div>
+        </section>
+        <section class="game-section" aria-labelledby="quest-log-heading">
+          <h2 id="quest-log-heading">Quest Log</h2>
+        </section>
+        <section class="game-section" aria-labelledby="achievements-heading">
+          <h2 id="achievements-heading">Achievements</h2>
+        </section>
+        <section class="game-section" aria-labelledby="boss-fight-heading">
+          <h2 id="boss-fight-heading">Boss Fight</h2>
+        </section>
+      </div>
+      <div class="classic-resume" data-classic-resume hidden>
+        <section class="resume-section" aria-labelledby="classic-character-heading">
+          <h2 id="classic-character-heading">Character</h2>
+          <div class="resume-content" data-classic-character></div>
+        </section>
+        <section class="resume-section" aria-labelledby="classic-skills-heading">
+          <h2 id="classic-skills-heading">Skill Tree</h2>
+          <div class="resume-content" data-classic-skills></div>
+        </section>
+        <section class="resume-section" aria-labelledby="classic-quests-heading">
+          <h2 id="classic-quests-heading">Quest Log</h2>
+          <div class="resume-content" data-classic-quests></div>
+        </section>
+      </div>
     </main>
+    <dialog class="start-screen" aria-labelledby="start-screen-title" data-start-screen>
+      <div class="start-screen-content">
+        <p class="eyebrow">PORTFOLIO RPG</p>
+        <h2 id="start-screen-title">PLAYER ONE</h2>
+        <div class="start-screen-actions">
+          <button class="button" type="button" data-new-game>New game</button>
+          <button class="button button-secondary" type="button" data-continue-game hidden>Continue</button>
+          <button class="start-classic" type="button" data-start-classic>Classic view</button>
+        </div>
+      </div>
+    </dialog>
     <footer class="site-footer">
       <div class="container footer-inner">
         <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>

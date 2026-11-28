@@ -1,5 +1,6 @@
 export const profile = {
   name: "Maharram Verdiyev",
+  classTitle: "[TODO: Choose your class title.]",
   tagline: "pulsuzlara ver",
   about: [
     "I'm Maharram Verdiyev, a guy trying to survive in Binaqadi while working towards his future—and yes, you're currently on his profile...",

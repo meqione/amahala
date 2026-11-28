@@ -69,6 +69,7 @@ function addCover(project) {
 function createProjectCard(project) {
   const card = document.createElement("article");
   card.className = "project-card";
+  card.id = project.id;
   card.dataset.projectId = project.id;
   card.append(addCover(project));
 

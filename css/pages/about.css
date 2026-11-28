@@ -1,6 +1,115 @@
 .resume-section {
   display: grid;
   gap: 1rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.about-page {
+  padding-block: 2rem 5rem;
+}
+
+.about-heading {
+  margin-bottom: 2rem;
+}
+
+.about-heading .eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+.about-heading h1 {
+  margin-bottom: 0;
+  color: var(--color-cyan);
+  font-size: 2.5rem;
+}
+
+.game-sections {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.game-sections[hidden] {
+  display: none;
+}
+
+.game-section {
+  display: grid;
+  min-height: 8rem;
+  padding: 1.25rem;
+  align-content: start;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.35rem;
+  background: rgb(15 18 32 / 62%);
+}
+
+.game-section h2,
+.resume-section h2 {
+  margin: 0;
+  color: var(--color-cyan);
+  font-size: 1.25rem;
+}
+
+.classic-controls {
+  margin-bottom: 1rem;
+}
+
+.classic-resume {
+  display: grid;
+}
+
+.resume-section h2 {
+  font-family: var(--font-mono);
+}
+
+.resume-content {
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.resume-content p {
+  color: var(--color-muted);
+}
+
+.resume-content h3 {
+  margin-block: 1.25rem 0.5rem;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.resume-content ul {
+  margin-block: 0.5rem 1rem;
+  padding-left: 1.25rem;
+  color: var(--color-muted);
+}
+
+.resume-content a {
+  color: var(--color-cyan);
+}
+
+.resume-content .resume-links {
+  display: flex;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  list-style: none;
+}
+
+.resume-content .resume-links a {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+}
+
+.classic-view .game-hud {
+  display: none;
+}
+
+.classic-view .game-sections {
+  display: none;
+}
+
+.classic-view .classic-resume {
+  display: grid;
 }
 
 @media (min-width: 48rem) {
@@ -8,4 +117,23 @@
     grid-template-columns: 12rem minmax(0, 1fr);
     gap: 2rem;
   }
+
+  .game-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-heading h1 {
+    font-size: 3.5rem;
+  }
+}
+
+@media (min-width: 72rem) {
+  .game-sections {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.game-section[aria-labelledby="character-heading"],
+.skill-tree-section {
+  grid-column: 1 / -1;
 }

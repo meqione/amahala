@@ -7658,3 +7658,14032 @@ Changed `projects.html`, `css/pages/projects.css`, `js/pages/projects.js`, and p
 **Suggested commit:** `Add filterable project cards and accessible details dialogs`
 
 I’ll pause here for your feedback before the next step.
+
+---
+
+_**User (2026-11-28 18:34:08Z)**_
+
+Step 5 — About page, part 1: game foundation (about.html, css/pages/about.css, css/game.css, js/game/storage.js, xp.js, hud.js, toast.js, confetti.js, js/pages/about.js).
+
+The About page is my resume as a tiny RPG called "PLAYER ONE". Visitors earn XP by exploring. The game must never block the content.
+
+1. Start screen overlay on first visit: title, buttons "New game", "Continue" (only if saved progress exists) and "Classic view". Classic view = the same data (profile.js, skills.js, quests.js) shown as a plain, fully readable resume with no game UI. The choice is remembered and can be toggled from the HUD.
+2. Sticky HUD under the navbar: mini avatar, my name, "LV n", animated XP bar with xp / next-level xp, achievements counter, Classic-view toggle, "Reset progress" and "Unlock everything" buttons (for impatient visitors).
+3. storage.js: a tiny localStorage wrapper with try/catch (the site must work when storage is blocked) and a version number in the key.
+4. xp.js: addXP(amount, reason), level thresholds [0, 40, 100, 180, 280, 400, 550], and CustomEvents 'xp:change' and 'level:up' on window. Everything else will listen to these events.
+5. toast.js: small XP/achievement toasts (aria-live="polite", auto-dismiss). confetti.js: short canvas confetti on level-up (skipped for prefers-reduced-motion).
+6. First visit = +10 XP.
+Create the page sections as empty placeholders with headings only: Character, Skill Tree, Quest Log, Achievements, Boss Fight.
+
+---
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.html`
+
+**Input:**
+
+- endLine: `200`
+- filePath: `e:\z\amahala\about.html`
+- startLine: `1`
+
+**Result:**
+
+```
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07080d">
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:title" content="Maharram Verdiyev | About">
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:type" content="website">
+    <title>Maharram Verdiyev | About</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/pages/about.css">
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header" data-open="false">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+          <span class="brand-mark" aria-hidden="true">MV</span>
+          <span class="brand-name">Maharram Verdiyev</span>
+        </a>
+        <button class
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.css`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\css\pages\about.css`
+- startLine: `1`
+
+**Result:**
+
+```
+.resume-section {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .resume-section {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `game.css`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\css\game.css`
+- startLine: `1`
+
+**Result:**
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `profile.js`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\js\data\profile.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const profile = {
+  name: "Maharram Verdiyev",
+  tagline: "pulsuzlara ver",
+  about: [
+    "I'm Maharram Verdiyev, a guy trying to survive in Binaqadi while working towards his future—and yes, you're currently on his profile...",
+    "[TODO: Add another sentence about yourself.]",
+    "[TODO: Add another sentence about yourself.]",
+  ],
+  callToAction: "Click for a free → ||HUG||",
+  currently:
+    "Currently, I'm working alongside my cousin to develop and improve 8008gear, a computer hardware retail brand, while focusing on my academic life and pursuing my growth in the field of cybersecurity.",
+  education: {
+    institution: "ADA University",
+    program: "BSM'30 program",
+    status: "Currently pursuing undergraduate studies",
+    years: "[TODO: Add study years.]",
+  },
+  interests:
+    "In my free time, I enjoy watching movies, listening to music, and playing video games. When I'm free from any kind of pressure, especially academic pressure, I prefer spending my time reading books.",
+  funFacts: [
+    "[TODO: Add a fun fact.]",
+    "[TODO: Add a fun fact.]",
+    "[TODO: Add a fun fact.]",
+  ],
+  links: {
+    github: "https://github.com/meqione",
+    linkedin: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+  },
+};
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `skills.js`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\js\data\skills.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const skills = {
+  languages: [
+    { name: "Azerbaijani", level: "C2" },
+    { name: "English", level: "B2" },
+    { name: "Turkish", level: "B1" },
+  ],
+  areas: [
+    "Pursuing growth in cybersecurity",
+    "Building NOT, AND, and OR logic gates",
+    "Programming LEGO Mindstorms EV3 with MakeCode (JavaScript)",
+    "Dance instruction; qualified to teach dance classes as a professional dancer",
+    "Editing and camerawork",
+  ],
+  tools: ["DaVinci Resolve", "iPhone 16 Pro", "MakeCode (JavaScript)"],
+};
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `quests.js`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\js\data\quests.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const quests = [
+  {
+    title: "[TODO: Add activity title.]",
+    period: "[TODO: Add period.]",
+    description:
+      "After 8 years of participating in amateur dance classes, I was awarded a diploma in recognition of my achievement. I am now qualified to teach dance classes as a professional dancer.",
+    learned: "[TODO: Add what you learned.]",
+  },
+];
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The About page has only a placeholder, while the profile, skills, and quest modules already contain the resume content needed for Classic view. I’ll build the game shell so the sections stay heading-only in RPG mode, populate those same sections in Classic mode, and keep storage optional so blocked localStorage never prevents the page from working.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Created 5 todos
+
+- [x] Inspect About page and data
+- [ ] Implement versioned storage and XP _(in progress)_
+- [ ] Build HUD toast and confetti modules
+- [ ] Create About game and classic views
+- [ ] Validate game interactions
+
+**Result:**
+
+```
+Successfully wrote todo list
+
+Warning: Did you mean to update so many todos at the same time? Consider working on them one by one.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+I’m creating the storage and XP layer first. It will keep a memory fallback when localStorage throws, version the saved key, award first-visit XP once, cap progression at the provided thresholds, and emit the two game events for the HUD to consume.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **storage.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+const STORAGE_VERSION = 1;
+const STORAGE_KEY = `amahala-player-one-v${STORAGE_VERSION}`;
+let memoryState = null;
+
+export function loadGameState() {
+  try {
+    const savedValue = window.localStorage.getItem(STORAGE_KEY);
+    if (!savedValue) return memoryState ? { ...memoryState } : null;
+
+    const savedState = JSON.parse(savedValue);
+    if (savedState.version !== STORAGE_VERSION) return null;
+
+    memoryState = savedState;
+    return { ...savedState };
+  } catch {
+    return memoryState ? { ...memoryState } : null;
+  }
+}
+
+export function saveGameState(state) {
+  memoryState = { ...state, version: STORAGE_VERSION };
+
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryState));
+  } catch {
+    // Keep the in-memory copy so the game still works for this page visit.
+  }
+
+  return { ...memoryState };
+}
+
+export function clearGameState() {
+  memoryState = null;
+
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Clearing the in-memory copy is enough when browser storage is blocked.
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+
+const DEFAULT_STATE = {
+  xp: 0,
+  achievements: 0,
+  achievementTotal: 0,
+  classicView: false,
+  firstVisitAwarded: false,
+  started: false,
+  unlockedEverything: false,
+};
+
+const savedStateOnLoad = loadGameState();
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+state.achievements = Number.isFinite(state.achievements)
+  ? Math.max(0, state.achievements)
+  : 0;
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+  ? Math.max(0, state.achievementTotal)
+  : 0;
+
+export function hasSavedProgressOnLoad() {
+  return savedStateOnLoad !== null;
+}
+
+export function getGameState() {
+  return { ...state };
+}
+
+export function getXPProgress() {
+  let level = 1;
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+    level = index + 1;
+  }
+
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+  const progress = level === LEVEL_THRESHOLDS.length
+    ? 100
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+
+  return {
+    level,
+    xp: state.xp,
+    currentLevelXP,
+    nextLevelXP,
+    progress: Math.max(0, Math.min(100, progress)),
+    achievements: state.achievements,
+    achievementTotal: state.achievementTotal,
+  };
+}
+
+function saveState() {
+  saveGameState(state);
+}
+
+function dispatchXPChange(amount, reason) {
+  window.dispatchEvent(
+    new CustomEvent("xp:change", {
+      detail: { ...getXPProgress(), amount, reason },
+    }),
+  );
+}
+
+export function addXP(amount, reason = "") {
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+
+  const previousXP = state.xp;
+  const requestedXP = Math.floor(amount);
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+  const gainedXP = state.xp - previousXP;
+  if (gainedXP === 0) return state.xp;
+
+  saveState();
+  dispatchXPChange(gainedXP, reason);
+
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+    const threshold = LEVEL_THRESHOLDS[index];
+    if (previousXP < threshold && state.xp >= threshold) {
+      window.dispatchEvent(
+        new CustomEvent("level:up", {
+          detail: { level: index + 1, xp: state.xp, reason },
+        }),
+      );
+    }
+  }
+
+  return state.xp;
+}
+
+export function awardFirstVisitXP() {
+  if (state.firstVisitAwarded) return false;
+  state.firstVisitAwarded = true;
+  saveState();
+  addXP(10, "First visit");
+  return true;
+}
+
+export function setClassicView(enabled) {
+  state.classicView = Boolean(enabled);
+  saveState();
+  window.dispatchEvent(
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+  );
+}
+
+export function markGameStarted() {
+  state.started = true;
+  saveState();
+}
+
+function resetState({ awardWelcomeXP }) {
+  clearGameState();
+  state = {
+    ...DEFAULT_STATE,
+    started: true,
+    firstVisitAwarded: true,
+  };
+  saveState();
+  dispatchXPChange(0, "Progress reset");
+  if (awardWelcomeXP) addXP(10, "First visit");
+}
+
+export function startNewGame() {
+  resetState({ awardWelcomeXP: true });
+}
+
+export function resetProgress() {
+  resetState({ awardWelcomeXP: false });
+}
+
+export function unlockEverything() {
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+
+  state.achievements = state.achievementTotal;
+  state.unlockedEverything = true;
+  saveState();
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/game/storage.js', 'js/game/xp.js'\); foreach \($file in $files\) ...`
+
+Run the focused syntax check immediately after adding the storage and XP modules.
+
+```bash
+$files = @('js/game/storage.js', 'js/game/xp.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: storage.js and xp.js parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: storage.js and xp.js parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Storage and XP are in place and pass the module syntax check. I’m adding the HUD, toast, and confetti modules next; the HUD will only listen to the XP and level events, keeping progression state inside `xp.js` and browser storage inside `storage.js`.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **toast.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+let toastRegion;
+
+function getToastRegion() {
+  if (toastRegion?.isConnected) return toastRegion;
+
+  toastRegion = document.createElement("div");
+  toastRegion.className = "toast-region";
+  toastRegion.setAttribute("aria-live", "polite");
+  toastRegion.setAttribute("aria-atomic", "false");
+  document.body.append(toastRegion);
+  return toastRegion;
+}
+
+export function showToast(message, kind = "xp") {
+  const toast = document.createElement("p");
+  toast.className = `game-toast game-toast-${kind}`;
+  toast.setAttribute("role", "status");
+  toast.textContent = message;
+  getToastRegion().append(toast);
+
+  window.setTimeout(() => {
+    toast.classList.add("is-dismissed");
+    toast.addEventListener("transitionend", () => toast.remove(), { once: true });
+    window.setTimeout(() => toast.remove(), 300);
+  }, 3200);
+}
+
+export function showXPToast(amount, reason) {
+  const context = reason ? `: ${reason}` : "";
+  showToast(`+${amount} XP${context}`, "xp");
+}
+
+export function showAchievementToast(name) {
+  showToast(`Achievement unlocked: ${name}`, "achievement");
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **confetti.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+export function launchConfetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) return;
+
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.className = "level-confetti";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+  context.scale(pixelRatio, pixelRatio);
+  document.body.append(canvas);
+
+  const colors = ["#00e5ff", "#b26bff", "#39ff88", "#ff4d8d"];
+  const pieces = Array.from({ length: 72 }, () => ({
+    x: width / 2 + (Math.random() - 0.5) * 100,
+    y: height * 0.28,
+    velocityX: (Math.random() - 0.5) * 8,
+    velocityY: Math.random() * -8 - 2,
+    rotation: Math.random() * Math.PI,
+    rotationSpeed: (Math.random() - 0.5) * 0.2,
+    size: Math.random() * 5 + 3,
+    color: colors[Math.floor(Math.random() * colors.length)],
+  }));
+
+  let frameId;
+  const startTime = performance.now();
+
+  function drawFrame(currentTime) {
+    const elapsed = currentTime - startTime;
+    context.clearRect(0, 0, width, height);
+
+    for (const piece of pieces) {
+      piece.x += piece.velocityX;
+      piece.y += piece.velocityY;
+      piece.velocityY += 0.18;
+      piece.rotation += piece.rotationSpeed;
+
+      context.save();
+      context.translate(piece.x, piece.y);
+      context.rotate(piece.rotation);
+      context.fillStyle = piece.color;
+      context.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * 1.7);
+      context.restore();
+    }
+
+    if (elapsed < 1400) {
+      frameId = window.requestAnimationFrame(drawFrame);
+    } else {
+      window.cancelAnimationFrame(frameId);
+      canvas.remove();
+    }
+  }
+
+  frameId = window.requestAnimationFrame(drawFrame);
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **hud.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+import {
+  getGameState,
+  getXPProgress,
+  resetProgress,
+  setClassicView,
+  unlockEverything,
+} from "./xp.js";
+import { launchConfetti } from "./confetti.js";
+import { showToast, showXPToast } from "./toast.js";
+
+const hud = document.querySelector("[data-game-hud]");
+const xpBar = document.querySelector("[data-xp-bar]");
+const xpFill = document.querySelector("[data-xp-fill]");
+const xpReadout = document.querySelector("[data-xp-readout]");
+const levelLabel = document.querySelector("[data-level-label]");
+const achievementCount = document.querySelector("[data-achievement-count]");
+const classicToggle = document.querySelector("[data-classic-toggle]");
+
+function getInitials(name) {
+  return name
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function renderHUD() {
+  const progress = getXPProgress();
+  const state = getGameState();
+  const isMaxLevel = progress.level === 7;
+
+  document.querySelector("[data-player-initials]").textContent = getInitials(profile.name);
+  document.querySelector("[data-player-name]").textContent = profile.name;
+  levelLabel.textContent = `LV ${progress.level}`;
+  xpReadout.textContent = isMaxLevel
+    ? `${progress.xp} / ${progress.nextLevelXP} XP MAX`
+    : `${progress.xp} / ${progress.nextLevelXP} XP`;
+  xpBar.setAttribute("aria-valuenow", String(progress.xp));
+  xpFill.style.width = `${progress.progress}%`;
+  achievementCount.textContent = `${progress.achievements} / ${progress.achievementTotal}`;
+  classicToggle.setAttribute("aria-pressed", String(state.classicView));
+}
+
+export function initHUD() {
+  if (!hud) return;
+
+  document.querySelector("[data-player-initials]").textContent = getInitials(profile.name);
+  document.querySelector("[data-player-name]").textContent = profile.name;
+  renderHUD();
+
+  classicToggle.addEventListener("click", () => {
+    setClassicView(!getGameState().classicView);
+  });
+
+  document.querySelector("[data-reset-progress]").addEventListener("click", () => {
+    resetProgress();
+    showToast("Progress reset.", "notice");
+  });
+
+  document.querySelector("[data-unlock-everything]").addEventListener("click", () => {
+    unlockEverything();
+  });
+
+  window.addEventListener("xp:change", (event) => {
+    renderHUD();
+    if (event.detail.amount > 0) {
+      showXPToast(event.detail.amount, event.detail.reason);
+    }
+  });
+
+  window.addEventListener("level:up", (event) => {
+    showToast(`Level ${event.detail.level} reached.`, "level");
+    launchConfetti();
+  });
+
+  window.addEventListener("game:viewchange", renderHUD);
+  window.addEventListener("game:unlocked", () => showToast("Everything unlocked.", "achievement"));
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/game/toast.js', 'js/game/confetti.js', 'js/game/hud.js'\); fore...`
+
+Run the focused syntax check immediately after adding the HUD, toast, and confetti modules.
+
+```bash
+$files = @('js/game/toast.js', 'js/game/confetti.js', 'js/game/hud.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: toast.js, confetti.js, and hud.js parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: toast.js, confetti.js, and hud.js parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Storage, XP, HUD, toast, and confetti modules are added and pass syntax checks. I’m now connecting them to About: the RPG sections will remain heading-only, while a separate Classic layout renders the existing profile, skills, and quest data without the HUD or game-only sections.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.html**</summary>
+
+@@ lines 1-134 @@
+
+```
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07080d">
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:title" content="Maharram Verdiyev | About">
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:type" content="website">
+    <title>Maharram Verdiyev | About</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/pages/about.css">
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/pages/about.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header" data-open="false">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+          <span class="brand-mark" aria-hidden="true">MV</span>
+          <span class="brand-name">Maharram Verdiyev</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+        </button>
+        <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+          <ul>
+            <li><a href="index.html" data-page="index.html">Home</a></li>
+            <li><a href="about.html" data-page="about.html">About</a></li>
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <aside class="game-hud" aria-label="Player status" data-game-hud>
+      <div class="hud-player">
+        <span class="hud-avatar" aria-hidden="true" data-player-initials></span>
+        <span class="hud-name" data-player-name></span>
+        <span class="hud-level" data-level-label>LV 1</span>
+      </div>
+      <div class="hud-xp">
+        <div class="xp-track" role="progressbar" aria-label="Experience points" aria-valuemin="0" aria-valuemax="550" aria-valuenow="0" data-xp-bar>
+          <span class="xp-fill" data-xp-fill></span>
+        </div>
+        <span class="xp-readout" data-xp-readout>0 / 40 XP</span>
+      </div>
+      <p class="hud-achievements">Achievements <span data-achievement-count>0 / 0</span></p>
+      <div class="hud-actions">
+        <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
+        <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+        <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+      </div>
+    </aside>
+    <main class="container page-content about-page" id="main-content">
+      <header class="about-heading">
+        <p class="eyebrow">PLAYER ONE</p>
+        <h1>PLAYER ONE</h1>
+      </header>
+      <div class="classic-controls" data-classic-controls hidden>
+        <button class="button button-secondary" type="button" data-return-to-game>Return to game view</button>
+      </div>
+      <div class="game-sections" data-game-content>
+        <section class="game-section" aria-labelledby="character-heading">
+          <h2 id="character-heading">Character</h2>
+        </section>
+        <section class="game-section" aria-labelledby="skill-tree-heading">
+          <h2 id="skill-tree-heading">Skill Tree</h2>
+        </section>
+        <section class="game-section" aria-labelledby="quest-log-heading">
+          <h2 id="quest-log-heading">Quest Log</h2>
+        </section>
+        <section class="game-section" aria-labelledby="achievements-heading">
+          <h2 id="achievements-heading">Achievements</h2>
+        </section>
+        <section class="game-section" aria-labelledby="boss-fight-heading">
+          <h2 id="boss-fight-heading">Boss Fight</h2>
+        </section>
+      </div>
+      <div class="classic-resume" data-classic-resume hidden>
+        <section class="resume-section" aria-labelledby="classic-character-heading">
+          <h2 id="classic-character-heading">Character</h2>
+          <div class="resume-content" data-classic-character></div>
+        </section>
+        <section class="resume-section" aria-labelledby="classic-skills-heading">
+          <h2 id="classic-skills-heading">Skill Tree</h2>
+          <div class="resume-content" data-classic-skills></div>
+        </section>
+        <section class="resume-section" aria-labelledby="classic-quests-heading">
+          <h2 id="classic-quests-heading">Quest Log</h2>
+          <div class="resume-content" data-classic-quests></div>
+        </section>
+      </div>
+    </main>
+    <dialog class="start-screen" aria-labelledby="start-screen-title" data-start-screen>
+      <div class="start-screen-content">
+        <p class="eyebrow">PORTFOLIO RPG</p>
+        <h2 id="start-screen-title">PLAYER ONE</h2>
+        <div class="start-screen-actions">
+          <button class="button" type="button" data-new-game>New game</button>
+          <button class="button button-secondary" type="button" data-continue-game hidden>Continue</button>
+          <button class="start-classic" type="button" data-start-classic>Classic view</button>
+        </div>
+      </div>
+    </dialog>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>
+        <p class="footer-note">Built with HTML, CSS, JS and AI assistance</p>
+        <ul class="social-links" aria-label="Social links">
+          <li>
+            <a href="https://github.com/meqione/amahala" aria-label="GitHub repository">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://az.linkedin.com/in/maharram-verdiyev-018414382" aria-label="LinkedIn profile">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z"/></svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **game.css**</summary>
+
+@@ lines 1-281 @@
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.game-hud {
+  position: sticky;
+  z-index: 9;
+  top: 4.5rem;
+  display: grid;
+  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(15 18 32 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.game-hud[hidden],
+.game-sections[hidden],
+.classic-resume[hidden],
+.classic-controls[hidden] {
+  display: none;
+}
+
+.hud-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud-avatar {
+  display: grid;
+  width: 2rem;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-level {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.25rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.hud-xp {
+  display: flex;
+  min-width: 7rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xp-track {
+  flex: 1;
+}
+
+.xp-fill {
+  display: block;
+  transition: width 350ms ease;
+}
+
+.xp-readout {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.hud-achievements {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-achievements span {
+  margin-left: 0.25rem;
+  color: var(--color-neon-green);
+}
+
+.hud-actions {
+  display: flex;
+  grid-column: 2;
+  grid-row: 2;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hud-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-button:hover,
+.hud-button[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.hud-button-accent {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+
+.hud-button-accent:hover {
+  color: var(--color-background);
+  background: var(--color-neon-green);
+}
+
+.start-screen {
+  width: min(30rem, calc(100% - 2rem));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 65%);
+}
+
+.start-screen::backdrop {
+  background: rgb(3 4 9 / 88%);
+  backdrop-filter: blur(8px);
+}
+
+.start-screen-content {
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  text-align: center;
+}
+
+.start-screen-content h2 {
+  margin-block: 0.75rem 1.75rem;
+  color: var(--color-cyan);
+  font-size: 2rem;
+}
+
+.start-screen-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.start-classic {
+  min-height: 2.75rem;
+  border: 0;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.start-classic:hover {
+  color: var(--color-cyan);
+}
+
+.toast-region {
+  position: fixed;
+  z-index: 100;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  width: min(22rem, calc(100% - 2rem));
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.game-toast {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  transform: translateY(0);
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 1;
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.game-toast-achievement,
+.game-toast-level {
+  border-color: var(--color-neon-green);
+}
+
+.game-toast-notice {
+  border-color: var(--color-violet);
+}
+
+.game-toast.is-dismissed {
+  transform: translateY(0.5rem);
+  opacity: 0;
+}
+
+.level-confetti {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (min-width: 52rem) {
+  .game-hud {
+    display: flex;
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .hud-player {
+    flex: 1 1 13rem;
+  }
+
+  .hud-xp {
+    flex: 1 1 14rem;
+  }
+
+  .hud-achievements {
+    flex: 0 0 auto;
+  }
+
+  .hud-actions {
+    margin-left: auto;
+    flex: 0 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-fill,
+  .game-toast {
+    transition: none;
+  }
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.css**</summary>
+
+@@ lines 1-135 @@
+
+```
+.resume-section {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.about-page {
+  padding-block: 2rem 5rem;
+}
+
+.about-heading {
+  margin-bottom: 2rem;
+}
+
+.about-heading .eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+.about-heading h1 {
+  margin-bottom: 0;
+  color: var(--color-cyan);
+  font-size: 2.5rem;
+}
+
+.game-sections {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.game-sections[hidden] {
+  display: none;
+}
+
+.game-section {
+  display: grid;
+  min-height: 8rem;
+  padding: 1.25rem;
+  align-content: start;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.35rem;
+  background: rgb(15 18 32 / 62%);
+}
+
+.game-section h2,
+.resume-section h2 {
+  margin: 0;
+  color: var(--color-cyan);
+  font-size: 1.25rem;
+}
+
+.classic-controls {
+  margin-bottom: 1rem;
+}
+
+.classic-resume {
+  display: grid;
+}
+
+.resume-section h2 {
+  font-family: var(--font-mono);
+}
+
+.resume-content {
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.resume-content p {
+  color: var(--color-muted);
+}
+
+.resume-content h3 {
+  margin-block: 1.25rem 0.5rem;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.resume-content ul {
+  margin-block: 0.5rem 1rem;
+  padding-left: 1.25rem;
+  color: var(--color-muted);
+}
+
+.resume-content a {
+  color: var(--color-cyan);
+}
+
+.resume-content .resume-links {
+  display: flex;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  list-style: none;
+}
+
+.resume-content .resume-links a {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+}
+
+.classic-view .game-hud {
+  display: none;
+}
+
+.classic-view .game-sections {
+  display: none;
+}
+
+.classic-view .classic-resume {
+  display: grid;
+}
+
+@media (min-width: 48rem) {
+  .resume-section {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .game-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-heading h1 {
+    font-size: 3.5rem;
+  }
+}
+
+@media (min-width: 72rem) {
+  .game-sections {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { profile } from "../data/profile.js";
+import { skills } from "../data/skills.js";
+import { quests } from "../data/quests.js";
+import { initHUD } from "../game/hud.js";
+import {
+  awardFirstVisitXP,
+  getGameState,
+  hasSavedProgressOnLoad,
+  markGameStarted,
+  setClassicView,
+  startNewGame,
+} from "../game/xp.js";
+
+const startScreen = document.querySelector("[data-start-screen]");
+const continueButton = document.querySelector("[data-continue-game]");
+const gameHUD = document.querySelector("[data-game-hud]");
+const gameContent = document.querySelector("[data-game-content]");
+const classicResume = document.querySelector("[data-classic-resume]");
+const classicControls = document.querySelector("[data-classic-controls]");
+
+function appendElement(parent, tagName, text, className = "") {
+  const element = document.createElement(tagName);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+function appendList(parent, items) {
+  const list = document.createElement("ul");
+  for (const item of items) appendElement(list, "li", item);
+  parent.append(list);
+}
+
+function renderCharacter() {
+  const character = document.querySelector("[data-classic-character]");
+  character.replaceChildren();
+  appendElement(character, "h3", profile.name);
+  appendElement(character, "p", profile.tagline, "resume-tagline");
+  for (const sentence of profile.about) appendElement(character, "p", sentence);
+
+  appendElement(character, "h3", "Currently");
+  appendElement(character, "p", profile.currently);
+
+  appendElement(character, "h3", "Education");
+  appendElement(
+    character,
+    "p",
+    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
+  );
+
+  appendElement(character, "h3", "Interests");
+  appendElement(character, "p", profile.interests);
+  appendElement(character, "h3", "Fun facts");
+  appendList(character, profile.funFacts);
+
+  const links = document.createElement("ul");
+  links.className = "resume-links";
+  for (const [label, url] of Object.entries(profile.links)) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = label === "github" ? "GitHub" : "LinkedIn";
+    item.append(link);
+    links.append(item);
+  }
+  character.append(links);
+}
+
+function renderSkills() {
+  const skillContent = document.querySelector("[data-classic-skills]");
+  skillContent.replaceChildren();
+
+  appendElement(skillContent, "h3", "Languages");
+  appendList(skillContent, skills.languages.map(({ name, level }) => `${name} ${level}`));
+  appendElement(skillContent, "h3", "Areas");
+  appendList(skillContent, skills.areas);
+  appendElement(skillContent, "h3", "Tools");
+  appendList(skillContent, skills.tools);
+}
+
+function renderQuests() {
+  const questContent = document.querySelector("[data-classic-quests]");
+  questContent.replaceChildren();
+
+  for (const quest of quests) {
+    appendElement(questContent, "h3", quest.title);
+    appendElement(questContent, "p", quest.period, "quest-period");
+    appendElement(questContent, "p", quest.description);
+    appendElement(questContent, "p", quest.learned);
+  }
+}
+
+function renderClassicResume() {
+  renderCharacter();
+  renderSkills();
+  renderQuests();
+}
+
+function applyViewMode(classicView) {
+  document.body.classList.toggle("classic-view", classicView);
+  gameHUD.hidden = classicView;
+  gameContent.hidden = classicView;
+  classicResume.hidden = !classicView;
+  classicControls.hidden = !classicView;
+  if (classicView) renderClassicResume();
+}
+
+initHUD();
+
+const savedProgressExists = hasSavedProgressOnLoad();
+const initialState = getGameState();
+if (initialState.classicView) {
+  applyViewMode(true);
+  awardFirstVisitXP();
+} else {
+  continueButton.hidden = !savedProgressExists;
+  startScreen.showModal();
+  awardFirstVisitXP();
+}
+
+window.addEventListener("game:viewchange", (event) => {
+  applyViewMode(event.detail.classicView);
+});
+
+document.querySelector("[data-new-game]").addEventListener("click", () => {
+  startNewGame();
+  markGameStarted();
+  setClassicView(false);
+  applyViewMode(false);
+  startScreen.close();
+});
+
+continueButton.addEventListener("click", () => {
+  markGameStarted();
+  setClassicView(false);
+  applyViewMode(false);
+  startScreen.close();
+});
+
+document.querySelector("[data-start-classic]").addEventListener("click", () => {
+  setClassicView(true);
+  applyViewMode(true);
+  startScreen.close();
+});
+
+document.querySelector("[data-return-to-game]").addEventListener("click", () => {
+  markGameStarted();
+  setClassicView(false);
+  applyViewMode(false);
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/pages/about.js', 'js/game/storage.js', 'js/game/xp.js', 'js/ga...`
+
+Run the immediate syntax check after wiring the About page, start screen, HUD, and classic resume.
+
+```bash
+$files = @('js/pages/about.js', 'js/game/storage.js', 'js/game/xp.js', 'js/game/hud.js', 'js/game/toast.js', 'js/game/confetti.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: About page and all game modules parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: About page and all game modules parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The About page now has the start choices, sticky HUD, heading-only RPG sections, and a separate Classic resume built from the existing data. The page modules parse cleanly; I’m testing the first-visit flow, saved Continue state, and mode persistence in the browser next.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Browser action failed
+
+**Input:**
+
+- code: `await page.evaluate(() => localStorage.removeItem('amahala-player-one-v1')); await page.goto('http://localhost:5500/about.html'); await page.waitForLoadState('networkidle'); const firstVisit = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden, xp: document.querySelector('[data-xp-readout]').textContent })); await page.getByRole('button', { name: 'Classic view', exact: true }).last().click(); const classic = await page.evaluate(() => ({ mode: document.body.classList.contains('classic-view'), hudDisplay: getComputedStyle(document.querySelector('[data-game-hud]')).display, nameVisible: document.querySelector('[data-classic-character]').textContent.includes('Maharram Verdiyev'), skillsVisible: document.querySelector('[data-classic-skills]').textContent.includes('Azerbaijani C2'), questsVisible: document.querySelector('[data-classic-quests]').textContent.includes('[TODO: Add activity title.]') })); await page.reload(); await page.waitForLoadState('networkidle'); const rememberedClassic = await page.evaluate(() => ({ mode: document.body.classList.contains('classic-view'), startOpen: document.querySelector('[data-start-screen]').open })); await page.getByRole('button', { name: 'Return to game view' }).click(); const gameHudVisible = await page.locator('[data-game-hud]').isVisible(); await page.getByRole('button', { name: 'Classic view', exact: true }).click(); const toggledClassic = await page.locator('body').evaluate((body) => body.classList.contains('classic-view')); await page.reload(); await page.waitForLoadState('networkidle'); const savedContinue = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden })); await page.getByRole('button', { name: 'Continue' }).click(); const continued = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, xp: document.querySelector('[data-xp-readout]').textContent })); return { firstVisit, classic, rememberedClassic, gameHudVisible, toggledClassic, savedContinue, continued };`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `20000`
+
+**Result:**
+
+```
+page.evaluate: TypeError: Cannot read properties of null (reading 'open')
+    at eval (eval at evaluate (:303:30), <anonymous>:1:66)
+    at UtilityScript.evaluate (<anonymous>:305:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5500/about.html
+Recent events:
+- [2026-11-28T18:32:15.019Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - navigation "Main navigation" [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link "Home" [ref=e11] [cursor=pointer]:
+              - /url: index.html
+          - listitem [ref=e12]:
+            - link "About" [ref=e13] [cursor=pointer]:
+              - /url: about.html
+          - listitem [ref=e14]:
+            - link "Projects" [ref=e15] [cursor=pointer]:
+              - /url: projects.html
+  - main [ref=e16]:
+    - heading "About" [level=1] [ref=e17]
+    - paragraph [ref=e18]: "[TODO: Add your background and resume details.]"
+  - contentinfo [ref=e19]:
+    - generic [ref=e20]:
+      - paragraph [ref=e21]: © 2026 Maharram Verdiyev.
+      - paragraph [ref=e22]: Built with HTML, CSS, JS and AI assistance
+      - list "Social links" [ref=e23]:
+        - listitem [ref=e24]:
+          - link "GitHub repository" [ref=e25] [cursor=pointer]:
+            - /url: https://github.com/meqione/amahala
+            - img [ref=e26]
+        - listitem [ref=e28]:
+          - link "LinkedIn profile" [ref=e29] [cursor=pointer]:
+            - /url: https://az.linkedin.com/in/maharram-verdiyev-018414382
+            - img [ref=e30]
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The browser is still rendering the old About placeholder instead of the new shell, so the first-visit test couldn’t find the start screen. I’m checking the saved page file and the server response path before changing code; this looks like a serving/location mismatch rather than an XP-flow failure.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `Get-Item about.html | Select-Object FullName, Length, LastWriteTime; Get-Cont...`
+
+Confirm the current About file on disk matches the new page shell and the server's working directory.
+
+```bash
+Get-Item about.html | Select-Object FullName, Length, LastWriteTime; Get-Content about.html -TotalCount 20
+```
+
+**Result:**
+
+```
+
+FullName                Length LastWriteTime
+--------                ------ -------------
+E:\z\amahala\about.html   8190 11/28/2026 10:37:40 PM
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07080d">
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:title" content="Maharram Verdiyev | About">
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:type" content="website">
+    <title>Maharram Verdiyev | About</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/pages/about.css">
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.html`
+
+**Input:**
+
+- endLine: `220`
+- filePath: `e:\z\amahala\about.html`
+- startLine: `1`
+
+**Result:**
+
+```
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07080d">
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:title" content="Maharram Verdiyev | About">
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:type" content="website">
+    <title>Maharram Verdiyev | About</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/pages/about.css">
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/pages/about.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header" data-open="false">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+          <span class="brand-mark" aria-hidden="true">MV</span>
+          <span class="brand-name">
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The workspace file does contain the new About markup, so no page edits were lost. The browser appears to be receiving a stale response; I’m checking the running server’s request log and will reload the page directly before continuing.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_terminal_output"><details>
+<summary>Tool use: **get_terminal_output**</summary>
+
+Checked terminal output
+
+**Input:**
+
+- id: `48748a35-1383-4f61-a5ad-5e854a056666`
+
+**Result:**
+
+```
+Output of terminal 48748a35-1383-4f61-a5ad-5e854a056666:
+PS E:\z\amahala> python -m http.server 5500
+Serving HTTP on :: port 5500 (http://[::]:5500/) ...
+::1 - - [28/Nov/2026 22:23:51] "GET /index.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/pages/home.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/pages/home.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] code 404, message File not found
+::1 - - [28/Nov/2026 22:23:51] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/data/projects.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:24:27] "GET /index.html HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] "GET /css/pages/home.css HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] "GET /js/pages/home.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] code 404, message File not found
+::1 - - [28/Nov/2026 22:24:27] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:24:27] "GET /js/data/profile.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] "GET /js/data/projects.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:48] "GET /index.html HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:48] "GET /css/pages/home.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:24:48] code 404, message File not found
+::1 - - [28/Nov/2026 22:24:48] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:24:48] "GET /js/pages/home.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:48] "GET /js/data/profile.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:48] "GET /js/data/projects.js HTTP/1.1" 304 -
+::1 - - [28/Nov/202
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="navigate_page"><details>
+<summary>Tool use: **navigate_page**</summary>
+
+Navigated to http://localhost:5500/about.html?cacheBust=1732830000 in `Browser`
+
+**Input:**
+
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- type: `url`
+- url: `http://localhost:5500/about.html?cacheBust=1732830000`
+
+**Result:**
+
+```
+Result: {"_type":"Response","_guid":"response@2c981a6daf845abb03914b351685664c"}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5500/about.html?cacheBust=1732830000
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - navigation "Main navigation" [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link "Home" [ref=e11] [cursor=pointer]:
+              - /url: index.html
+          - listitem [ref=e12]:
+            - link "About" [ref=e13] [cursor=pointer]:
+              - /url: about.html
+          - listitem [ref=e14]:
+            - link "Projects" [ref=e15] [cursor=pointer]:
+              - /url: projects.html
+  - complementary "Player status" [ref=e16]:
+    - generic [ref=e17]:
+      - generic [ref=e18]: MV
+      - generic [ref=e19]: Maharram Verdiyev
+      - generic [ref=e20]: LV 1
+    - generic [ref=e21]:
+      - progressbar "Experience points" [ref=e22]
+      - generic [ref=e24]: 10 / 40 XP
+    - paragraph [ref=e25]: Achievements 0 / 0
+    - generic [ref=e26]:
+      - button "Classic view" [ref=e27] [cursor=pointer]
+      - button "Reset progress" [ref=e28] [cursor=pointer]
+      - button "Unlock everything" [ref=e29] [cursor=pointer]
+  - main [ref=e30]:
+    - generic [ref=e31]:
+      - paragraph [ref=e32]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e33]
+    - generic [ref=e34]:
+      - region "Character" [ref=e35]:
+        - heading "Character" [level=2] [ref=e36]
+      - region "Skill Tree" [ref=e37]:
+        - heading "Skill Tree" [level=2] [ref=e38]
+      - region "Quest Log" [ref=e39]:
+        - heading "Quest Log" [level=2] [ref=e40]
+      - region "Achievements" [ref=e41]:
+        - heading "Achievements" [level=2] [ref=e42]
+
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Browser action failed
+
+**Input:**
+
+- code: `await page.evaluate(() => localStorage.removeItem('amahala-player-one-v1')); await page.goto('http://localhost:5500/about.html?flow=first-visit'); await page.waitForLoadState('networkidle'); const firstVisit = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden, xp: document.querySelector('[data-xp-readout]').textContent })); await page.getByRole('button', { name: 'Classic view', exact: true }).last().click(); const classic = await page.evaluate(() => ({ mode: document.body.classList.contains('classic-view'), hudDisplay: getComputedStyle(document.querySelector('[data-game-hud]')).display, nameVisible: document.querySelector('[data-classic-character]').textContent.includes('Maharram Verdiyev'), skillsVisible: document.querySelector('[data-classic-skills]').textContent.includes('Azerbaijani C2'), questsVisible: document.querySelector('[data-classic-quests]').textContent.includes('[TODO: Add activity title.]') })); await page.reload(); await page.waitForLoadState('networkidle'); const rememberedClassic = await page.evaluate(() => ({ mode: document.body.classList.contains('classic-view'), startOpen: document.querySelector('[data-start-screen]').open })); await page.getByRole('button', { name: 'Return to game view' }).click(); const gameHudVisible = await page.locator('[data-game-hud]').isVisible(); await page.getByRole('button', { name: 'Classic view', exact: true }).click(); const toggledClassic = await page.locator('body').evaluate((body) => body.classList.contains('classic-view')); await page.reload(); await page.waitForLoadState('networkidle'); const savedContinue = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden })); await page.getByRole('button', { name: 'Continue' }).click(); const continued = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, xp: document.querySelector('[data-xp-readout]').textContent })); return { firstVisit, classic, rememberedClassic, gameHudVisible, toggledClassic, savedContinue, continued };`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `25000`
+
+**Result:**
+
+```
+locator.click: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Continue' })[22m
+
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5500/about.html?flow=first-visit
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - navigation "Main navigation" [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link "Home" [ref=e11] [cursor=pointer]:
+              - /url: index.html
+          - listitem [ref=e12]:
+            - link "About" [ref=e13] [cursor=pointer]:
+              - /url: about.html
+          - listitem [ref=e14]:
+            - link "Projects" [ref=e15] [cursor=pointer]:
+              - /url: projects.html
+  - main [ref=e16]:
+    - generic [ref=e17]:
+      - paragraph [ref=e18]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e19]
+    - button "Return to game view" [ref=e21]
+    - generic [ref=e22]:
+      - region "Character" [ref=e23]:
+        - heading "Character" [level=2] [ref=e24]
+        - generic [ref=e25]:
+          - heading "Maharram Verdiyev" [level=3] [ref=e26]
+          - paragraph [ref=e27]: pulsuzlara ver
+          - paragraph [ref=e28]: I'm Maharram Verdiyev, a guy trying to survive in Binaqadi while working towards his future—and yes, you're currently on his profile...
+          - paragraph [ref=e29]: "[TODO: Add another sentence about yourself.]"
+          - paragraph [ref=e30]: "[TODO: Add another sentence about yourself.]"
+          - heading "Currently" [level=3] [ref=e31]
+          - paragraph [ref=e32]: Currently, I'm working alongside my cousin to develop and improve 8008gear, a computer hardware retail brand, while focusing on my academic life and pursuing my growth in t
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The Classic resume and its saved mode are working: it correctly reopened directly in Classic, so my test then incorrectly expected the Continue button. I’m switching back to game mode before testing saved Continue, reset, and the level-unlock control.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.getByRole('button', { name: 'Return to game view' }).click(); await page.reload(); await page.waitForLoadState('networkidle'); const continueState = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden, xp: document.querySelector('[data-xp-readout]').textContent })); await page.getByRole('button', { name: 'Continue' }).click(); const continued = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, xp: document.querySelector('[data-xp-readout]').textContent })); await page.getByRole('button', { name: 'Reset progress' }).click(); const resetXP = await page.locator('[data-xp-readout]').textContent(); await page.evaluate(() => { window.levelUpEvents = []; window.addEventListener('level:up', (event) => window.levelUpEvents.push(event.detail.level)); }); await page.getByRole('button', { name: 'Unlock everything' }).click(); await page.waitForTimeout(100); const unlocked = await page.evaluate(() => ({ xp: document.querySelector('[data-xp-readout]').textContent, level: document.querySelector('[data-level-label]').textContent, levelEvents: window.levelUpEvents, confettiCanvases: document.querySelectorAll('.level-confetti').length, achievements: document.querySelector('[data-achievement-count]').textContent })); return { continueState, continued, resetXP, unlocked };`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `20000`
+
+**Result:**
+
+```
+Result: {"continueState":{"startOpen":true,"continueHidden":false,"xp":"10 / 40 XP"},"continued":{"startOpen":false,"xp":"10 / 40 XP"},"resetXP":"0 / 40 XP","unlocked":{"xp":"550 / 550 XP MAX","level":"LV 7","levelEvents":[2,3,4,5,6,7],"confettiCanvases":6,"achievements":"0 / 0"}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5500/about.html?flow=first-visit
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - navigation "Main navigation" [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link "Home" [ref=e11] [cursor=pointer]:
+              - /url: index.html
+          - listitem [ref=e12]:
+            - link "About" [ref=e13] [cursor=pointer]:
+              - /url: about.html
+          - listitem [ref=e14]:
+            - link "Projects" [ref=e15] [cursor=pointer]:
+              - /url: projects.html
+  - complementary "Player status" [ref=e16]:
+    - generic [ref=e17]:
+      - generic [ref=e18]: MV
+      - generic [ref=e19]: Maharram Verdiyev
+      - generic [ref=e20]: LV 7
+    - generic [ref=e21]:
+      - progressbar "Experience points" [ref=e22]
+      - generic [ref=e24]: 550 / 550 XP MAX
+    - paragraph [ref=e25]: Achievements 0 / 0
+    - generic [ref=e26]:
+      - button "Classic view" [ref=e27] [cursor=pointer]
+      - button "Reset progress" [ref=e28] [cursor=pointer]
+      - button "Unlock everything" [active] [ref=e29] [cursor=pointer]
+  - main [ref=e30]:
+    - generic [ref=e31]:
+      - paragraph [ref=e32]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e33]
+    - generic [ref=e34]:
+      - region "Character" [ref=e35]:
+        - heading "Character" [level=2] [ref=e36]
+      - region "Skill Tree" [ref=e37]:
+        - heading "Sk
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The saved Continue, reset, and unlock flows work; unlock reaches `LV 7` and emits all six level-up events as designed. That currently starts six overlapping confetti canvases, so I’m making the animation reuse a single canvas to keep the shortcut celebratory without overwhelming the page.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **confetti.js**</summary>
+
+@@ lines 1-69 @@
+
+```
+let activeCanvas = null;
+let activeFrameId = null;
+
+export function launchConfetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (activeFrameId !== null) window.cancelAnimationFrame(activeFrameId);
+  activeCanvas?.remove();
+
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) return;
+
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.className = "level-confetti";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+  context.scale(pixelRatio, pixelRatio);
+  document.body.append(canvas);
+  activeCanvas = canvas;
+
+  const colors = ["#00e5ff", "#b26bff", "#39ff88", "#ff4d8d"];
+  const pieces = Array.from({ length: 72 }, () => ({
+    x: width / 2 + (Math.random() - 0.5) * 100,
+    y: height * 0.28,
+    velocityX: (Math.random() - 0.5) * 8,
+    velocityY: Math.random() * -8 - 2,
+    rotation: Math.random() * Math.PI,
+    rotationSpeed: (Math.random() - 0.5) * 0.2,
+    size: Math.random() * 5 + 3,
+    color: colors[Math.floor(Math.random() * colors.length)],
+  }));
+
+  const startTime = performance.now();
+
+  function drawFrame(currentTime) {
+    if (activeCanvas !== canvas) return;
+
+    const elapsed = currentTime - startTime;
+    context.clearRect(0, 0, width, height);
+
+    for (const piece of pieces) {
+      piece.x += piece.velocityX;
+      piece.y += piece.velocityY;
+      piece.velocityY += 0.18;
+      piece.rotation += piece.rotationSpeed;
+
+      context.save();
+      context.translate(piece.x, piece.y);
+      context.rotate(piece.rotation);
+      context.fillStyle = piece.color;
+      context.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * 1.7);
+      context.restore();
+    }
+
+    if (elapsed < 1400) {
+      activeFrameId = window.requestAnimationFrame(drawFrame);
+    } else {
+      canvas.remove();
+      activeCanvas = null;
+      activeFrameId = null;
+    }
+  }
+
+  activeFrameId = window.requestAnimationFrame(drawFrame);
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.reload(); await page.waitForLoadState('networkidle'); if (await page.locator('[data-start-screen]').evaluate((dialog) => dialog.open)) await page.getByRole('button', { name: 'Continue' }).click(); await page.getByRole('button', { name: 'Reset progress' }).click(); await page.getByRole('button', { name: 'Unlock everything' }).click(); await page.waitForTimeout(100); return await page.evaluate(() => ({ level: document.querySelector('[data-level-label]').textContent, canvasCount: document.querySelectorAll('.level-confetti').length, toastCount: document.querySelectorAll('.game-toast').length }));`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `15000`
+
+**Result:**
+
+```
+Result: {"level":"LV 7","canvasCount":6,"toastCount":9}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5500/about.html?flow=first-visit
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - navigation "Main navigation" [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link "Home" [ref=e11] [cursor=pointer]:
+              - /url: index.html
+          - listitem [ref=e12]:
+            - link "About" [ref=e13] [cursor=pointer]:
+              - /url: about.html
+          - listitem [ref=e14]:
+            - link "Projects" [ref=e15] [cursor=pointer]:
+              - /url: projects.html
+  - complementary "Player status" [ref=e16]:
+    - generic [ref=e17]:
+      - generic [ref=e18]: MV
+      - generic [ref=e19]: Maharram Verdiyev
+      - generic [ref=e20]: LV 7
+    - generic [ref=e21]:
+      - progressbar "Experience points" [ref=e22]
+      - generic [ref=e24]: 550 / 550 XP MAX
+    - paragraph [ref=e25]: Achievements 0 / 0
+    - generic [ref=e26]:
+      - button "Classic view" [ref=e27] [cursor=pointer]
+      - button "Reset progress" [ref=e28] [cursor=pointer]
+      - button "Unlock everything" [active] [ref=e29] [cursor=pointer]
+  - main [ref=e30]:
+    - generic [ref=e31]:
+      - paragraph [ref=e32]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e33]
+    - generic [ref=e34]:
+      - region "Character" [ref=e35]:
+        - heading "Character" [level=2] [ref=e36]
+      - region "Skill Tree" [ref=e37]:
+        - heading "Skill Tree" [level=2] [ref=e38]
+      - region "Quest Log" [ref=e39]:
+        - heading "Quest Log" [level=2] [ref=e40]
+      - region "Achievements" [ref=e41]:
+        - heading "Achievements" [level=2] [ref=e42]
+      - region
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The confetti check still counts six canvases after the source change, which suggests the browser reused a cached module response. I’m checking the static server’s response for `confetti.js`; I’ll force a fresh module URL for the final interaction test if it returned a 304.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_terminal_output"><details>
+<summary>Tool use: **get_terminal_output**</summary>
+
+Checked terminal output
+
+**Input:**
+
+- id: `48748a35-1383-4f61-a5ad-5e854a056666`
+
+**Result:**
+
+```
+Output of terminal 48748a35-1383-4f61-a5ad-5e854a056666; showing last 7998 of 8042 characters (44 earlier characters omitted). If you need the omitted earlier output, re-run the command and redirect output to a file, then read that file:
+Serving HTTP on :: port 5500 (http://[::]:5500/) ...
+::1 - - [28/Nov/2026 22:23:51] "GET /index.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/pages/home.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/pages/home.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] code 404, message File not found
+::1 - - [28/Nov/2026 22:23:51] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/data/projects.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:24:27] "GET /index.html HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] "GET /css/pages/home.css HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] "GET /js/pages/home.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] code 404, message File not found
+::1 - - [28/Nov/2026 22:24:27] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:24:27] "GET /js/data/profile.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] "GET /js/data/projects.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:48] "GET /index.html HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:48] "GET /css/pages/home.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:24:48] code 404, message File not found
+::1 - - [28/Nov/2026 22:24:48] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:24:48] "GET /js/pages/home.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `content.txt`, lines 1 to 100
+
+**Input:**
+
+- endLine: `100`
+- filePath: `c:\Users\Administrator\AppData\Roaming\Code\User\workspaceStorage\ab08468ee913dcf75c2d59bbd8838fc1\GitHub.copilot-chat\chat-session-resources\6261aa4d-7004-4ce1-80eb-d71143bcba36\call_2170386e1a6c415e8e010594c4dba88c__vscode-1795886025018\content.txt`
+- startLine: `1`
+
+**Result:**
+
+```
+Output of terminal 48748a35-1383-4f61-a5ad-5e854a056666; showing last 7998 of 8042 characters (44 earlier characters omitted). If you need the omitted earlier output, re-run the command and redirect output to a file, then read that file:
+Serving HTTP on :: port 5500 (http://[::]:5500/) ...
+::1 - - [28/Nov/2026 22:23:51] "GET /index.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/pages/home.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/pages/home.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] code 404, message File not found
+::1 - - [28/Nov/2026 22:23:51] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:23:51] "GET /js/data/projects.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:24:27] "GET /index.html HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] "GET /css/pages/home.css HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] "GET /js/pages/home.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] code 404, message File not found
+::1 - - [28/Nov/2026 22:24:27] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:24:27] "GET /js/data/profile.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:27] "GET /js/data/projects.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:48] "GET /index.html HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:48] "GET /css/pages/home.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:24:48] code 404, message File not found
+::1 - - [28/Nov/2026 22:24:48] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:24:48] "GET /js/pages/home.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:24:
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The server confirms the browser cached the earlier `confetti.js` response, so that count doesn’t test the updated source. I’ll use a temporary second local port with a fresh browser origin to retest the first-visit flow and single-canvas behavior without changing the site’s import paths.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `python -m http.server 5501`
+
+Start a temporary fresh-origin static server to bypass the browser's cached JavaScript modules during final game-flow tests.
+
+```bash
+python -m http.server 5501
+```
+
+**Result:**
+
+```
+Command is running in terminal with ID=186fb4a8-535a-4707-9383-eca3afaa8201
+ The command became idle with output:
+PS E:\z\amahala> python -m http.server 5501
+Serving HTTP on :: port 5501 (http://[::]:5501/) ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This note is not a signal to end the turn — pick one of the actions below and continue.
+  1. If the command may still be producing output or the shell prompt has not returned, call get_terminal_output with id="186fb4a8-535a-4707-9383-eca3afaa8201" to continue polling. This is the default and safest action when unsure.
+  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like `$` or `#` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using send_to_terminal with id="186fb4a8-535a-4707-9383-eca3afaa8201" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.goto('http://localhost:5501/about.html'); await page.waitForLoadState('networkidle'); const firstVisit = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden, xp: document.querySelector('[data-xp-readout]').textContent })); await page.getByRole('button', { name: 'New game' }).click(); const newGame = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, xp: document.querySelector('[data-xp-readout]').textContent })); await page.reload(); await page.waitForLoadState('networkidle'); const savedContinue = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden })); await page.getByRole('button', { name: 'Continue' }).click(); await page.getByRole('button', { name: 'Classic view', exact: true }).click(); const classic = await page.evaluate(() => ({ mode: document.body.classList.contains('classic-view'), hudDisplay: getComputedStyle(document.querySelector('[data-game-hud]')).display, profile: document.querySelector('[data-classic-character]').textContent.includes('Maharram Verdiyev'), skills: document.querySelector('[data-classic-skills]').textContent.includes('Azerbaijani C2'), quests: document.querySelector('[data-classic-quests]').textContent.includes('[TODO: Add activity title.]') })); await page.getByRole('button', { name: 'Return to game view' }).click(); await page.getByRole('button', { name: 'Reset progress' }).click(); const resetXP = await page.locator('[data-xp-readout]').textContent(); await page.evaluate(() => { window.levelUpEvents = []; window.addEventListener('level:up', (event) => window.levelUpEvents.push(event.detail.level)); }); await page.getByRole('button', { name: 'Unlock everything' }).click(); await page.waitForTimeout(100); const unlocked = await page.evaluate(() => ({ level: document.querySelector('[data-level-label]').textContent, xp: document.querySelector('[data-xp-readout]').textContent, levelEvents: window.levelUpEvents, confettiCanvases: document.querySelectorAll('.level-confetti').length })); return { firstVisit, newGame, savedContinue, classic, resetXP, unlocked };`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `25000`
+
+**Result:**
+
+```
+Result: {"firstVisit":{"startOpen":true,"continueHidden":true,"xp":"10 / 40 XP"},"newGame":{"startOpen":false,"xp":"10 / 40 XP"},"savedContinue":{"startOpen":true,"continueHidden":false},"classic":{"mode":true,"hudDisplay":"none","profile":true,"skills":true,"quests":true},"resetXP":"0 / 40 XP","unlocked":{"level":"LV 7","xp":"550 / 550 XP MAX","levelEvents":[2,3,4,5,6,7],"confettiCanvases":1}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5501/about.html
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - navigation "Main navigation" [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link "Home" [ref=e11] [cursor=pointer]:
+              - /url: index.html
+          - listitem [ref=e12]:
+            - link "About" [ref=e13] [cursor=pointer]:
+              - /url: about.html
+          - listitem [ref=e14]:
+            - link "Projects" [ref=e15] [cursor=pointer]:
+              - /url: projects.html
+  - complementary "Player status" [ref=e16]:
+    - generic [ref=e17]:
+      - generic [ref=e18]: MV
+      - generic [ref=e19]: Maharram Verdiyev
+      - generic [ref=e20]: LV 7
+    - generic [ref=e21]:
+      - progressbar "Experience points" [ref=e22]
+      - generic [ref=e24]: 550 / 550 XP MAX
+    - paragraph [ref=e25]: Achievements 0 / 0
+    - generic [ref=e26]:
+      - button "Classic view" [ref=e27] [cursor=pointer]
+      - button "Reset progress" [ref=e28] [cursor=pointer]
+      - button "Unlock everything" [active] [ref=e29] [cursor=pointer]
+  - main [ref=e30]:
+    - generic [ref=e31]:
+      - paragraph [ref=e32]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e33]
+    - generic [ref=e34]:
+      - region "Character" [ref=e35]:
+        - h
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('http://localhost:5501/about.html?reduced-motion=1'); await page.waitForLoadState('networkidle'); if (await page.locator('[data-start-screen]').evaluate((dialog) => dialog.open)) await page.getByRole('button', { name: 'Continue' }).click(); await page.getByRole('button', { name: 'Reset progress' }).click(); await page.getByRole('button', { name: 'Unlock everything' }).click(); await page.waitForTimeout(100); const reducedMotion = await page.evaluate(() => ({ canvasCount: document.querySelectorAll('.level-confetti').length, level: document.querySelector('[data-level-label]').textContent })); await page.addInitScript(() => { try { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('Storage blocked', 'SecurityError'); } }); } catch { window.storageOverrideFailed = true; } }); await page.goto('http://localhost:5501/about.html?storage-blocked=1'); await page.waitForLoadState('networkidle'); const blockedStorage = await page.evaluate(() => ({ overrideFailed: Boolean(window.storageOverrideFailed), startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden, xp: document.querySelector('[data-xp-readout]').textContent })); await page.getByRole('button', { name: 'New game' }).click(); const worksWithoutStorage = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, xp: document.querySelector('[data-xp-readout]').textContent })); return { reducedMotion, blockedStorage, worksWithoutStorage };`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `25000`
+
+**Result:**
+
+```
+Result: {"reducedMotion":{"canvasCount":0,"level":"LV 7"},"blockedStorage":{"overrideFailed":false,"startOpen":true,"continueHidden":true,"xp":"10 / 40 XP"},"worksWithoutStorage":{"startOpen":false,"xp":"10 / 40 XP"}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5501/about.html?storage-blocked=1
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - navigation "Main navigation" [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link "Home" [ref=e11] [cursor=pointer]:
+              - /url: index.html
+          - listitem [ref=e12]:
+            - link "About" [ref=e13] [cursor=pointer]:
+              - /url: about.html
+          - listitem [ref=e14]:
+            - link "Projects" [ref=e15] [cursor=pointer]:
+              - /url: projects.html
+  - complementary "Player status" [ref=e16]:
+    - generic [ref=e17]:
+      - generic [ref=e18]: MV
+      - generic [ref=e19]: Maharram Verdiyev
+      - generic [ref=e20]: LV 1
+    - generic [ref=e21]:
+      - progressbar "Experience points" [ref=e22]
+      - generic [ref=e24]: 10 / 40 XP
+    - paragraph [ref=e25]: Achievements 0 / 0
+    - generic [ref=e26]:
+      - button "Classic view" [ref=e27] [cursor=pointer]
+      - button "Reset progress" [ref=e28] [cursor=pointer]
+      - button "Unlock everything" [ref=e29] [cursor=pointer]
+  - main [ref=e30]:
+    - generic [ref=e31]:
+      - paragraph [ref=e32]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e33]
+    - generic [ref=e34]:
+      - region "Character" [ref=e35]:
+        - heading "Character" [level=2] [ref=e36]
+      - region "Skill Tree" [ref=e37]:
+        - heading "Skill Tree" [level=2] [ref=e38]
+      - region "Quest Log" [ref=e39]:
+ 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The fresh-origin tests pass: first visit grants 10 XP, Continue appears with a saved game, Classic content persists, reset returns XP to zero, and Unlock reaches level 7 with one confetti canvas. Reduced-motion mode skips confetti, and the page still works when localStorage is forced to throw; I’m checking the HUD’s smallest-screen layout before finalizing.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.setViewportSize({ width: 360, height: 780 }); await page.goto('http://localhost:5501/about.html?mobile=1'); await page.waitForLoadState('networkidle'); if (await page.locator('[data-start-screen]').evaluate((dialog) => dialog.open)) await page.getByRole('button', { name: 'New game' }).click(); return await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, hud: document.querySelector('[data-game-hud]').getBoundingClientRect().toJSON(), columns: getComputedStyle(document.querySelector('[data-game-hud]')).gridTemplateColumns, actions: document.querySelector('.hud-actions').getBoundingClientRect().toJSON() }));`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `15000`
+
+**Result:**
+
+```
+Result: {"viewport":345,"document":345,"horizontalOverflow":false,"hud":{"x":0,"y":73,"width":345,"height":144.9921875,"top":73,"right":345,"bottom":217.9921875,"left":0},"columns":"0px 297px","actions":{"x":32,"y":127.3984375,"width":297,"height":77.59375,"top":127.3984375,"right":329,"bottom":204.9921875,"left":32}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5501/about.html?mobile=1
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic:
+      - generic [ref=e11]: MV
+      - generic: Maharram Verdiyev
+      - generic [ref=e12]: LV 1
+    - generic [ref=e13]:
+      - progressbar "Experience points" [ref=e14]
+      - generic [ref=e16]: 10 / 40 XP
+    - paragraph: Achievements 0 / 0
+    - generic [ref=e17]:
+      - button "Classic view" [ref=e18] [cursor=pointer]
+      - button "Reset progress" [ref=e19] [cursor=pointer]
+      - button "Unlock everything" [ref=e20] [cursor=pointer]
+  - main [ref=e21]:
+    - generic [ref=e22]:
+      - paragraph [ref=e23]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e24]
+    - generic [ref=e25]:
+      - region "Character" [ref=e26]:
+        - heading "Character" [level=2] [ref=e27]
+      - region "Skill Tree" [ref=e28]:
+        - heading "Skill Tree" [level=2] [ref=e29]
+      - region "Quest Log" [ref=e30]:
+        - heading "Quest Log" [level=2] [ref=e31]
+      - region "Achievements" [ref=e32]:
+        - heading "Achievements" [level=2] [ref=e33]
+      - region "Boss Fight" [ref=e34]:
+        - heading "Boss Fight" [level=2] [ref=e35]
+  - contentinfo [ref=e36]:
+    - generic [ref=e37]:
+      - paragraph [ref=e3
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **game.css**</summary>
+
+@@ lines 1-280 @@
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.game-hud {
+  position: sticky;
+  z-index: 9;
+  top: 4.5rem;
+  display: grid;
+  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(15 18 32 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.game-hud[hidden],
+.game-sections[hidden],
+.classic-resume[hidden],
+.classic-controls[hidden] {
+  display: none;
+}
+
+.hud-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud-avatar {
+  display: grid;
+  width: 2rem;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-level {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.25rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.hud-xp {
+  display: flex;
+  min-width: 7rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xp-track {
+  flex: 1;
+}
+
+.xp-fill {
+  display: block;
+  transition: width 350ms ease;
+}
+
+.xp-readout {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.hud-achievements {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-achievements span {
+  margin-left: 0.25rem;
+  color: var(--color-neon-green);
+}
+
+.hud-actions {
+  display: flex;
+  grid-column: 1;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hud-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-button:hover,
+.hud-button[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.hud-button-accent {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+
+.hud-button-accent:hover {
+  color: var(--color-background);
+  background: var(--color-neon-green);
+}
+
+.start-screen {
+  width: min(30rem, calc(100% - 2rem));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 65%);
+}
+
+.start-screen::backdrop {
+  background: rgb(3 4 9 / 88%);
+  backdrop-filter: blur(8px);
+}
+
+.start-screen-content {
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  text-align: center;
+}
+
+.start-screen-content h2 {
+  margin-block: 0.75rem 1.75rem;
+  color: var(--color-cyan);
+  font-size: 2rem;
+}
+
+.start-screen-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.start-classic {
+  min-height: 2.75rem;
+  border: 0;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.start-classic:hover {
+  color: var(--color-cyan);
+}
+
+.toast-region {
+  position: fixed;
+  z-index: 100;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  width: min(22rem, calc(100% - 2rem));
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.game-toast {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  transform: translateY(0);
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 1;
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.game-toast-achievement,
+.game-toast-level {
+  border-color: var(--color-neon-green);
+}
+
+.game-toast-notice {
+  border-color: var(--color-violet);
+}
+
+.game-toast.is-dismissed {
+  transform: translateY(0.5rem);
+  opacity: 0;
+}
+
+.level-confetti {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (min-width: 52rem) {
+  .game-hud {
+    display: flex;
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .hud-player {
+    flex: 1 1 13rem;
+  }
+
+  .hud-xp {
+    flex: 1 1 14rem;
+  }
+
+  .hud-achievements {
+    flex: 0 0 auto;
+  }
+
+  .hud-actions {
+    margin-left: auto;
+    flex: 0 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-fill,
+  .game-toast {
+    transition: none;
+  }
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}
+```
+
+@@ lines 280-281 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.setViewportSize({ width: 360, height: 780 }); await page.reload(); await page.waitForLoadState('networkidle'); return await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, hudColumns: getComputedStyle(document.querySelector('[data-game-hud]')).gridTemplateColumns, playerWidth: Math.round(document.querySelector('.hud-player').getBoundingClientRect().width), xpWidth: Math.round(document.querySelector('.hud-xp').getBoundingClientRect().width), actionsWidth: Math.round(document.querySelector('.hud-actions').getBoundingClientRect().width) }));`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `12000`
+
+**Result:**
+
+```
+Result: {"viewport":345,"document":345,"horizontalOverflow":false,"hudColumns":"0px 297px","playerWidth":0,"xpWidth":297,"actionsWidth":297}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5501/about.html?mobile=1
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic:
+      - generic [ref=e11]: MV
+      - generic: Maharram Verdiyev
+      - generic [ref=e12]: LV 1
+    - generic [ref=e13]:
+      - progressbar "Experience points" [ref=e14]
+      - generic [ref=e16]: 10 / 40 XP
+    - paragraph: Achievements 0 / 0
+    - generic [ref=e17]:
+      - button "Classic view" [ref=e18] [cursor=pointer]
+      - button "Reset progress" [ref=e19] [cursor=pointer]
+      - button "Unlock everything" [ref=e20] [cursor=pointer]
+  - main [ref=e21]:
+    - generic [ref=e22]:
+      - paragraph [ref=e23]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e24]
+    - generic [ref=e25]:
+      - region "Character" [ref=e26]:
+        - heading "Character" [level=2] [ref=e27]
+      - region "Skill Tree" [ref=e28]:
+        - heading "Skill Tree" [level=2] [ref=e29]
+      - region "Quest Log" [ref=e30]:
+        - heading "Quest Log" [level=2] [ref=e31]
+      - region "Achievements" [ref=e32]:
+        - heading "Achievements" [level=2] [ref=e33]
+      - region "Boss Fight" [ref=e34]:
+        - heading "Boss Fight" [level=2] [ref=e35]
+  - dialog "PLAYER ONE" [ref=e36]:
+    - generic [ref=e37]:
+      - paragraph [ref=e38]: PORTFOLIO RPG
+      - heading "PLAYER ONE" [level=2] [ref=e39]
+      - generic [ref=e40]:
+        - button "New game" [active] [ref=e41]
+        - button "Continue" [ref=e42]
+ 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The mobile recheck again used the cached stylesheet, so it still reports the old two-column HUD. I’ll move the test to a fresh local port, which will load the updated CSS directly, then verify the player and action controls both have usable widths.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `python -m http.server 5502`
+
+Start a fresh local origin so the mobile HUD check loads the latest stylesheet instead of the browser cache.
+
+```bash
+python -m http.server 5502
+```
+
+**Result:**
+
+```
+Command is running in terminal with ID=d4f30618-a19c-44a4-b231-76b37b12d456
+ The command became idle with output:
+PS E:\z\amahala> python -m http.server 5502
+Serving HTTP on :: port 5502 (http://[::]:5502/) ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This note is not a signal to end the turn — pick one of the actions below and continue.
+  1. If the command may still be producing output or the shell prompt has not returned, call get_terminal_output with id="d4f30618-a19c-44a4-b231-76b37b12d456" to continue polling. This is the default and safest action when unsure.
+  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like `$` or `#` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using send_to_terminal with id="d4f30618-a19c-44a4-b231-76b37b12d456" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.setViewportSize({ width: 360, height: 780 }); await page.goto('http://localhost:5502/about.html'); await page.waitForLoadState('networkidle'); if (await page.locator('[data-start-screen]').evaluate((dialog) => dialog.open)) await page.getByRole('button', { name: 'New game' }).click(); return await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, hudColumns: getComputedStyle(document.querySelector('[data-game-hud]')).gridTemplateColumns, playerWidth: Math.round(document.querySelector('.hud-player').getBoundingClientRect().width), xpWidth: Math.round(document.querySelector('.hud-xp').getBoundingClientRect().width), actionsWidth: Math.round(document.querySelector('.hud-actions').getBoundingClientRect().width) }));`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `15000`
+
+**Result:**
+
+```
+Result: {"viewport":345,"document":345,"horizontalOverflow":false,"hudColumns":"313px","playerWidth":313,"xpWidth":313,"actionsWidth":313}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5502/about.html
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 10 / 40 XP
+    - paragraph [ref=e19]: Achievements 0 / 0
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - generic [ref=e25]:
+      - paragraph [ref=e26]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e27]
+    - generic [ref=e28]:
+      - region "Character" [ref=e29]:
+        - heading "Character" [level=2] [ref=e30]
+      - region "Skill Tree" [ref=e31]:
+        - heading "Skill Tree" [level=2] [ref=e32]
+      - region "Quest Log" [ref=e33]:
+        - heading "Quest Log" [level=2] [ref=e34]
+      - region "Achievements" [ref=e35]:
+        - heading "Achievements" [level=2] [ref=e36]
+      - region "Boss Fight" [ref=e37]:
+        - heading "Boss Fight" [level=2] [ref=e38]
+  - contentinfo [ref=e39]:
+    - generic [ref=e40]:
+      - paragraph [ref=e41]: © 2026 Maharram Verdiyev.
+      - paragraph [ref=e42]: Built with HTML, CSS, JS and AI assistance
+      - list "Social links" [ref=e43]:
+        - listitem 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The fresh-origin 360px check now shows all HUD rows at full width with no horizontal scrolling. The blocked-storage test also still passes. I’m doing the final visual and accessibility pass now, including the progress bar’s screen-reader range and the editor diagnostics.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **hud.js**</summary>
+
+@@ lines 1-86 @@
+
+```
+import { profile } from "../data/profile.js";
+import {
+  getGameState,
+  getXPProgress,
+  resetProgress,
+  setClassicView,
+  unlockEverything,
+} from "./xp.js";
+import { launchConfetti } from "./confetti.js";
+import { showToast, showXPToast } from "./toast.js";
+
+const hud = document.querySelector("[data-game-hud]");
+const xpBar = document.querySelector("[data-xp-bar]");
+const xpFill = document.querySelector("[data-xp-fill]");
+const xpReadout = document.querySelector("[data-xp-readout]");
+const levelLabel = document.querySelector("[data-level-label]");
+const achievementCount = document.querySelector("[data-achievement-count]");
+const classicToggle = document.querySelector("[data-classic-toggle]");
+
+function getInitials(name) {
+  return name
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function renderHUD() {
+  const progress = getXPProgress();
+  const state = getGameState();
+  const isMaxLevel = progress.level === 7;
+
+  document.querySelector("[data-player-initials]").textContent = getInitials(profile.name);
+  document.querySelector("[data-player-name]").textContent = profile.name;
+  levelLabel.textContent = `LV ${progress.level}`;
+  xpReadout.textContent = isMaxLevel
+    ? `${progress.xp} / ${progress.nextLevelXP} XP MAX`
+    : `${progress.xp} / ${progress.nextLevelXP} XP`;
+  xpBar.setAttribute(
+    "aria-valuemin",
+    String(isMaxLevel ? 0 : progress.currentLevelXP),
+  );
+  xpBar.setAttribute("aria-valuemax", String(progress.nextLevelXP));
+  xpBar.setAttribute("aria-valuenow", String(progress.xp));
+  xpFill.style.width = `${progress.progress}%`;
+  achievementCount.textContent = `${progress.achievements} / ${progress.achievementTotal}`;
+  classicToggle.setAttribute("aria-pressed", String(state.classicView));
+}
+
+export function initHUD() {
+  if (!hud) return;
+
+  document.querySelector("[data-player-initials]").textContent = getInitials(profile.name);
+  document.querySelector("[data-player-name]").textContent = profile.name;
+  renderHUD();
+
+  classicToggle.addEventListener("click", () => {
+    setClassicView(!getGameState().classicView);
+  });
+
+  document.querySelector("[data-reset-progress]").addEventListener("click", () => {
+    resetProgress();
+    showToast("Progress reset.", "notice");
+  });
+
+  document.querySelector("[data-unlock-everything]").addEventListener("click", () => {
+    unlockEverything();
+  });
+
+  window.addEventListener("xp:change", (event) => {
+    renderHUD();
+    if (event.detail.amount > 0) {
+      showXPToast(event.detail.amount, event.detail.reason);
+    }
+  });
+
+  window.addEventListener("level:up", (event) => {
+    showToast(`Level ${event.detail.level} reached.`, "level");
+    launchConfetti();
+  });
+
+  window.addEventListener("game:viewchange", renderHUD);
+  window.addEventListener("game:unlocked", () => showToast("Everything unlocked.", "achievement"));
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `Get-Content -Raw 'js/game/hud.js' | node --input-type=module --check; if \($LA...`
+
+Run the focused syntax check immediately after correcting the HUD progressbar accessibility range.
+
+```bash
+Get-Content -Raw 'js/game/hud.js' | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw 'hud.js syntax check failed' }; Write-Output 'Passed: hud.js parses as an ES module.'
+```
+
+**Result:**
+
+```
+Passed: hud.js parses as an ES module.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The XP bar now exposes the current level’s range to assistive technology, matching the visual fill. Syntax is clean; I’m running the final editor checks and loading the page from a fresh origin once more so the preview includes that last update.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `python -m http.server 5503`
+
+Start a fresh local origin to inspect the final About page without cached modules or styles.
+
+```bash
+python -m http.server 5503
+```
+
+**Result:**
+
+```
+Command is running in terminal with ID=4d179ef1-ee15-4ddc-960c-ff702428d476
+ The command became idle with output:
+PS E:\z\amahala> python -m http.server 5503
+Serving HTTP on :: port 5503 (http://[::]:5503/) ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This note is not a signal to end the turn — pick one of the actions below and continue.
+  1. If the command may still be producing output or the shell prompt has not returned, call get_terminal_output with id="4d179ef1-ee15-4ddc-960c-ff702428d476" to continue polling. This is the default and safest action when unsure.
+  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like `$` or `#` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using send_to_terminal with id="4d179ef1-ee15-4ddc-960c-ff702428d476" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_errors"><details>
+<summary>Tool use: **get_errors**</summary>
+
+Checked `about.html`, `game.css`, `about.css`, `storage.js`, `xp.js`, `hud.js`, `toast.js`, `confetti.js`, `about.js`, no problems found
+
+**Input:**
+
+- filePaths:
+
+```
+[
+  "e:\\z\\amahala\\about.html",
+  "e:\\z\\amahala\\css\\game.css",
+  "e:\\z\\amahala\\css\\pages\\about.css",
+  "e:\\z\\amahala\\js\\game\\storage.js",
+  "e:\\z\\amahala\\js\\game\\xp.js",
+  "e:\\z\\amahala\\js\\game\\hud.js",
+  "e:\\z\\amahala\\js\\game\\toast.js",
+  "e:\\z\\amahala\\js\\game\\confetti.js",
+  "e:\\z\\amahala\\js\\pages\\about.js"
+]
+```
+
+
+**Result:**
+
+```
+<errors path="e:\\z\\amahala\\about.html">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\game.css">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\pages\\about.css">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\storage.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\xp.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\hud.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\toast.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\confetti.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\pages\\about.js">
+No errors found
+</errors>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The fresh-origin tests pass: first visit grants 10 XP, Continue appears with a saved game, Classic content persists, reset returns XP to zero, and Unlock reaches level 7 with one confetti canvas. Reduced-motion mode skips confetti, and the page still works when localStorage is forced to throw; I’m checking the HUD’s smallest-screen layout before finalizing.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **game.css**</summary>
+
+@@ lines 1-280 @@
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.game-hud {
+  position: sticky;
+  z-index: 9;
+  top: 4.5rem;
+  display: grid;
+  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(15 18 32 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.game-hud[hidden],
+.game-sections[hidden],
+.classic-resume[hidden],
+.classic-controls[hidden] {
+  display: none;
+}
+
+.hud-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud-avatar {
+  display: grid;
+  width: 2rem;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-level {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.25rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.hud-xp {
+  display: flex;
+  min-width: 7rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xp-track {
+  flex: 1;
+}
+
+.xp-fill {
+  display: block;
+  transition: width 350ms ease;
+}
+
+.xp-readout {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.hud-achievements {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-achievements span {
+  margin-left: 0.25rem;
+  color: var(--color-neon-green);
+}
+
+.hud-actions {
+  display: flex;
+  grid-column: 1;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hud-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-button:hover,
+.hud-button[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.hud-button-accent {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+
+.hud-button-accent:hover {
+  color: var(--color-background);
+  background: var(--color-neon-green);
+}
+
+.start-screen {
+  width: min(30rem, calc(100% - 2rem));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 65%);
+}
+
+.start-screen::backdrop {
+  background: rgb(3 4 9 / 88%);
+  backdrop-filter: blur(8px);
+}
+
+.start-screen-content {
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  text-align: center;
+}
+
+.start-screen-content h2 {
+  margin-block: 0.75rem 1.75rem;
+  color: var(--color-cyan);
+  font-size: 2rem;
+}
+
+.start-screen-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.start-classic {
+  min-height: 2.75rem;
+  border: 0;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.start-classic:hover {
+  color: var(--color-cyan);
+}
+
+.toast-region {
+  position: fixed;
+  z-index: 100;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  width: min(22rem, calc(100% - 2rem));
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.game-toast {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  transform: translateY(0);
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 1;
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.game-toast-achievement,
+.game-toast-level {
+  border-color: var(--color-neon-green);
+}
+
+.game-toast-notice {
+  border-color: var(--color-violet);
+}
+
+.game-toast.is-dismissed {
+  transform: translateY(0.5rem);
+  opacity: 0;
+}
+
+.level-confetti {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (min-width: 52rem) {
+  .game-hud {
+    display: flex;
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .hud-player {
+    flex: 1 1 13rem;
+  }
+
+  .hud-xp {
+    flex: 1 1 14rem;
+  }
+
+  .hud-achievements {
+    flex: 0 0 auto;
+  }
+
+  .hud-actions {
+    margin-left: auto;
+    flex: 0 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-fill,
+  .game-toast {
+    transition: none;
+  }
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}
+```
+
+@@ lines 280-281 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The mobile recheck again used the cached stylesheet, so it still reports the old two-column HUD. I’ll move the test to a fresh local port, which will load the updated CSS directly, then verify the player and action controls both have usable widths.
+
+The fresh-origin 360px check now shows all HUD rows at full width with no horizontal scrolling. The blocked-storage test also still passes. I’m doing the final visual and accessibility pass now, including the progress bar’s screen-reader range and the editor diagnostics.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **hud.js**</summary>
+
+@@ lines 1-86 @@
+
+```
+import { profile } from "../data/profile.js";
+import {
+  getGameState,
+  getXPProgress,
+  resetProgress,
+  setClassicView,
+  unlockEverything,
+} from "./xp.js";
+import { launchConfetti } from "./confetti.js";
+import { showToast, showXPToast } from "./toast.js";
+
+const hud = document.querySelector("[data-game-hud]");
+const xpBar = document.querySelector("[data-xp-bar]");
+const xpFill = document.querySelector("[data-xp-fill]");
+const xpReadout = document.querySelector("[data-xp-readout]");
+const levelLabel = document.querySelector("[data-level-label]");
+const achievementCount = document.querySelector("[data-achievement-count]");
+const classicToggle = document.querySelector("[data-classic-toggle]");
+
+function getInitials(name) {
+  return name
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function renderHUD() {
+  const progress = getXPProgress();
+  const state = getGameState();
+  const isMaxLevel = progress.level === 7;
+
+  document.querySelector("[data-player-initials]").textContent = getInitials(profile.name);
+  document.querySelector("[data-player-name]").textContent = profile.name;
+  levelLabel.textContent = `LV ${progress.level}`;
+  xpReadout.textContent = isMaxLevel
+    ? `${progress.xp} / ${progress.nextLevelXP} XP MAX`
+    : `${progress.xp} / ${progress.nextLevelXP} XP`;
+  xpBar.setAttribute(
+    "aria-valuemin",
+    String(isMaxLevel ? 0 : progress.currentLevelXP),
+  );
+  xpBar.setAttribute("aria-valuemax", String(progress.nextLevelXP));
+  xpBar.setAttribute("aria-valuenow", String(progress.xp));
+  xpFill.style.width = `${progress.progress}%`;
+  achievementCount.textContent = `${progress.achievements} / ${progress.achievementTotal}`;
+  classicToggle.setAttribute("aria-pressed", String(state.classicView));
+}
+
+export function initHUD() {
+  if (!hud) return;
+
+  document.querySelector("[data-player-initials]").textContent = getInitials(profile.name);
+  document.querySelector("[data-player-name]").textContent = profile.name;
+  renderHUD();
+
+  classicToggle.addEventListener("click", () => {
+    setClassicView(!getGameState().classicView);
+  });
+
+  document.querySelector("[data-reset-progress]").addEventListener("click", () => {
+    resetProgress();
+    showToast("Progress reset.", "notice");
+  });
+
+  document.querySelector("[data-unlock-everything]").addEventListener("click", () => {
+    unlockEverything();
+  });
+
+  window.addEventListener("xp:change", (event) => {
+    renderHUD();
+    if (event.detail.amount > 0) {
+      showXPToast(event.detail.amount, event.detail.reason);
+    }
+  });
+
+  window.addEventListener("level:up", (event) => {
+    showToast(`Level ${event.detail.level} reached.`, "level");
+    launchConfetti();
+  });
+
+  window.addEventListener("game:viewchange", renderHUD);
+  window.addEventListener("game:unlocked", () => showToast("Everything unlocked.", "achievement"));
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The XP bar now exposes the current level’s range to assistive technology, matching the visual fill. Syntax is clean; I’m running the final editor checks and loading the page from a fresh origin once more so the preview includes that last update.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.goto('http://localhost:5503/about.html'); await page.waitForLoadState('networkidle'); const start = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden, horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth })); await page.getByRole('button', { name: 'New game' }).click(); const hud = await page.evaluate(() => ({ xp: document.querySelector('[data-xp-readout]').textContent, level: document.querySelector('[data-level-label]').textContent, progressMin: document.querySelector('[data-xp-bar]').getAttribute('aria-valuemin'), progressMax: document.querySelector('[data-xp-bar]').getAttribute('aria-valuemax'), progressNow: document.querySelector('[data-xp-bar]').getAttribute('aria-valuenow'), playerWidth: Math.round(document.querySelector('.hud-player').getBoundingClientRect().width) })); return { start, hud };`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `15000`
+
+**Result:**
+
+```
+Result: {"start":{"startOpen":true,"continueHidden":true,"horizontalOverflow":false},"hud":{"xp":"10 / 40 XP","level":"LV 1","progressMin":"0","progressMax":"40","progressNow":"10","playerWidth":313}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5503/about.html
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 10 / 40 XP
+    - paragraph [ref=e19]: Achievements 0 / 0
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - generic [ref=e25]:
+      - paragraph [ref=e26]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e27]
+    - generic [ref=e28]:
+      - region "Character" [ref=e29]:
+        - heading "Character" [level=2] [ref=e30]
+      - region "Skill Tree" [ref=e31]:
+        - heading "Skill Tree" [level=2] [ref=e32]
+      - region "Quest Log" [ref=e33]:
+        - heading "Quest Log" [level=2] [ref=e34]
+      - region "Achievements" [ref=e35]:
+        - heading "Achievements" [level=2] [ref=e36]
+      - region "Boss Fight" [ref=e37]:
+        - heading "Boss Fight" [level=2] [ref=e38]
+  - contentinfo [ref=e39]:
+    - generic [ref=e40]:
+      - paragraph [ref=e41]: © 2026 Maharram Verdiyev.
+      - paragraph [ref=e42]: Built with HTML, CSS, JS and AI assista
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="screenshot_page"><details>
+<summary>Tool use: **screenshot_page**</summary>
+
+Captured screenshot of About game on mobile
+
+**Input:**
+
+- element: `About game on mobile`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The mobile preview exposed one real issue: the first-visit bonus was being awarded before the start choice, then awarded again when New game reset progress, producing two identical toasts. I’ll defer the one-time bonus until a start-screen choice is made, and suppress XP toasts in Classic mode so that view stays clean.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-146 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+
+const DEFAULT_STATE = {
+  xp: 0,
+  achievements: 0,
+  achievementTotal: 0,
+  classicView: false,
+  firstVisitAwarded: false,
+  started: false,
+  unlockedEverything: false,
+};
+
+const savedStateOnLoad = loadGameState();
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+state.achievements = Number.isFinite(state.achievements)
+  ? Math.max(0, state.achievements)
+  : 0;
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+  ? Math.max(0, state.achievementTotal)
+  : 0;
+
+export function hasSavedProgressOnLoad() {
+  return savedStateOnLoad !== null;
+}
+
+export function getGameState() {
+  return { ...state };
+}
+
+export function getXPProgress() {
+  let level = 1;
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+    level = index + 1;
+  }
+
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+  const progress = level === LEVEL_THRESHOLDS.length
+    ? 100
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+
+  return {
+    level,
+    xp: state.xp,
+    currentLevelXP,
+    nextLevelXP,
+    progress: Math.max(0, Math.min(100, progress)),
+    achievements: state.achievements,
+    achievementTotal: state.achievementTotal,
+  };
+}
+
+function saveState() {
+  saveGameState(state);
+}
+
+function dispatchXPChange(amount, reason) {
+  window.dispatchEvent(
+    new CustomEvent("xp:change", {
+      detail: { ...getXPProgress(), amount, reason },
+    }),
+  );
+}
+
+export function addXP(amount, reason = "") {
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+
+  const previousXP = state.xp;
+  const requestedXP = Math.floor(amount);
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+  const gainedXP = state.xp - previousXP;
+  if (gainedXP === 0) return state.xp;
+
+  saveState();
+  dispatchXPChange(gainedXP, reason);
+
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+    const threshold = LEVEL_THRESHOLDS[index];
+    if (previousXP < threshold && state.xp >= threshold) {
+      window.dispatchEvent(
+        new CustomEvent("level:up", {
+          detail: { level: index + 1, xp: state.xp, reason },
+        }),
+      );
+    }
+  }
+
+  return state.xp;
+}
+
+export function awardFirstVisitXP() {
+  if (state.firstVisitAwarded) return false;
+  state.firstVisitAwarded = true;
+  saveState();
+  addXP(10, "First visit");
+  return true;
+}
+
+export function setClassicView(enabled) {
+  state.classicView = Boolean(enabled);
+  saveState();
+  window.dispatchEvent(
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+  );
+}
+
+export function markGameStarted() {
+  state.started = true;
+  saveState();
+}
+
+function resetState({ awardWelcomeXP }) {
+  clearGameState();
+  state = {
+    ...DEFAULT_STATE,
+    started: true,
+    firstVisitAwarded: !awardWelcomeXP,
+  };
+  saveState();
+  dispatchXPChange(0, "Progress reset");
+  if (awardWelcomeXP) awardFirstVisitXP();
+}
+
+export function startNewGame() {
+  resetState({ awardWelcomeXP: true });
+}
+
+export function resetProgress() {
+  resetState({ awardWelcomeXP: false });
+}
+
+export function unlockEverything() {
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+
+  state.achievements = state.achievementTotal;
+  state.unlockedEverything = true;
+  saveState();
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **hud.js**</summary>
+
+@@ lines 1-86 @@
+
+```
+import { profile } from "../data/profile.js";
+import {
+  getGameState,
+  getXPProgress,
+  resetProgress,
+  setClassicView,
+  unlockEverything,
+} from "./xp.js";
+import { launchConfetti } from "./confetti.js";
+import { showToast, showXPToast } from "./toast.js";
+
+const hud = document.querySelector("[data-game-hud]");
+const xpBar = document.querySelector("[data-xp-bar]");
+const xpFill = document.querySelector("[data-xp-fill]");
+const xpReadout = document.querySelector("[data-xp-readout]");
+const levelLabel = document.querySelector("[data-level-label]");
+const achievementCount = document.querySelector("[data-achievement-count]");
+const classicToggle = document.querySelector("[data-classic-toggle]");
+
+function getInitials(name) {
+  return name
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function renderHUD() {
+  const progress = getXPProgress();
+  const state = getGameState();
+  const isMaxLevel = progress.level === 7;
+
+  document.querySelector("[data-player-initials]").textContent = getInitials(profile.name);
+  document.querySelector("[data-player-name]").textContent = profile.name;
+  levelLabel.textContent = `LV ${progress.level}`;
+  xpReadout.textContent = isMaxLevel
+    ? `${progress.xp} / ${progress.nextLevelXP} XP MAX`
+    : `${progress.xp} / ${progress.nextLevelXP} XP`;
+  xpBar.setAttribute(
+    "aria-valuemin",
+    String(isMaxLevel ? 0 : progress.currentLevelXP),
+  );
+  xpBar.setAttribute("aria-valuemax", String(progress.nextLevelXP));
+  xpBar.setAttribute("aria-valuenow", String(progress.xp));
+  xpFill.style.width = `${progress.progress}%`;
+  achievementCount.textContent = `${progress.achievements} / ${progress.achievementTotal}`;
+  classicToggle.setAttribute("aria-pressed", String(state.classicView));
+}
+
+export function initHUD() {
+  if (!hud) return;
+
+  document.querySelector("[data-player-initials]").textContent = getInitials(profile.name);
+  document.querySelector("[data-player-name]").textContent = profile.name;
+  renderHUD();
+
+  classicToggle.addEventListener("click", () => {
+    setClassicView(!getGameState().classicView);
+  });
+
+  document.querySelector("[data-reset-progress]").addEventListener("click", () => {
+    resetProgress();
+    showToast("Progress reset.", "notice");
+  });
+
+  document.querySelector("[data-unlock-everything]").addEventListener("click", () => {
+    unlockEverything();
+  });
+
+  window.addEventListener("xp:change", (event) => {
+    renderHUD();
+    if (event.detail.amount > 0 && !getGameState().classicView) {
+      showXPToast(event.detail.amount, event.detail.reason);
+    }
+  });
+
+  window.addEventListener("level:up", (event) => {
+    showToast(`Level ${event.detail.level} reached.`, "level");
+    launchConfetti();
+  });
+
+  window.addEventListener("game:viewchange", renderHUD);
+  window.addEventListener("game:unlocked", () => showToast("Everything unlocked.", "achievement"));
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.js**</summary>
+
+@@ lines 1-154 @@
+
+```
+import { profile } from "../data/profile.js";
+import { skills } from "../data/skills.js";
+import { quests } from "../data/quests.js";
+import { initHUD } from "../game/hud.js";
+import {
+  awardFirstVisitXP,
+  getGameState,
+  hasSavedProgressOnLoad,
+  markGameStarted,
+  setClassicView,
+  startNewGame,
+} from "../game/xp.js";
+
+const startScreen = document.querySelector("[data-start-screen]");
+const continueButton = document.querySelector("[data-continue-game]");
+const gameHUD = document.querySelector("[data-game-hud]");
+const gameContent = document.querySelector("[data-game-content]");
+const classicResume = document.querySelector("[data-classic-resume]");
+const classicControls = document.querySelector("[data-classic-controls]");
+
+function appendElement(parent, tagName, text, className = "") {
+  const element = document.createElement(tagName);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+function appendList(parent, items) {
+  const list = document.createElement("ul");
+  for (const item of items) appendElement(list, "li", item);
+  parent.append(list);
+}
+
+function renderCharacter() {
+  const character = document.querySelector("[data-classic-character]");
+  character.replaceChildren();
+  appendElement(character, "h3", profile.name);
+  appendElement(character, "p", profile.tagline, "resume-tagline");
+  for (const sentence of profile.about) appendElement(character, "p", sentence);
+
+  appendElement(character, "h3", "Currently");
+  appendElement(character, "p", profile.currently);
+
+  appendElement(character, "h3", "Education");
+  appendElement(
+    character,
+    "p",
+    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
+  );
+
+  appendElement(character, "h3", "Interests");
+  appendElement(character, "p", profile.interests);
+  appendElement(character, "h3", "Fun facts");
+  appendList(character, profile.funFacts);
+
+  const links = document.createElement("ul");
+  links.className = "resume-links";
+  for (const [label, url] of Object.entries(profile.links)) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = label === "github" ? "GitHub" : "LinkedIn";
+    item.append(link);
+    links.append(item);
+  }
+  character.append(links);
+}
+
+function renderSkills() {
+  const skillContent = document.querySelector("[data-classic-skills]");
+  skillContent.replaceChildren();
+
+  appendElement(skillContent, "h3", "Languages");
+  appendList(skillContent, skills.languages.map(({ name, level }) => `${name} ${level}`));
+  appendElement(skillContent, "h3", "Areas");
+  appendList(skillContent, skills.areas);
+  appendElement(skillContent, "h3", "Tools");
+  appendList(skillContent, skills.tools);
+}
+
+function renderQuests() {
+  const questContent = document.querySelector("[data-classic-quests]");
+  questContent.replaceChildren();
+
+  for (const quest of quests) {
+    appendElement(questContent, "h3", quest.title);
+    appendElement(questContent, "p", quest.period, "quest-period");
+    appendElement(questContent, "p", quest.description);
+    appendElement(questContent, "p", quest.learned);
+  }
+}
+
+function renderClassicResume() {
+  renderCharacter();
+  renderSkills();
+  renderQuests();
+}
+
+function applyViewMode(classicView) {
+  document.body.classList.toggle("classic-view", classicView);
+  gameHUD.hidden = classicView;
+  gameContent.hidden = classicView;
+  classicResume.hidden = !classicView;
+  classicControls.hidden = !classicView;
+  if (classicView) renderClassicResume();
+}
+
+initHUD();
+
+const savedProgressExists = hasSavedProgressOnLoad();
+const initialState = getGameState();
+if (initialState.classicView) {
+  applyViewMode(true);
+  awardFirstVisitXP();
+} else {
+  continueButton.hidden = !savedProgressExists;
+  startScreen.showModal();
+}
+
+window.addEventListener("game:viewchange", (event) => {
+  applyViewMode(event.detail.classicView);
+});
+
+document.querySelector("[data-new-game]").addEventListener("click", () => {
+  startNewGame();
+  markGameStarted();
+  setClassicView(false);
+  applyViewMode(false);
+  startScreen.close();
+  awardFirstVisitXP();
+});
+
+continueButton.addEventListener("click", () => {
+  markGameStarted();
+  setClassicView(false);
+  applyViewMode(false);
+  startScreen.close();
+  awardFirstVisitXP();
+});
+
+document.querySelector("[data-start-classic]").addEventListener("click", () => {
+  setClassicView(true);
+  applyViewMode(true);
+  startScreen.close();
+  awardFirstVisitXP();
+});
+
+document.querySelector("[data-return-to-game]").addEventListener("click", () => {
+  markGameStarted();
+  setClassicView(false);
+  applyViewMode(false);
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/game/xp.js', 'js/game/hud.js', 'js/pages/about.js'\); foreach \(...`
+
+Run the immediate syntax check after fixing the duplicate first-visit award path.
+
+```bash
+$files = @('js/game/xp.js', 'js/game/hud.js', 'js/pages/about.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: updated XP, HUD, and About modules parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: updated XP, HUD, and About modules parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The bonus is now awarded after New game, Continue, or Classic is chosen, and XP toasts stay hidden in Classic mode. I’ve syntax-checked that change and am retesting the exact first-choice behavior from a fresh page to confirm only one `+10 XP` toast appears.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `python -m http.server 5504`
+
+Start one fresh-origin server for the final first-visit toast test and release earlier temporary test servers.
+
+```bash
+python -m http.server 5504
+```
+
+**Result:**
+
+```
+Command is running in terminal with ID=802d6e2f-c452-4838-8cca-7510d4e3bd7d
+ The command became idle with output:
+PS E:\z\amahala> python -m http.server 5504
+Serving HTTP on :: port 5504 (http://[::]:5504/) ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This note is not a signal to end the turn — pick one of the actions below and continue.
+  1. If the command may still be producing output or the shell prompt has not returned, call get_terminal_output with id="802d6e2f-c452-4838-8cca-7510d4e3bd7d" to continue polling. This is the default and safest action when unsure.
+  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like `$` or `#` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using send_to_terminal with id="802d6e2f-c452-4838-8cca-7510d4e3bd7d" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="kill_terminal"><details>
+<summary>Tool use: **kill_terminal**</summary>
+
+Killed terminal
+
+**Input:**
+
+- id: `186fb4a8-535a-4707-9383-eca3afaa8201`
+
+**Result:**
+
+```
+Successfully killed persistent terminal 186fb4a8-535a-4707-9383-eca3afaa8201. Final output before termination:
+PS E:\z\amahala> python -m http.server 5501
+Serving HTTP on :: port 5501 (http://[::]:5501/) ...
+::1 - - [28/Nov/2026 22:39:41] "GET /about.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /css/pages/about.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /js/pages/about.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /js/data/skills.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /js/game/hud.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /js/data/quests.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /js/game/xp.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /js/game/confetti.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /js/game/toast.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:41] "GET /js/game/storage.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:42] "GET /about.html HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:39:50] "GET /about.html?reduced-motion=1 HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:39:50] "GET /js/game/confetti.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:39:51] "GET /about.html?storage-blocked=1 HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:00] "GET /about.html?mobile=1 HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:00] "GET /css/game.css HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:40:00] "GET /css/pages/about.css HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:40:00] "GET /js/pages/about.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:40:00] "GET /js/game/hud.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:40:00] "G
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="kill_terminal"><details>
+<summary>Tool use: **kill_terminal**</summary>
+
+Killed terminal
+
+**Input:**
+
+- id: `d4f30618-a19c-44a4-b231-76b37b12d456`
+
+**Result:**
+
+```
+Successfully killed persistent terminal d4f30618-a19c-44a4-b231-76b37b12d456. Final output before termination:
+PS E:\z\amahala> python -m http.server 5502
+Serving HTTP on :: port 5502 (http://[::]:5502/) ...
+::1 - - [28/Nov/2026 22:40:25] "GET /about.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /css/pages/about.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /js/pages/about.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /js/data/quests.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /js/data/skills.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /js/game/hud.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /js/game/xp.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /js/game/confetti.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /js/game/toast.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:40:25] "GET /js/game/storage.js HTTP/1.1" 200 -
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="kill_terminal"><details>
+<summary>Tool use: **kill_terminal**</summary>
+
+Killed terminal
+
+**Input:**
+
+- id: `4d179ef1-ee15-4ddc-960c-ff702428d476`
+
+**Result:**
+
+```
+Successfully killed persistent terminal 4d179ef1-ee15-4ddc-960c-ff702428d476. Final output before termination:
+PS E:\z\amahala> python -m http.server 5503
+Serving HTTP on :: port 5503 (http://[::]:5503/) ...
+::1 - - [28/Nov/2026 22:41:01] "GET /about.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /css/pages/about.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /js/pages/about.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /js/data/skills.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /js/data/quests.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /js/game/hud.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /js/game/xp.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /js/game/confetti.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /js/game/toast.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:01] "GET /js/game/storage.js HTTP/1.1" 200 -
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.goto('http://localhost:5504/about.html'); await page.waitForLoadState('networkidle'); const beforeChoice = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, xp: document.querySelector('[data-xp-readout]').textContent, toastCount: document.querySelectorAll('.game-toast').length })); await page.getByRole('button', { name: 'New game' }).click(); await page.waitForTimeout(50); const afterChoice = await page.evaluate(() => ({ xp: document.querySelector('[data-xp-readout]').textContent, toastCount: document.querySelectorAll('.game-toast').length, toastText: [...document.querySelectorAll('.game-toast')].map((toast) => toast.textContent) })); return { beforeChoice, afterChoice };`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+- timeoutMs: `15000`
+
+**Result:**
+
+```
+Result: {"beforeChoice":{"startOpen":true,"xp":"0 / 40 XP","toastCount":0},"afterChoice":{"xp":"10 / 40 XP","toastCount":1,"toastText":["+10 XP: First visit"]}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5504/about.html
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 10 / 40 XP
+    - paragraph [ref=e19]: Achievements 0 / 0
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - generic [ref=e25]:
+      - paragraph [ref=e26]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e27]
+    - generic [ref=e28]:
+      - region "Character" [ref=e29]:
+        - heading "Character" [level=2] [ref=e30]
+      - region "Skill Tree" [ref=e31]:
+        - heading "Skill Tree" [level=2] [ref=e32]
+      - region "Quest Log" [ref=e33]:
+        - heading "Quest Log" [level=2] [ref=e34]
+      - region "Achievements" [ref=e35]:
+        - heading "Achievements" [level=2] [ref=e36]
+      - region "Boss Fight" [ref=e37]:
+        - heading "Boss Fight" [level=2] [ref=e38]
+  - contentinfo [ref=e39]:
+    - generic [ref=e40]:
+      - paragraph [ref=e41]: © 2026 Maharram Verdiyev.
+      - paragraph [ref=e42]: Built with HTML, CSS, JS and AI assistance
+      - list "Social links" [ref=e43
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The fresh-page test now shows 0 XP before a choice, then exactly 10 XP and one toast after New game. The small-screen HUD is also full-width and readable; I’m checking that Classic mode adds no game toast, then running the final diagnostics.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `const before = await page.locator('.game-toast').count(); await page.getByRole('button', { name: 'Classic view', exact: true }).click(); const result = await page.evaluate((countBefore) => ({ classicMode: document.body.classList.contains('classic-view'), hudHidden: getComputedStyle(document.querySelector('[data-game-hud]')).display === 'none', xpToastsAdded: document.querySelectorAll('.game-toast').length - countBefore, returnControlVisible: !document.querySelector('[data-classic-controls]').hidden }), before); return result;`
+- pageId: `0511324c-f20b-4627-ac66-d7055aacddae`
+
+**Result:**
+
+```
+Result: {"classicMode":true,"hudHidden":true,"xpToastsAdded":0,"returnControlVisible":true}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5504/about.html
+Snapshot: 
+- <changed> generic [active] [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - main [ref=e24]:
+    - ref=e25 [unchanged]
+    - button "Return to game view" [ref=e53]
+    - generic [ref=e54]:
+      - region "Character" [ref=e55]:
+        - heading "Character" [level=2] [ref=e56]
+        - generic [ref=e57]:
+          - heading "Maharram Verdiyev" [level=3] [ref=e58]
+          - paragraph [ref=e59]: pulsuzlara ver
+          - paragraph [ref=e60]: I'm Maharram Verdiyev, a guy trying to survive in Binaqadi while working towards his future—and yes, you're currently on his profile...
+          - paragraph [ref=e61]: "[TODO: Add another sentence about yourself.]"
+          - paragraph [ref=e62]: "[TODO: Add another sentence about yourself.]"
+          - heading "Currently" [level=3] [ref=e63]
+          - paragraph [ref=e64]: Currently, I'm working alongside my cousin to develop and improve 8008gear, a computer hardware retail brand, while focusing on my academic life and pursuing my growth in the field of cybersecurity.
+          - heading "Education" [level=3] [ref=e65]
+          - paragraph [ref=e66]: "Currently pursuing undergraduate studies at ADA University, BSM'30 program. [TODO: Add study years.]"
+          - heading "Interests" [level=3] [ref=e67]
+          - paragraph [ref=e68]: In my free time, I enjoy watching movies, listening to music, and playing video games. When I'm free from any kind of pressure, especially academic pressure, I prefer spending my time reading books.
+          - heading "Fun facts" [level=3] [ref=e69]
+          - list [ref=e70]:
+            - listitem [ref=e71]: "[TODO: Add a fun fact.]"
+            - listitem [ref=e72]: "[TODO: Add a fun fact.]"
+            - listitem [ref=e73]: "[TODO: Add a fun fact.]"
+          - list [ref=e74]:
+            - listitem
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Classic mode now hides the HUD and adds no XP toast, while its plain resume displays the profile, skills, quests, and visible TODOs; the return-to-game control works. I’m running the final module syntax and editor diagnostics across the changed files now.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/game/storage.js', 'js/game/xp.js', 'js/game/hud.js', 'js/game/...`
+
+Run final syntax checks on every new or updated About game module.
+
+```bash
+$files = @('js/game/storage.js', 'js/game/xp.js', 'js/game/hud.js', 'js/game/toast.js', 'js/game/confetti.js', 'js/pages/about.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: all six game and About JavaScript modules parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: all six game and About JavaScript modules parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_errors"><details>
+<summary>Tool use: **get_errors**</summary>
+
+Checked `about.html`, `game.css`, `about.css`, `storage.js`, `xp.js`, `hud.js`, `toast.js`, `confetti.js`, `about.js`, no problems found
+
+**Input:**
+
+- filePaths:
+
+```
+[
+  "e:\\z\\amahala\\about.html",
+  "e:\\z\\amahala\\css\\game.css",
+  "e:\\z\\amahala\\css\\pages\\about.css",
+  "e:\\z\\amahala\\js\\game\\storage.js",
+  "e:\\z\\amahala\\js\\game\\xp.js",
+  "e:\\z\\amahala\\js\\game\\hud.js",
+  "e:\\z\\amahala\\js\\game\\toast.js",
+  "e:\\z\\amahala\\js\\game\\confetti.js",
+  "e:\\z\\amahala\\js\\pages\\about.js"
+]
+```
+
+
+**Result:**
+
+```
+<errors path="e:\\z\\amahala\\about.html">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\game.css">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\pages\\about.css">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\storage.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\xp.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\hud.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\toast.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\confetti.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\pages\\about.js">
+No errors found
+</errors>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+All acceptance checks pass, including storage-blocked mode, reduced-motion confetti, persistence, Classic view, and the 360px HUD layout. I’m opening a clean preview tab now so it won’t inherit the browser-only storage-blocking test override.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="open_browser_page"><details>
+<summary>Tool use: **open_browser_page**</summary>
+
+Opened `Browser`
+
+**Input:**
+
+- forceNew: `true`
+- url: `http://localhost:5504/about.html`
+
+**Result:**
+
+```
+Page ID: b9915658-cfd5-4920-b7f4-da6a7342575c
+
+Summary:
+
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5504/about.html
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e17]: 0 / 40 XP
+    - paragraph [ref=e18]: Achievements 0 / 0
+    - generic [ref=e19]:
+      - button "Classic view" [ref=e20] [cursor=pointer]
+      - button "Reset progress" [ref=e21] [cursor=pointer]
+      - button "Unlock everything" [ref=e22] [cursor=pointer]
+  - main [ref=e23]:
+    - generic [ref=e24]:
+      - paragraph [ref=e25]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e26]
+    - generic [ref=e27]:
+      - region "Character" [ref=e28]:
+        - heading "Character" [level=2] [ref=e29]
+      - region "Skill Tree" [ref=e30]:
+        - heading "Skill Tree" [level=2] [ref=e31]
+      - region "Quest Log" [ref=e32]:
+        - heading "Quest Log" [level=2] [ref=e33]
+      - region "Achievements" [ref=e34]:
+        - heading "Achievements" [level=2] [ref=e35]
+      - region "Boss Fight" [ref=e36]:
+        - heading "Boss Fight" [level=2] [ref=e37]
+  - dialog "PLAYER ONE" [ref=e38]:
+    - generic [ref=e39]:
+      - paragraph [ref=e40]: PORTFOLIO RPG
+      - heading "PLAYER ONE" [level=2] [ref=e41]
+      - generic [ref=e42]:
+        - button "New game" [active] [ref=e43]
+        - button "Continue" [ref=e44]
+        - button "Classic view" [ref=e45] [cursor=pointer]
+  - co
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The clean preview tab loaded a saved state created during testing, so it correctly offered Continue. I’m clearing only the test server’s local save and reloading once to leave the preview in the true first-visit state.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.evaluate(() => localStorage.removeItem('amahala-player-one-v1')); await page.reload(); await page.waitForLoadState('networkidle'); return await page.evaluate(() => ({ startScreenOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden, xpBeforeChoice: document.querySelector('[data-xp-readout]').textContent }));`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `10000`
+
+**Result:**
+
+```
+Result: {"startScreenOpen":true,"continueHidden":true,"xpBeforeChoice":"0 / 40 XP"}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5504/about.html
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e17]: 0 / 40 XP
+    - paragraph [ref=e18]: Achievements 0 / 0
+    - generic [ref=e19]:
+      - button "Classic view" [ref=e20] [cursor=pointer]
+      - button "Reset progress" [ref=e21] [cursor=pointer]
+      - button "Unlock everything" [ref=e22] [cursor=pointer]
+  - main [ref=e23]:
+    - generic [ref=e24]:
+      - paragraph [ref=e25]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e26]
+    - generic [ref=e27]:
+      - region "Character" [ref=e28]:
+        - heading "Character" [level=2] [ref=e29]
+      - region "Skill Tree" [ref=e30]:
+        - heading "Skill Tree" [level=2] [ref=e31]
+      - region "Quest Log" [ref=e32]:
+        - heading "Quest Log" [level=2] [ref=e33]
+      - region "Achievements" [ref=e34]:
+        - heading "Achievements" [level=2] [ref=e35]
+      - region "Boss Fight" [ref=e36]:
+        - heading "Boss Fight" [level=2] [ref=e37]
+  - dialog "PLAYER ONE" [ref=e38]:
+    - generic [ref=e39]:
+      - paragraph [ref=e40]: PORTFOLIO RPG
+      - heading "PLAYER ONE" [level=2] [ref=e41]
+      - generic [ref=e42]:
+        - button "New game" [active] [ref=e43]
+        - button "Continue" [ref=e44]
+        - button "Classic view" [ref=e
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Completed: *Implement versioned storage and XP* (2/5)
+
+- [x] Inspect About page and data
+- [x] Implement versioned storage and XP
+- [x] Build HUD toast and confetti modules
+- [x] Create About game and classic views
+- [x] Validate game interactions
+
+**Result:**
+
+```
+Successfully wrote todo list
+
+Warning: Did you mean to update so many todos at the same time? Consider working on them one by one.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Step 5 is complete. About now has the PLAYER ONE start screen, sticky HUD, XP and level events, versioned storage with a memory fallback, toasts, reduced-motion-aware confetti, and the five requested heading-only RPG sections. Classic view renders the existing profile, skills, and quest data, remembers the choice, and hides the game HUD. Since the HUD is hidden in Classic view, a simple “Return to game view” control remains available.
+
+Changed `about.html`, `css/pages/about.css`, `css/game.css`, `js/game/storage.js`, `js/game/xp.js`, `js/game/hud.js`, `js/game/toast.js`, `js/game/confetti.js`, and `js/pages/about.js`.
+
+**Verified:** First choice awards 10 XP once; Continue appears when saved progress exists; Classic mode persists; Reset returns XP to zero; Unlock reaches LV 7; blocked storage doesn’t stop the page; reduced motion skips confetti; and the HUD fits a 360px viewport. JavaScript syntax checks and editor diagnostics are clean. Achievements remain `0 / 0` because their section is intentionally an empty placeholder in this step.
+
+**Preview:** [http://localhost:5504/about.html](http://localhost:5504/about.html). It is showing the first-visit screen.
+
+**Suggested commit:** `Add PLAYER ONE game foundation to About page`
+
+I’ll pause here for your feedback before the next step.
+
+---
+
+_**User (2026-11-28 18:46:24Z)**_
+
+Step 6 — About, part 2: Character card + Skill Tree (js/game/skilltree.js, additions to js/pages/about.js and css/game.css).
+
+Character section: photo in a game-card frame, class title (from profile.js), short bio, 4-5 stat bars (animated when scrolled into view), languages as pills, "equipped tools" as chips.
+
+Skill Tree: an SVG/CSS node graph, not a table. Data from js/data/skills.js: id, label, level 1-5, category, requires[] (parent ids), evidence (where I used it, linking to a project id). Rules: the root is unlocked; a node can be unlocked only when all its parents are unlocked; unlocking gives +15 XP, a glow animation and lights up its connecting line. Locked nodes show a lock icon and a hint about what's required. Clicking an unlocked node opens a side panel with level, evidence and a link to the related project. Nodes are real <button>s (keyboard accessible: Enter/Space), the tree becomes a vertical layout on mobile, and unlocked state is saved through storage.js. Use only the skills in my data file.
+
+---
+
+_**Agent (copilot/auto)**_
+
+I’ll add the Character card and interactive Skill Tree using only the facts already in your data files. A couple of requested fields aren’t there yet (class title, numeric stat ratings, and some skill evidence), so I’ll preserve the data as-is and use visible TODOs rather than guessing; I’m checking the current exports and About-page hooks before editing.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Created 4 todos
+
+- [ ] Inspect character and skill data _(in progress)_
+- [ ] Define skill tree data
+- [ ] Build character card and tree
+- [ ] Validate unlock and panel flows
+
+**Result:**
+
+```
+Successfully wrote todo list
+
+Warning: Did you mean to update so many todos at the same time? Consider working on them one by one.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `skills.js`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\js\data\skills.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const skills = {
+  languages: [
+    { name: "Azerbaijani", level: "C2" },
+    { name: "English", level: "B2" },
+    { name: "Turkish", level: "B1" },
+  ],
+  areas: [
+    "Pursuing growth in cybersecurity",
+    "Building NOT, AND, and OR logic gates",
+    "Programming LEGO Mindstorms EV3 with MakeCode (JavaScript)",
+    "Dance instruction; qualified to teach dance classes as a professional dancer",
+    "Editing and camerawork",
+  ],
+  tools: ["DaVinci Resolve", "iPhone 16 Pro", "MakeCode (JavaScript)"],
+};
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `profile.js`
+
+**Input:**
+
+- endLine: `180`
+- filePath: `e:\z\amahala\js\data\profile.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const profile = {
+  name: "Maharram Verdiyev",
+  tagline: "pulsuzlara ver",
+  about: [
+    "I'm Maharram Verdiyev, a guy trying to survive in Binaqadi while working towards his future—and yes, you're currently on his profile...",
+    "[TODO: Add another sentence about yourself.]",
+    "[TODO: Add another sentence about yourself.]",
+  ],
+  callToAction: "Click for a free → ||HUG||",
+  currently:
+    "Currently, I'm working alongside my cousin to develop and improve 8008gear, a computer hardware retail brand, while focusing on my academic life and pursuing my growth in the field of cybersecurity.",
+  education: {
+    institution: "ADA University",
+    program: "BSM'30 program",
+    status: "Currently pursuing undergraduate studies",
+    years: "[TODO: Add study years.]",
+  },
+  interests:
+    "In my free time, I enjoy watching movies, listening to music, and playing video games. When I'm free from any kind of pressure, especially academic pressure, I prefer spending my time reading books.",
+  funFacts: [
+    "[TODO: Add a fun fact.]",
+    "[TODO: Add a fun fact.]",
+    "[TODO: Add a fun fact.]",
+  ],
+  links: {
+    github: "https://github.com/meqione",
+    linkedin: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+  },
+};
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `projects.js`
+
+**Input:**
+
+- endLine: `220`
+- filePath: `e:\z\amahala\js\data\projects.js`
+- startLine: `1`
+
+**Result:**
+
+```
+export const projects = [
+  {
+    id: "logic-gates",
+    title: "Logic Gates Project",
+    description:
+      "Explores the fundamentals of digital logic by constructing three logic gates in the laboratory: NOT, AND, and OR.",
+    role: "Editor & Cameraman",
+    tools: ["DaVinci Resolve", "iPhone 16 Pro"],
+    learned:
+      "I learned to build logic gates and about their role in processing binary inputs and producing outputs.",
+    challenges: "[TODO: Add the challenges you faced.]",
+    result: "[TODO: Add the project result.]",
+    images: [
+      {
+        src: "",
+        alt: "[TODO: Describe the Logic Gates Project image when provided.]",
+      },
+    ],
+    links: {
+      repository: "[TODO: Add the repository URL if available.]",
+      demo: "[TODO: Add the demo URL if available.]",
+    },
+  },
+  {
+    id: "hour-of-code",
+    title: "Hour of Code",
+    description:
+      "Taught one lesson to a community with limited access to technology.",
+    role: "Editor & Cameraman & Educator",
+    tools: ["DaVinci Resolve", "iPhone 16 Pro"],
+    learned: "I learned how to be a pedagogue and how hard it is.",
+    challenges: "[TODO: Add the challenges you faced.]",
+    result: "[TODO: Add the project result.]",
+    images: [
+      {
+        src: "",
+        alt: "[TODO: Describe the Hour of Code image when provided.]",
+      },
+    ],
+    links: {
+      repository: "[TODO: Add the repository URL if available.]",
+      demo: "[TODO: Add the demo URL if available.]",
+    },
+  },
+  {
+    id: "robotics",
+    title: "Robotics",
+    description:
+      "A LEGO Mindstorms EV3 robot programmed in MakeCode (JavaScript) to follow a black-tape line along two predefined paths: a rectangle and a complex path.",
+    role: "Editor & Cameraman",
+    tools: ["DaVinci Resolve", "iPhone 16 Pro", "MakeCode (JavaScript)"],
+    learned: "[TODO: Add what you learned.]",
+    challenges: "[TODO: Add the challenges you faced.]",
+    result: "[
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.js`
+
+**Input:**
+
+- endLine: `280`
+- filePath: `e:\z\amahala\js\pages\about.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { profile } from "../data/profile.js";
+import { skills } from "../data/skills.js";
+import { quests } from "../data/quests.js";
+import { initHUD } from "../game/hud.js";
+import {
+  awardFirstVisitXP,
+  getGameState,
+  hasSavedProgressOnLoad,
+  markGameStarted,
+  setClassicView,
+  startNewGame,
+} from "../game/xp.js";
+
+const startScreen = document.querySelector("[data-start-screen]");
+const continueButton = document.querySelector("[data-continue-game]");
+const gameHUD = document.querySelector("[data-game-hud]");
+const gameContent = document.querySelector("[data-game-content]");
+const classicResume = document.querySelector("[data-classic-resume]");
+const classicControls = document.querySelector("[data-classic-controls]");
+
+function appendElement(parent, tagName, text, className = "") {
+  const element = document.createElement(tagName);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+function appendList(parent, items) {
+  const list = document.createElement("ul");
+  for (const item of items) appendElement(list, "li", item);
+  parent.append(list);
+}
+
+function renderCharacter() {
+  const character = document.querySelector("[data-classic-character]");
+  character.replaceChildren();
+  appendElement(character, "h3", profile.name);
+  appendElement(character, "p", profile.tagline, "resume-tagline");
+  for (const sentence of profile.about) appendElement(character, "p", sentence);
+
+  appendElement(character, "h3", "Currently");
+  appendElement(character, "p", profile.currently);
+
+  appendElement(character, "h3", "Education");
+  appendElement(
+    character,
+    "p",
+    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
+  );
+
+  appendElement(character, "h3", "Interests");
+  appendElement(character, "p", profile.interests);
+  appendElement(character, "h3", "Fun facts");
+ 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `storage.js`
+
+**Input:**
+
+- endLine: `140`
+- filePath: `e:\z\amahala\js\game\storage.js`
+- startLine: `1`
+
+**Result:**
+
+```
+const STORAGE_VERSION = 1;
+const STORAGE_KEY = `amahala-player-one-v${STORAGE_VERSION}`;
+let memoryState = null;
+
+export function loadGameState() {
+  try {
+    const savedValue = window.localStorage.getItem(STORAGE_KEY);
+    if (!savedValue) return memoryState ? { ...memoryState } : null;
+
+    const savedState = JSON.parse(savedValue);
+    if (savedState.version !== STORAGE_VERSION) return null;
+
+    memoryState = savedState;
+    return { ...savedState };
+  } catch {
+    return memoryState ? { ...memoryState } : null;
+  }
+}
+
+export function saveGameState(state) {
+  memoryState = { ...state, version: STORAGE_VERSION };
+
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryState));
+  } catch {
+    // Keep the in-memory copy so the game still works for this page visit.
+  }
+
+  return { ...memoryState };
+}
+
+export function clearGameState() {
+  memoryState = null;
+
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Clearing the in-memory copy is enough when browser storage is blocked.
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `xp.js`
+
+**Input:**
+
+- endLine: `280`
+- filePath: `e:\z\amahala\js\game\xp.js`
+- startLine: `1`
+
+**Result:**
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+
+const DEFAULT_STATE = {
+  xp: 0,
+  achievements: 0,
+  achievementTotal: 0,
+  classicView: false,
+  firstVisitAwarded: false,
+  started: false,
+  unlockedEverything: false,
+};
+
+const savedStateOnLoad = loadGameState();
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+state.achievements = Number.isFinite(state.achievements)
+  ? Math.max(0, state.achievements)
+  : 0;
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+  ? Math.max(0, state.achievementTotal)
+  : 0;
+
+export function hasSavedProgressOnLoad() {
+  return savedStateOnLoad !== null;
+}
+
+export function getGameState() {
+  return { ...state };
+}
+
+export function getXPProgress() {
+  let level = 1;
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+    level = index + 1;
+  }
+
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+  const progress = level === LEVEL_THRESHOLDS.length
+    ? 100
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+
+  return {
+    level,
+    xp: state.xp,
+    currentLevelXP,
+    nextLevelXP,
+    progress: Math.max(0, Math.min(100, progress)),
+    achievements: state.achievements,
+    achievementTotal: state.achievementTotal,
+  };
+}
+
+function saveState() {
+  saveGameState(state);
+}
+
+function dispatchXPChange(amount, reason) {
+  window.dispatchEvent(
+    new CustomEvent("xp:change", {
+      detail: { ...getXPProgress(), amount, reason },
+    }),
+  );
+}
+
+export function addXP(amount, reason = "") {
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+
+  const previousXP = state.xp;
+  const requestedXP = Math.flo
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `game.css`
+
+**Input:**
+
+- endLine: `280`
+- filePath: `e:\z\amahala\css\game.css`
+- startLine: `1`
+
+**Result:**
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.game-hud {
+  position: sticky;
+  z-index: 9;
+  top: 4.5rem;
+  display: grid;
+  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(15 18 32 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.game-hud[hidden],
+.game-sections[hidden],
+.classic-resume[hidden],
+.classic-controls[hidden] {
+  display: none;
+}
+
+.hud-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud-avatar {
+  display: grid;
+  width: 2rem;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-level {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.25rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.hud-xp {
+  display: flex;
+  min-width: 7rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xp-track {
+  flex: 1;
+}
+
+.xp-fill {
+  display: block;
+  transition: width 350ms ease;
+}
+
+.xp-readout {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.hud-achievements {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-achievements span {
+  margin-left: 0.25rem;
+  color: var(--color-neon-green);
+}
+
+.hud-actions {
+  display: flex;
+  grid-column: 1;
+  justify
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file"><details>
+<summary>Tool use: **read_file**</summary>
+
+Read `about.css`
+
+**Input:**
+
+- endLine: `240`
+- filePath: `e:\z\amahala\css\pages\about.css`
+- startLine: `1`
+
+**Result:**
+
+```
+.resume-section {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.about-page {
+  padding-block: 2rem 5rem;
+}
+
+.about-heading {
+  margin-bottom: 2rem;
+}
+
+.about-heading .eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+.about-heading h1 {
+  margin-bottom: 0;
+  color: var(--color-cyan);
+  font-size: 2.5rem;
+}
+
+.game-sections {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.game-sections[hidden] {
+  display: none;
+}
+
+.game-section {
+  display: grid;
+  min-height: 8rem;
+  padding: 1.25rem;
+  align-content: start;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.35rem;
+  background: rgb(15 18 32 / 62%);
+}
+
+.game-section h2,
+.resume-section h2 {
+  margin: 0;
+  color: var(--color-cyan);
+  font-size: 1.25rem;
+}
+
+.classic-controls {
+  margin-bottom: 1rem;
+}
+
+.classic-resume {
+  display: grid;
+}
+
+.resume-section h2 {
+  font-family: var(--font-mono);
+}
+
+.resume-content {
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.resume-content p {
+  color: var(--color-muted);
+}
+
+.resume-content h3 {
+  margin-block: 1.25rem 0.5rem;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.resume-content ul {
+  margin-block: 0.5rem 1rem;
+  padding-left: 1.25rem;
+  color: var(--color-muted);
+}
+
+.resume-content a {
+  color: var(--color-cyan);
+}
+
+.resume-content .resume-links {
+  display: flex;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  list-style: none;
+}
+
+.resume-content .resume-links a {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+}
+
+.classic-view .game-hud {
+  display: none;
+}
+
+.classic-view .game-sections {
+  display: none;
+}
+
+.classic-view .classic-resume {
+  display: grid;
+}
+
+@media (min-width: 48rem) {
+  .resume-section {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .game-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-heading 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The existing skills contain three languages, five areas, and three tools, but no class title, skill ranks, or evidence links. I’ll add a tree array using only those recorded skills and project IDs, mark the class title as TODO, and use its game ranks for the requested stat bars rather than claiming real-world proficiency scores.
+
+I’m adding the missing data fields now: a visible TODO for your class title and a tree with explicit parents and project evidence. Tree levels are game progression ranks, not assessments of your real-world ability; roots start at level 1 and children unlock through their recorded prerequisites.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **profile.js**</summary>
+
+@@ lines 1-31 @@
+
+```
+export const profile = {
+  name: "Maharram Verdiyev",
+  classTitle: "[TODO: Choose your class title.]",
+  tagline: "pulsuzlara ver",
+  about: [
+    "I'm Maharram Verdiyev, a guy trying to survive in Binaqadi while working towards his future—and yes, you're currently on his profile...",
+    "[TODO: Add another sentence about yourself.]",
+    "[TODO: Add another sentence about yourself.]",
+  ],
+  callToAction: "Click for a free → ||HUG||",
+  currently:
+    "Currently, I'm working alongside my cousin to develop and improve 8008gear, a computer hardware retail brand, while focusing on my academic life and pursuing my growth in the field of cybersecurity.",
+  education: {
+    institution: "ADA University",
+    program: "BSM'30 program",
+    status: "Currently pursuing undergraduate studies",
+    years: "[TODO: Add study years.]",
+  },
+  interests:
+    "In my free time, I enjoy watching movies, listening to music, and playing video games. When I'm free from any kind of pressure, especially academic pressure, I prefer spending my time reading books.",
+  funFacts: [
+    "[TODO: Add a fun fact.]",
+    "[TODO: Add a fun fact.]",
+    "[TODO: Add a fun fact.]",
+  ],
+  links: {
+    github: "https://github.com/meqione",
+    linkedin: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
+  },
+};
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **skills.js**</summary>
+
+@@ lines 1-174 @@
+
+```
+export const skills = {
+  languages: [
+    { name: "Azerbaijani", level: "C2" },
+    { name: "English", level: "B2" },
+    { name: "Turkish", level: "B1" },
+  ],
+  areas: [
+    "Pursuing growth in cybersecurity",
+    "Building NOT, AND, and OR logic gates",
+    "Programming LEGO Mindstorms EV3 with MakeCode (JavaScript)",
+    "Dance instruction; qualified to teach dance classes as a professional dancer",
+    "Editing and camerawork",
+  ],
+  tools: ["DaVinci Resolve", "iPhone 16 Pro", "MakeCode (JavaScript)"],
+  // Tree levels are game progression ranks, not self-assessed proficiency.
+  tree: [
+    {
+      id: "cybersecurity-focus",
+      label: "Pursuing growth in cybersecurity",
+      level: 1,
+      category: "Current focus",
+      requires: [],
+      evidence: [],
+    },
+    {
+      id: "logic-building",
+      label: "Building NOT, AND, and OR logic gates",
+      level: 1,
+      category: "Digital logic",
+      requires: [],
+      evidence: [
+        {
+          projectId: "logic-gates",
+          detail: "Constructed three logic gates in the laboratory.",
+        },
+      ],
+    },
+    {
+      id: "logic-not",
+      label: "NOT gate",
+      level: 2,
+      category: "Digital logic",
+      requires: ["logic-building"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Built a NOT gate." },
+      ],
+    },
+    {
+      id: "logic-and",
+      label: "AND gate",
+      level: 2,
+      category: "Digital logic",
+      requires: ["logic-building"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Built an AND gate." },
+      ],
+    },
+    {
+      id: "logic-or",
+      label: "OR gate",
+      level: 2,
+      category: "Digital logic",
+      requires: ["logic-building"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Built an OR gate." },
+      ],
+    },
+    {
+      id: "binary-processing",
+      label: "Processing binary inputs and producing outputs",
+      level: 3,
+      category: "Digital logic",
+      requires: ["logic-not", "logic-and", "logic-or"],
+      evidence: [
+        {
+          projectId: "logic-gates",
+          detail: "Learned how gates process binary inputs and produce outputs.",
+        },
+      ],
+    },
+    {
+      id: "robotics-programming",
+      label: "Programming LEGO Mindstorms EV3 with MakeCode (JavaScript)",
+      level: 1,
+      category: "Robotics",
+      requires: [],
+      evidence: [
+        {
+          projectId: "robotics",
+          detail: "Programmed a LEGO Mindstorms EV3 robot in MakeCode.",
+        },
+      ],
+    },
+    {
+      id: "black-tape-line",
+      label: "Following a black-tape line",
+      level: 2,
+      category: "Robotics",
+      requires: ["robotics-programming"],
+      evidence: [
+        {
+          projectId: "robotics",
+          detail: "Programmed the robot to follow a black-tape line.",
+        },
+      ],
+    },
+    {
+      id: "predefined-paths",
+      label: "Following two predefined paths",
+      level: 3,
+      category: "Robotics",
+      requires: ["black-tape-line"],
+      evidence: [
+        {
+          projectId: "robotics",
+          detail: "The paths were a rectangle and a complex path.",
+        },
+      ],
+    },
+    {
+      id: "dance-instruction",
+      label: "Dance instruction; qualified to teach dance classes as a professional dancer",
+      level: 1,
+      category: "Teaching",
+      requires: [],
+      evidence: [],
+    },
+    {
+      id: "dance-classes",
+      label: "Teaching dance classes",
+      level: 2,
+      category: "Teaching",
+      requires: ["dance-instruction"],
+      evidence: [],
+    },
+    {
+      id: "editing-camera",
+      label: "Editing and camerawork",
+      level: 1,
+      category: "Media",
+      requires: [],
+      evidence: [
+        { projectId: "logic-gates", detail: "Role: Editor & Cameraman." },
+        { projectId: "hour-of-code", detail: "Role: Editor & Cameraman & Educator." },
+        { projectId: "robotics", detail: "Role: Editor & Cameraman." },
+      ],
+    },
+    {
+      id: "video-editing",
+      label: "Editing",
+      level: 2,
+      category: "Media",
+      requires: ["editing-camera"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Role: Editor." },
+        { projectId: "hour-of-code", detail: "Role: Editor." },
+        { projectId: "robotics", detail: "Role: Editor." },
+      ],
+    },
+    {
+      id: "camerawork",
+      label: "Camerawork",
+      level: 2,
+      category: "Media",
+      requires: ["editing-camera"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Role: Cameraman." },
+        { projectId: "hour-of-code", detail: "Role: Cameraman." },
+        { projectId: "robotics", detail: "Role: Cameraman." },
+      ],
+    },
+  ],
+};
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/data/profile.js', 'js/data/skills.js'\); foreach \($file in $fil...`
+
+Run the immediate syntax check on the new class-title field and skill-tree data before building the renderer.
+
+```bash
+$files = @('js/data/profile.js', 'js/data/skills.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: profile and skill-tree data parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: profile and skill-tree data parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Starting: *Build character card and tree* (3/4)
+
+- [x] Inspect character and skill data
+- [x] Define skill tree data
+- [ ] Build character card and tree _(in progress)_
+- [ ] Validate unlock and panel flows
+
+**Result:**
+
+```
+Successfully wrote todo list
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The new tree data now links evidence to the supplied project IDs, with `[TODO]` evidence where you haven’t provided a related project. Next I’m adding persisted skill IDs to the existing game state so unlocking a node survives reloads without a second, conflicting storage format.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **xp.js**</summary>
+
+@@ lines 1-167 @@
+
+```
+import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+
+export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
+
+const DEFAULT_STATE = {
+  xp: 0,
+  achievements: 0,
+  achievementTotal: 0,
+  classicView: false,
+  firstVisitAwarded: false,
+  started: false,
+  unlockedEverything: false,
+  unlockedSkills: [],
+};
+
+const savedStateOnLoad = loadGameState();
+let state = { ...DEFAULT_STATE, ...(savedStateOnLoad ?? {}) };
+state.xp = Number.isFinite(state.xp) ? Math.max(0, state.xp) : 0;
+state.achievements = Number.isFinite(state.achievements)
+  ? Math.max(0, state.achievements)
+  : 0;
+state.achievementTotal = Number.isFinite(state.achievementTotal)
+  ? Math.max(0, state.achievementTotal)
+  : 0;
+state.unlockedSkills = Array.isArray(state.unlockedSkills)
+  ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
+  : [];
+
+export function hasSavedProgressOnLoad() {
+  return savedStateOnLoad !== null;
+}
+
+export function getGameState() {
+  return { ...state };
+}
+
+export function getUnlockedSkillIds() {
+  return [...state.unlockedSkills];
+}
+
+export function unlockSkill(skillId) {
+  if (typeof skillId !== "string" || state.unlockedSkills.includes(skillId)) {
+    return false;
+  }
+
+  state.unlockedSkills.push(skillId);
+  saveState();
+  window.dispatchEvent(
+    new CustomEvent("skill:unlocked", { detail: { skillId } }),
+  );
+  return true;
+}
+
+export function getXPProgress() {
+  let level = 1;
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+    if (state.xp < LEVEL_THRESHOLDS[index]) break;
+    level = index + 1;
+  }
+
+  const currentLevelXP = LEVEL_THRESHOLDS[level - 1];
+  const nextLevelXP = LEVEL_THRESHOLDS[level] ?? LEVEL_THRESHOLDS.at(-1);
+  const progress = level === LEVEL_THRESHOLDS.length
+    ? 100
+    : ((state.xp - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+
+  return {
+    level,
+    xp: state.xp,
+    currentLevelXP,
+    nextLevelXP,
+    progress: Math.max(0, Math.min(100, progress)),
+    achievements: state.achievements,
+    achievementTotal: state.achievementTotal,
+  };
+}
+
+function saveState() {
+  saveGameState(state);
+}
+
+function dispatchXPChange(amount, reason) {
+  window.dispatchEvent(
+    new CustomEvent("xp:change", {
+      detail: { ...getXPProgress(), amount, reason },
+    }),
+  );
+}
+
+export function addXP(amount, reason = "") {
+  if (!Number.isFinite(amount) || amount <= 0) return state.xp;
+
+  const previousXP = state.xp;
+  const requestedXP = Math.floor(amount);
+  const maximumXP = LEVEL_THRESHOLDS.at(-1);
+  state.xp = Math.min(maximumXP, state.xp + requestedXP);
+  const gainedXP = state.xp - previousXP;
+  if (gainedXP === 0) return state.xp;
+
+  saveState();
+  dispatchXPChange(gainedXP, reason);
+
+  for (let index = 1; index < LEVEL_THRESHOLDS.length; index += 1) {
+    const threshold = LEVEL_THRESHOLDS[index];
+    if (previousXP < threshold && state.xp >= threshold) {
+      window.dispatchEvent(
+        new CustomEvent("level:up", {
+          detail: { level: index + 1, xp: state.xp, reason },
+        }),
+      );
+    }
+  }
+
+  return state.xp;
+}
+
+export function awardFirstVisitXP() {
+  if (state.firstVisitAwarded) return false;
+  state.firstVisitAwarded = true;
+  saveState();
+  addXP(10, "First visit");
+  return true;
+}
+
+export function setClassicView(enabled) {
+  state.classicView = Boolean(enabled);
+  saveState();
+  window.dispatchEvent(
+    new CustomEvent("game:viewchange", { detail: { classicView: state.classicView } }),
+  );
+}
+
+export function markGameStarted() {
+  state.started = true;
+  saveState();
+}
+
+function resetState({ awardWelcomeXP }) {
+  clearGameState();
+  state = {
+    ...DEFAULT_STATE,
+    started: true,
+    firstVisitAwarded: !awardWelcomeXP,
+  };
+  saveState();
+  dispatchXPChange(0, "Progress reset");
+  if (awardWelcomeXP) awardFirstVisitXP();
+}
+
+export function startNewGame() {
+  resetState({ awardWelcomeXP: true });
+}
+
+export function resetProgress() {
+  resetState({ awardWelcomeXP: false });
+}
+
+export function unlockEverything() {
+  const remainingXP = LEVEL_THRESHOLDS.at(-1) - state.xp;
+  if (remainingXP > 0) addXP(remainingXP, "Unlock everything");
+
+  state.achievements = state.achievementTotal;
+  state.unlockedEverything = true;
+  saveState();
+  window.dispatchEvent(new CustomEvent("game:unlocked"));
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `Get-Content -Raw 'js/game/xp.js' | node --input-type=module --check; if \($LAS...`
+
+Run the immediate syntax check after adding skill IDs to XP state persistence.
+
+```bash
+Get-Content -Raw 'js/game/xp.js' | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw 'xp.js syntax check failed' }; Write-Output 'Passed: xp.js parses with persisted skill unlock support.'
+```
+
+**Result:**
+
+```
+Passed: xp.js parses with persisted skill unlock support.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The persisted unlock API is ready. I’m adding the Character card and the tree renderer now: roots start open, child buttons show their prerequisite hints, successful unlocks save the node and award 15 XP, and the details panel links evidence back to the matching project card.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.html**</summary>
+
+@@ lines 1-180 @@
+
+```
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07080d">
+    <meta name="description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:title" content="Maharram Verdiyev | About">
+    <meta property="og:description" content="About Maharram Verdiyev. [TODO: Add a concise description of your interactive resume.]">
+    <meta property="og:type" content="website">
+    <title>Maharram Verdiyev | About</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1220'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='%2300e5ff'%3EMV%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/pages/about.css">
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/pages/about.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header" data-open="false">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="Maharram Verdiyev home">
+          <span class="brand-mark" aria-hidden="true">MV</span>
+          <span class="brand-name">Maharram Verdiyev</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+        </button>
+        <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+          <ul>
+            <li><a href="index.html" data-page="index.html">Home</a></li>
+            <li><a href="about.html" data-page="about.html">About</a></li>
+            <li><a href="projects.html" data-page="projects.html">Projects</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <aside class="game-hud" aria-label="Player status" data-game-hud>
+      <div class="hud-player">
+        <span class="hud-avatar" aria-hidden="true" data-player-initials></span>
+        <span class="hud-name" data-player-name></span>
+        <span class="hud-level" data-level-label>LV 1</span>
+      </div>
+      <div class="hud-xp">
+        <div class="xp-track" role="progressbar" aria-label="Experience points" aria-valuemin="0" aria-valuemax="550" aria-valuenow="0" data-xp-bar>
+          <span class="xp-fill" data-xp-fill></span>
+        </div>
+        <span class="xp-readout" data-xp-readout>0 / 40 XP</span>
+      </div>
+      <p class="hud-achievements">Achievements <span data-achievement-count>0 / 0</span></p>
+      <div class="hud-actions">
+        <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
+        <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+        <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+      </div>
+    </aside>
+    <main class="container page-content about-page" id="main-content">
+      <header class="about-heading">
+        <p class="eyebrow">PLAYER ONE</p>
+        <h1>PLAYER ONE</h1>
+      </header>
+      <div class="classic-controls" data-classic-controls hidden>
+        <button class="button button-secondary" type="button" data-return-to-game>Return to game view</button>
+      </div>
+      <div class="game-sections" data-game-content>
+        <section class="game-section" aria-labelledby="character-heading">
+          <h2 id="character-heading">Character</h2>
+          <article class="character-card game-panel" data-character-card>
+            <div class="character-intro">
+              <figure class="character-portrait">
+                <img class="character-photo" src="assets/images/profile/me.jpg" alt="" data-character-photo>
+                <div class="character-avatar" data-character-avatar hidden>
+                  <span data-character-initials aria-hidden="true"></span>
+                  <small>[TODO: Add assets/images/profile/me.jpg.]</small>
+                </div>
+              </figure>
+              <div class="character-identity">
+                <p class="eyebrow">CLASS</p>
+                <p class="character-class" data-class-title></p>
+                <h3 data-character-name></h3>
+                <p class="character-bio" data-character-bio></p>
+              </div>
+            </div>
+            <div class="character-stats">
+              <h3>Stats</h3>
+              <ul class="stat-list" data-character-stats></ul>
+            </div>
+            <div class="character-loadout">
+              <div>
+                <h3>Languages</h3>
+                <ul class="character-pills" data-character-languages></ul>
+              </div>
+              <div>
+                <h3>Equipped tools</h3>
+                <ul class="character-pills" data-character-tools></ul>
+              </div>
+            </div>
+          </article>
+        </section>
+        <section class="game-section skill-tree-section" aria-labelledby="skill-tree-heading">
+          <h2 id="skill-tree-heading">Skill Tree</h2>
+          <div class="skill-tree-layout" data-skill-tree-layout>
+            <div class="skill-graph" role="group" aria-label="Skill tree nodes" data-skill-graph></div>
+            <aside class="skill-detail-panel" aria-labelledby="skill-detail-title" data-skill-panel hidden tabindex="-1">
+              <div class="skill-panel-heading">
+                <div>
+                  <p class="eyebrow">SKILL NODE</p>
+                  <h3 id="skill-detail-title" data-skill-panel-title></h3>
+                </div>
+                <button class="skill-panel-close" type="button" aria-label="Close skill details" data-skill-panel-close>&times;</button>
+              </div>
+              <p class="skill-panel-level" data-skill-panel-level></p>
+              <h4>Evidence</h4>
+              <ul class="skill-evidence" data-skill-panel-evidence></ul>
+            </aside>
+          </div>
+        </section>
+        <section class="game-section" aria-labelledby="quest-log-heading">
+          <h2 id="quest-log-heading">Quest Log</h2>
+        </section>
+        <section class="game-section" aria-labelledby="achievements-heading">
+          <h2 id="achievements-heading">Achievements</h2>
+        </section>
+        <section class="game-section" aria-labelledby="boss-fight-heading">
+          <h2 id="boss-fight-heading">Boss Fight</h2>
+        </section>
+      </div>
+      <div class="classic-resume" data-classic-resume hidden>
+        <section class="resume-section" aria-labelledby="classic-character-heading">
+          <h2 id="classic-character-heading">Character</h2>
+          <div class="resume-content" data-classic-character></div>
+        </section>
+        <section class="resume-section" aria-labelledby="classic-skills-heading">
+          <h2 id="classic-skills-heading">Skill Tree</h2>
+          <div class="resume-content" data-classic-skills></div>
+        </section>
+        <section class="resume-section" aria-labelledby="classic-quests-heading">
+          <h2 id="classic-quests-heading">Quest Log</h2>
+          <div class="resume-content" data-classic-quests></div>
+        </section>
+      </div>
+    </main>
+    <dialog class="start-screen" aria-labelledby="start-screen-title" data-start-screen>
+      <div class="start-screen-content">
+        <p class="eyebrow">PORTFOLIO RPG</p>
+        <h2 id="start-screen-title">PLAYER ONE</h2>
+        <div class="start-screen-actions">
+          <button class="button" type="button" data-new-game>New game</button>
+          <button class="button button-secondary" type="button" data-continue-game hidden>Continue</button>
+          <button class="start-classic" type="button" data-start-classic>Classic view</button>
+        </div>
+      </div>
+    </dialog>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="copyright">&copy; <span id="current-year">2026</span> Maharram Verdiyev.</p>
+        <p class="footer-note">Built with HTML, CSS, JS and AI assistance</p>
+        <ul class="social-links" aria-label="Social links">
+          <li>
+            <a href="https://github.com/meqione/amahala" aria-label="GitHub repository">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.28-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://az.linkedin.com/in/maharram-verdiyev-018414382" aria-label="LinkedIn profile">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.7H4.96V9.12h2.97v9.58ZM6.45 7.81a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12.25 10.89h-2.96v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.44V9.12h2.84v1.31h.04c.39-.75 1.36-1.55 2.8-1.55 3 0 3.58 1.97 3.58 4.53v5.29Z"/></svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.js**</summary>
+
+@@ lines 1-247 @@
+
+```
+import { profile } from "../data/profile.js";
+import { skills } from "../data/skills.js";
+import { quests } from "../data/quests.js";
+import { initHUD } from "../game/hud.js";
+import { initSkillTree } from "../game/skilltree.js";
+import {
+  awardFirstVisitXP,
+  getGameState,
+  hasSavedProgressOnLoad,
+  markGameStarted,
+  setClassicView,
+  startNewGame,
+} from "../game/xp.js";
+
+const startScreen = document.querySelector("[data-start-screen]");
+const continueButton = document.querySelector("[data-continue-game]");
+const gameHUD = document.querySelector("[data-game-hud]");
+const gameContent = document.querySelector("[data-game-content]");
+const classicResume = document.querySelector("[data-classic-resume]");
+const classicControls = document.querySelector("[data-classic-controls]");
+
+function appendElement(parent, tagName, text, className = "") {
+  const element = document.createElement(tagName);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+function appendList(parent, items) {
+  const list = document.createElement("ul");
+  for (const item of items) appendElement(list, "li", item);
+  parent.append(list);
+}
+
+function renderCharacter() {
+  const character = document.querySelector("[data-classic-character]");
+  character.replaceChildren();
+  appendElement(character, "h3", profile.name);
+  appendElement(character, "p", profile.tagline, "resume-tagline");
+  for (const sentence of profile.about) appendElement(character, "p", sentence);
+
+  appendElement(character, "h3", "Currently");
+  appendElement(character, "p", profile.currently);
+
+  appendElement(character, "h3", "Education");
+  appendElement(
+    character,
+    "p",
+    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
+  );
+
+  appendElement(character, "h3", "Interests");
+  appendElement(character, "p", profile.interests);
+  appendElement(character, "h3", "Fun facts");
+  appendList(character, profile.funFacts);
+
+  const links = document.createElement("ul");
+  links.className = "resume-links";
+  for (const [label, url] of Object.entries(profile.links)) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = label === "github" ? "GitHub" : "LinkedIn";
+    item.append(link);
+    links.append(item);
+  }
+  character.append(links);
+}
+
+function renderSkills() {
+  const skillContent = document.querySelector("[data-classic-skills]");
+  skillContent.replaceChildren();
+
+  appendElement(skillContent, "h3", "Languages");
+  appendList(skillContent, skills.languages.map(({ name, level }) => `${name} ${level}`));
+  appendElement(skillContent, "h3", "Areas");
+  appendList(skillContent, skills.areas);
+  appendElement(skillContent, "h3", "Tools");
+  appendList(skillContent, skills.tools);
+}
+
+function renderQuests() {
+  const questContent = document.querySelector("[data-classic-quests]");
+  questContent.replaceChildren();
+
+  for (const quest of quests) {
+    appendElement(questContent, "h3", quest.title);
+    appendElement(questContent, "p", quest.period, "quest-period");
+    appendElement(questContent, "p", quest.description);
+    appendElement(questContent, "p", quest.learned);
+  }
+}
+
+function renderClassicResume() {
+  renderCharacter();
+  renderSkills();
+  renderQuests();
+}
+
+function getInitials(name) {
+  return name
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function renderCharacterCard() {
+  document.querySelector("[data-class-title]").textContent = profile.classTitle;
+  document.querySelector("[data-character-name]").textContent = profile.name;
+  document.querySelector("[data-character-bio]").textContent =
+    profile.about.find((sentence) => !sentence.startsWith("[TODO:")) ??
+    "[TODO: Add a short bio.]";
+
+  const photo = document.querySelector("[data-character-photo]");
+  const avatar = document.querySelector("[data-character-avatar]");
+  photo.alt = `${profile.name} profile photo`;
+  document.querySelector("[data-character-initials]").textContent = getInitials(profile.name);
+
+  function showPhotoFallback() {
+    photo.hidden = true;
+    avatar.hidden = false;
+  }
+
+  photo.addEventListener("error", showPhotoFallback, { once: true });
+  if (photo.complete && photo.naturalWidth === 0) showPhotoFallback();
+
+  const rootSkills = skills.tree.filter((skill) => skill.requires.length === 0).slice(0, 5);
+  const statList = document.querySelector("[data-character-stats]");
+  for (const skill of rootSkills) {
+    const item = document.createElement("li");
+    item.className = "stat-item";
+
+    const labels = document.createElement("div");
+    labels.className = "stat-labels";
+    appendElement(labels, "span", skill.label);
+    appendElement(labels, "span", `LV ${skill.level}/5`);
+
+    const track = document.createElement("div");
+    track.className = "stat-track";
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-label", `${skill.label} game rank`);
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "5");
+    track.setAttribute("aria-valuenow", String(skill.level));
+
+    const fill = document.createElement("span");
+    fill.className = "stat-fill";
+    fill.style.setProperty("--stat-width", `${(skill.level / 5) * 100}%`);
+    track.append(fill);
+    item.append(labels, track);
+    statList.append(item);
+  }
+
+  const languageList = document.querySelector("[data-character-languages]");
+  for (const language of skills.languages) {
+    const pill = document.createElement("li");
+    pill.className = "chip";
+    pill.textContent = `${language.name} ${language.level}`;
+    languageList.append(pill);
+  }
+
+  const toolList = document.querySelector("[data-character-tools]");
+  for (const tool of skills.tools) {
+    const chip = document.createElement("li");
+    chip.className = "chip";
+    chip.textContent = tool;
+    toolList.append(chip);
+  }
+
+  const statsContainer = document.querySelector(".character-stats");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+    statsContainer.classList.add("is-visible");
+  } else {
+    const statsObserver = new IntersectionObserver(
+      (entries, observer) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          statsContainer.classList.add("is-visible");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    statsObserver.observe(statsContainer);
+  }
+}
+
+function applyViewMode(classicView) {
+  document.body.classList.toggle("classic-view", classicView);
+  gameHUD.hidden = classicView;
+  gameContent.hidden = classicView;
+  classicResume.hidden = !classicView;
+  classicControls.hidden = !classicView;
+  if (classicView) renderClassicResume();
+}
+
+renderCharacterCard();
+initSkillTree();
+initHUD();
+
+const savedProgressExists = hasSavedProgressOnLoad();
+const initialState = getGameState();
+if (initialState.classicView) {
+  applyViewMode(true);
+  awardFirstVisitXP();
+} else {
+  continueButton.hidden = !savedProgressExists;
+  startScreen.showModal();
+}
+
+window.addEventListener("game:viewchange", (event) => {
+  applyViewMode(event.detail.classicView);
+});
+
+document.querySelector("[data-new-game]").addEventListener("click", () => {
+  startNewGame();
+  markGameStarted();
+  setClassicView(false);
+  applyViewMode(false);
+  startScreen.close();
+  awardFirstVisitXP();
+});
+
+continueButton.addEventListener("click", () => {
+  markGameStarted();
+  setClassicView(false);
+  applyViewMode(false);
+  startScreen.close();
+  awardFirstVisitXP();
+});
+
+document.querySelector("[data-start-classic]").addEventListener("click", () => {
+  setClassicView(true);
+  applyViewMode(true);
+  startScreen.close();
+  awardFirstVisitXP();
+});
+
+document.querySelector("[data-return-to-game]").addEventListener("click", () => {
+  markGameStarted();
+  setClassicView(false);
+  applyViewMode(false);
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **skilltree.js**</summary>
+
+@@ lines 1-1 @@
+
+```
+import { skills } from "../data/skills.js";
+import { projects } from "../data/projects.js";
+import { addXP, getUnlockedSkillIds, unlockSkill } from "./xp.js";
+import { showToast } from "./toast.js";
+
+const graph = document.querySelector("[data-skill-graph]");
+const layout = document.querySelector("[data-skill-tree-layout]");
+const panel = document.querySelector("[data-skill-panel]");
+const nodeById = new Map(skills.tree.map((node) => [node.id, node]));
+const projectById = new Map(projects.map((project) => [project.id, project]));
+const roots = skills.tree.filter((node) => node.requires.length === 0);
+const unlockedIds = new Set([
+  ...roots.map((node) => node.id),
+  ...getUnlockedSkillIds(),
+]);
+const nodeButtons = new Map();
+const branches = [];
+let lastFocusedNode = null;
+
+function createLockIcon() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("skill-lock-icon");
+
+  const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  body.setAttribute("x", "3.5");
+  body.setAttribute("y", "8");
+  body.setAttribute("width", "13");
+  body.setAttribute("height", "9");
+  body.setAttribute("rx", "1.5");
+
+  const shackle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shackle.setAttribute("d", "M6 8V5.8a4 4 0 0 1 8 0V8");
+  icon.append(body, shackle);
+  return icon;
+}
+
+function getChildren(parentId) {
+  return skills.tree.filter((node) => node.requires.includes(parentId));
+}
+
+function createNodeButton(node) {
+  const button = document.createElement("button");
+  button.className = "skill-node";
+  button.type = "button";
+  button.dataset.skillId = node.id;
+  button.addEventListener("click", () => activateNode(node, button));
+  nodeButtons.set(node.id, button);
+  updateNodeButton(node, button);
+  return button;
+}
+
+function createNodeGroup(node, branch) {
+  const group = document.createElement("div");
+  group.className = "skill-node-group";
+  group.append(createNodeButton(node));
+
+  const children = getChildren(node.id);
+  if (children.length > 0) {
+    const childList = document.createElement("div");
+    childList.className = "skill-node-children";
+    for (const child of children) {
+      childList.append(createNodeGroup(child, branch));
+    }
+    group.append(childList);
+  }
+
+  return group;
+}
+
+function createBranch(root) {
+  const branch = document.createElement("section");
+  branch.className = "skill-branch";
+  branch.setAttribute("aria-label", `${root.category} skill branch`);
+
+  const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  lines.classList.add("skill-branch-lines");
+  lines.setAttribute("aria-hidden", "true");
+
+  const content = document.createElement("div");
+  content.className = "skill-branch-content";
+  const category = document.createElement("p");
+  category.className = "skill-branch-category";
+  category.textContent = root.category;
+  content.append(category, createNodeGroup(root, branch));
+  branch.append(lines, content);
+  branches.push(branch);
+  return branch;
+}
+
+function updateNodeButton(node, button) {
+  const isUnlocked = unlockedIds.has(node.id);
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  const parentLabels = node.requires.map(
+    (parentId) => nodeById.get(parentId)?.label ?? parentId,
+  );
+  const requirement = parentLabels.length > 0
+    ? `Requires: ${parentLabels.join(", ")}.`
+    : "Root skill.";
+
+  button.classList.toggle("is-unlocked", isUnlocked);
+  button.classList.toggle("is-locked", !isUnlocked);
+  button.setAttribute("aria-disabled", String(!isUnlocked && !parentsUnlocked));
+  button.setAttribute(
+    "aria-label",
+    `${node.label}, level ${node.level} of 5. ${isUnlocked ? "Unlocked." : requirement}`,
+  );
+  button.replaceChildren();
+
+  const top = document.createElement("span");
+  top.className = "skill-node-topline";
+  if (!isUnlocked) top.append(createLockIcon());
+
+  const level = document.createElement("span");
+  level.className = "skill-node-level";
+  level.textContent = `LV ${node.level}`;
+  top.append(level);
+
+  const label = document.createElement("span");
+  label.className = "skill-node-label";
+  label.textContent = node.label;
+  button.append(top, label);
+
+  if (!isUnlocked) {
+    const hint = document.createElement("span");
+    hint.className = "skill-node-hint";
+    hint.textContent = parentsUnlocked ? `Ready to unlock. ${requirement}` : requirement;
+    button.append(hint);
+  }
+}
+
+function updateNodeButtons() {
+  for (const node of skills.tree) {
+    const button = nodeButtons.get(node.id);
+    if (button) updateNodeButton(node, button);
+  }
+}
+
+function drawConnections() {
+  for (const branch of branches) {
+    const bounds = branch.getBoundingClientRect();
+    if (bounds.width === 0 || bounds.height === 0) continue;
+
+    const svg = branch.querySelector(".skill-branch-lines");
+    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    svg.replaceChildren();
+
+    for (const node of skills.tree) {
+      const childButton = nodeButtons.get(node.id);
+      if (!childButton || !branch.contains(childButton)) continue;
+
+      for (const parentId of node.requires) {
+        const parentButton = nodeButtons.get(parentId);
+        if (!parentButton || !branch.contains(parentButton)) continue;
+
+        const parentBounds = parentButton.getBoundingClientRect();
+        const childBounds = childButton.getBoundingClientRect();
+        const x1 = parentBounds.left + parentBounds.width / 2 - bounds.left;
+        const y1 = parentBounds.bottom - bounds.top;
+        const x2 = childBounds.left + childBounds.width / 2 - bounds.left;
+        const y2 = childBounds.top - bounds.top;
+        const middleY = y1 + (y2 - y1) / 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${middleY}, ${x2} ${middleY}, ${x2} ${y2}`);
+        path.classList.add("skill-connection");
+        if (unlockedIds.has(parentId) && unlockedIds.has(node.id)) {
+          path.classList.add("is-lit");
+        }
+        svg.append(path);
+      }
+    }
+  }
+}
+
+function scheduleConnectionDraw() {
+  window.requestAnimationFrame(drawConnections);
+}
+
+function renderEvidence(node) {
+  const evidenceList = document.querySelector("[data-skill-panel-evidence]");
+  evidenceList.replaceChildren();
+
+  if (node.evidence.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "[TODO: Add project evidence.]";
+    evidenceList.append(item);
+    return;
+  }
+
+  for (const evidence of node.evidence) {
+    const item = document.createElement("li");
+    if (!evidence.projectId) {
+      item.textContent = evidence.detail ?? "[TODO: Add project evidence.]";
+      evidenceList.append(item);
+      continue;
+    }
+
+    const project = projectById.get(evidence.projectId);
+    const detail = document.createElement("p");
+    detail.textContent = evidence.detail;
+    item.append(detail);
+
+    if (project) {
+      const link = document.createElement("a");
+      link.href = `projects.html#${project.id}`;
+      link.textContent = project.title;
+      item.append(link);
+    } else {
+      const missing = document.createElement("p");
+      missing.textContent = "[TODO: Add a matching project.]";
+      item.append(missing);
+    }
+    evidenceList.append(item);
+  }
+}
+
+function openSkillPanel(node, button) {
+  lastFocusedNode = button;
+  document.querySelector("[data-skill-panel-title]").textContent = node.label;
+  document.querySelector("[data-skill-panel-level]").textContent =
+    `Level ${node.level} of 5 · ${node.category}`;
+  renderEvidence(node);
+  panel.hidden = false;
+  layout.classList.add("has-skill-panel");
+  document.querySelector("[data-skill-panel-close]").focus();
+  scheduleConnectionDraw();
+}
+
+function closeSkillPanel() {
+  panel.hidden = true;
+  layout.classList.remove("has-skill-panel");
+  if (lastFocusedNode?.isConnected) lastFocusedNode.focus();
+  scheduleConnectionDraw();
+}
+
+function activateNode(node, button) {
+  if (unlockedIds.has(node.id)) {
+    openSkillPanel(node, button);
+    return;
+  }
+
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  if (!parentsUnlocked) {
+    const requiredLabels = node.requires
+      .filter((parentId) => !unlockedIds.has(parentId))
+      .map((parentId) => nodeById.get(parentId)?.label ?? parentId);
+    showToast(`Requires: ${requiredLabels.join(", ")}.`, "notice");
+    return;
+  }
+
+  if (!unlockSkill(node.id)) return;
+  addXP(15, `Unlocked ${node.label}`);
+  showToast(`Skill unlocked: ${node.label}`, "achievement");
+  openSkillPanel(node, button);
+}
+
+export function initSkillTree() {
+  if (!graph) return;
+
+  graph.replaceChildren(...roots.map(createBranch));
+  updateNodeButtons();
+  scheduleConnectionDraw();
+
+  document.querySelector("[data-skill-panel-close]").addEventListener("click", closeSkillPanel);
+  window.addEventListener("skill:unlocked", (event) => {
+    unlockedIds.add(event.detail.skillId);
+    updateNodeButtons();
+    scheduleConnectionDraw();
+  });
+
+  window.addEventListener("game:unlocked", () => {
+    for (const node of skills.tree) {
+      if (!unlockedIds.has(node.id)) unlockSkill(node.id);
+    }
+  });
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(scheduleConnectionDraw);
+    resizeObserver.observe(graph);
+  }
+  window.addEventListener("resize", scheduleConnectionDraw, { passive: true });
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **projects.js**</summary>
+
+@@ lines 1-316 @@
+
+```
+import { projects } from "../data/projects.js";
+
+const projectGrid = document.querySelector("[data-project-grid]");
+const filterContainer = document.querySelector("[data-project-filters]");
+const filterStatus = document.querySelector("[data-filter-status]");
+const projectDialog = document.querySelector("[data-project-dialog]");
+const lightboxDialog = document.querySelector("[data-lightbox-dialog]");
+const projectCards = new Map();
+let activeFilter = "all";
+let activeProject = null;
+let returnFocusTarget = null;
+let galleryReturnFocusTarget = null;
+let switchingToLightbox = false;
+
+function isTodo(value) {
+  return typeof value === "string" && value.startsWith("[TODO:");
+}
+
+function hasImageSource(image) {
+  return (
+    Boolean(image?.src) &&
+    !isTodo(image.src) &&
+    !image.src.startsWith("/") &&
+    !/^[a-z][a-z\d+.-]*:/i.test(image.src)
+  );
+}
+
+function createImagePlaceholder(label, className) {
+  const placeholder = document.createElement("div");
+  placeholder.className = className;
+  placeholder.setAttribute("role", "img");
+  placeholder.setAttribute("aria-label", label);
+  placeholder.textContent = label;
+  return placeholder;
+}
+
+function addCover(project) {
+  const cover = document.createElement("figure");
+  cover.className = "project-cover";
+  const imageData = project.images?.[0];
+
+  if (!hasImageSource(imageData)) {
+    cover.append(
+      createImagePlaceholder(
+        imageData?.alt ?? "[TODO: Add a project image.]",
+        "image-placeholder",
+      ),
+    );
+    return cover;
+  }
+
+  const image = document.createElement("img");
+  image.src = imageData.src;
+  image.alt = imageData.alt;
+  image.loading = "lazy";
+  image.addEventListener(
+    "error",
+    () => {
+      cover.replaceChildren(
+        createImagePlaceholder(imageData.alt, "image-placeholder"),
+      );
+    },
+    { once: true },
+  );
+  cover.append(image);
+  return cover;
+}
+
+function createProjectCard(project) {
+  const card = document.createElement("article");
+  card.className = "project-card";
+  card.id = project.id;
+  card.dataset.projectId = project.id;
+  card.append(addCover(project));
+
+  const body = document.createElement("div");
+  body.className = "project-card-body";
+
+  const title = document.createElement("h2");
+  title.textContent = project.title;
+
+  const description = document.createElement("p");
+  description.className = "project-card-description";
+  description.textContent = project.description;
+
+  const tools = document.createElement("ul");
+  tools.className = "project-tools";
+  for (const tool of project.tools) {
+    const item = document.createElement("li");
+    item.className = "chip";
+    item.textContent = tool;
+    tools.append(item);
+  }
+
+  const detailsButton = document.createElement("button");
+  detailsButton.className = "button details-button";
+  detailsButton.type = "button";
+  detailsButton.textContent = "Details";
+  detailsButton.addEventListener("click", () => openProject(project, detailsButton));
+
+  body.append(title, description, tools, detailsButton);
+  card.append(body);
+  projectCards.set(project.id, { card, project });
+  return card;
+}
+
+function setProjectFilter(tag) {
+  activeFilter = tag;
+
+  for (const button of filterContainer.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.filter === tag));
+  }
+
+  let visibleCount = 0;
+  for (const { card, project } of projectCards.values()) {
+    const matches = tag === "all" || project.tools.includes(tag);
+    card.hidden = !matches;
+    if (matches) visibleCount += 1;
+  }
+
+  filterStatus.textContent = `${visibleCount} projects shown`;
+}
+
+function addFilterButton(label, tag) {
+  const button = document.createElement("button");
+  button.className = "filter-chip";
+  button.type = "button";
+  button.textContent = label;
+  button.dataset.filter = tag;
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("click", () => setProjectFilter(tag));
+  filterContainer.append(button);
+}
+
+function renderFilters() {
+  addFilterButton("All", "all");
+  const tools = [...new Set(projects.flatMap((project) => project.tools))];
+  for (const tool of tools) {
+    addFilterButton(tool, tool);
+  }
+  setProjectFilter(activeFilter);
+}
+
+function setDetailText(selector, value) {
+  document.querySelector(selector).textContent = value;
+}
+
+function addGalleryPlaceholder(imageData) {
+  const label = imageData?.alt ?? "[TODO: Add a project image.]";
+  return createImagePlaceholder(label, "gallery-placeholder");
+}
+
+function openLightbox(imageData, trigger) {
+  galleryReturnFocusTarget = trigger;
+  const lightboxImage = document.querySelector("[data-lightbox-image]");
+  lightboxImage.src = imageData.src;
+  lightboxImage.alt = imageData.alt;
+  document.querySelector("[data-lightbox-caption]").textContent = imageData.alt;
+
+  switchingToLightbox = true;
+  projectDialog.close();
+  lightboxDialog.showModal();
+  document.querySelector("[data-lightbox-close]").focus();
+}
+
+function renderGallery(project) {
+  const gallery = document.querySelector("[data-project-gallery]");
+  gallery.replaceChildren();
+
+  for (const imageData of project.images ?? []) {
+    if (!hasImageSource(imageData)) {
+      gallery.append(addGalleryPlaceholder(imageData));
+      continue;
+    }
+
+    const button = document.createElement("button");
+    button.className = "gallery-item";
+    button.type = "button";
+    button.setAttribute("aria-label", `Open image: ${imageData.alt}`);
+
+    const image = document.createElement("img");
+    image.src = imageData.src;
+    image.alt = imageData.alt;
+    image.loading = "lazy";
+    image.addEventListener(
+      "error",
+      () => button.replaceWith(addGalleryPlaceholder(imageData)),
+      { once: true },
+    );
+    button.append(image);
+    button.addEventListener("click", () => openLightbox(imageData, button));
+    gallery.append(button);
+  }
+}
+
+function renderLinks(project) {
+  const linksList = document.querySelector("[data-project-links]");
+  linksList.replaceChildren();
+
+  for (const [label, url] of Object.entries(project.links ?? {})) {
+    const item = document.createElement("li");
+    const displayLabel = label === "repository" ? "Repository" : "Demo";
+
+    if (url && !isTodo(url)) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = displayLabel;
+      item.append(link);
+    } else {
+      item.textContent = `${displayLabel}: ${url}`;
+    }
+
+    linksList.append(item);
+  }
+}
+
+function openProject(project, trigger) {
+  activeProject = project;
+  returnFocusTarget = trigger;
+  setDetailText("[data-dialog-title]", project.title);
+  setDetailText("[data-detail-description]", project.description);
+  setDetailText("[data-detail-role]", project.role);
+  setDetailText("[data-detail-learned]", project.learned);
+  setDetailText("[data-detail-challenges]", project.challenges);
+  setDetailText("[data-detail-result]", project.result);
+  renderGallery(project);
+  renderLinks(project);
+  projectDialog.showModal();
+  document.querySelector("[data-dialog-close]").focus();
+
+  window.dispatchEvent(
+    new CustomEvent("project:opened", {
+      detail: { projectId: project.id },
+    }),
+  );
+}
+
+function getFocusableElements(dialog) {
+  return [...dialog.querySelectorAll("a[href], button:not([disabled])")].filter(
+    (element) => element.getClientRects().length > 0,
+  );
+}
+
+function trapTabKey(dialog, event) {
+  if (event.key !== "Tab") return;
+
+  const focusableElements = getFocusableElements(dialog);
+  if (focusableElements.length === 0) {
+    event.preventDefault();
+    return;
+  }
+
+  const first = focusableElements[0];
+  const last = focusableElements[focusableElements.length - 1];
+
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+projectGrid.append(...projects.map(createProjectCard));
+renderFilters();
+
+projectDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    projectDialog.close();
+    return;
+  }
+
+  trapTabKey(projectDialog, event);
+});
+
+lightboxDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    lightboxDialog.close();
+    return;
+  }
+
+  trapTabKey(lightboxDialog, event);
+});
+
+projectDialog.addEventListener("click", (event) => {
+  if (event.target === projectDialog) projectDialog.close();
+});
+
+projectDialog.addEventListener("close", () => {
+  if (switchingToLightbox) {
+    switchingToLightbox = false;
+    return;
+  }
+
+  activeProject = null;
+  if (returnFocusTarget?.isConnected) returnFocusTarget.focus();
+});
+
+lightboxDialog.addEventListener("close", () => {
+  if (!activeProject) return;
+
+  projectDialog.showModal();
+  if (galleryReturnFocusTarget?.isConnected) galleryReturnFocusTarget.focus();
+});
+
+document.querySelector("[data-dialog-close]").addEventListener("click", () => {
+  projectDialog.close();
+});
+
+document.querySelector("[data-lightbox-close]").addEventListener("click", () => {
+  lightboxDialog.close();
+});
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/pages/about.js', 'js/game/skilltree.js', 'js/pages/projects.js...`
+
+Run a focused syntax check immediately after adding the Character card and skill-tree interaction module.
+
+```bash
+$files = @('js/pages/about.js', 'js/game/skilltree.js', 'js/pages/projects.js', 'js/game/xp.js', 'js/data/profile.js', 'js/data/skills.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: character, tree, project, XP, and data modules parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: character, tree, project, XP, and data modules parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The Character and graph markup are in, and the modules parse. I’m styling the card, game-rank bars, clickable nodes, prerequisite hints, SVG connectors, and the side panel; the branches will stack vertically on narrow screens and form columns on desktop.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **game.css**</summary>
+
+@@ lines 1-717 @@
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.game-hud {
+  position: sticky;
+  z-index: 9;
+  top: 4.5rem;
+  display: grid;
+  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(15 18 32 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.game-hud[hidden],
+.game-sections[hidden],
+.classic-resume[hidden],
+.classic-controls[hidden] {
+  display: none;
+}
+
+.hud-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud-avatar {
+  display: grid;
+  width: 2rem;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-level {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.25rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.hud-xp {
+  display: flex;
+  min-width: 7rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xp-track {
+  flex: 1;
+}
+
+.xp-fill {
+  display: block;
+  transition: width 350ms ease;
+}
+
+.xp-readout {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.hud-achievements {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-achievements span {
+  margin-left: 0.25rem;
+  color: var(--color-neon-green);
+}
+
+.hud-actions {
+  display: flex;
+  grid-column: 1;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hud-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-button:hover,
+.hud-button[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.hud-button-accent {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+
+.hud-button-accent:hover {
+  color: var(--color-background);
+  background: var(--color-neon-green);
+}
+
+.start-screen {
+  width: min(30rem, calc(100% - 2rem));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 65%);
+}
+
+.start-screen::backdrop {
+  background: rgb(3 4 9 / 88%);
+  backdrop-filter: blur(8px);
+}
+
+.start-screen-content {
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  text-align: center;
+}
+
+.start-screen-content h2 {
+  margin-block: 0.75rem 1.75rem;
+  color: var(--color-cyan);
+  font-size: 2rem;
+}
+
+.start-screen-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.start-classic {
+  min-height: 2.75rem;
+  border: 0;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.start-classic:hover {
+  color: var(--color-cyan);
+}
+
+.toast-region {
+  position: fixed;
+  z-index: 100;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  width: min(22rem, calc(100% - 2rem));
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.game-toast {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  transform: translateY(0);
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 1;
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.game-toast-achievement,
+.game-toast-level {
+  border-color: var(--color-neon-green);
+}
+
+.game-toast-notice {
+  border-color: var(--color-violet);
+}
+
+.game-toast.is-dismissed {
+  transform: translateY(0.5rem);
+  opacity: 0;
+}
+
+.level-confetti {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (min-width: 52rem) {
+  .game-hud {
+    display: flex;
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .hud-player {
+    flex: 1 1 13rem;
+  }
+
+  .hud-xp {
+    flex: 1 1 14rem;
+  }
+
+  .hud-achievements {
+    flex: 0 0 auto;
+  }
+
+  .hud-actions {
+    margin-left: auto;
+    flex: 0 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-fill,
+  .game-toast {
+    transition: none;
+  }
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}
+
+.character-card {
+  display: grid;
+  width: 100%;
+  padding: 1rem;
+  gap: 1.5rem;
+}
+
+.character-intro {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.character-portrait {
+  width: min(100%, 12rem);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.7rem;
+  background: var(--color-surface-raised);
+}
+
+.character-photo,
+.character-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.45rem;
+}
+
+.character-photo {
+  object-fit: cover;
+}
+
+.character-photo[hidden],
+.character-avatar[hidden],
+.skill-detail-panel[hidden] {
+  display: none;
+}
+
+.character-avatar {
+  display: grid;
+  padding: 0.5rem;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  background:
+    radial-gradient(ellipse at 30% 25%, rgb(0 229 255 / 14%), transparent 55%),
+    var(--color-surface);
+}
+
+.character-avatar > span {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.character-avatar small {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-align: center;
+}
+
+.character-identity .eyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.character-class {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.character-identity h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.5rem;
+}
+
+.character-bio {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.character-stats h3,
+.character-loadout h3 {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.stat-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.stat-item {
+  min-width: 0;
+}
+
+.stat-labels {
+  display: flex;
+  margin-bottom: 0.3rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.stat-labels span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.stat-labels span:last-child {
+  flex: 0 0 auto;
+  color: var(--color-neon-green);
+}
+
+.stat-track {
+  overflow: hidden;
+  height: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.stat-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-cyan), var(--color-neon-green));
+  transition: width 850ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.character-stats.is-visible .stat-fill {
+  width: var(--stat-width);
+}
+
+.character-loadout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.character-pills {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.skill-tree-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.skill-graph {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.skill-branch {
+  position: relative;
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: rgb(7 8 13 / 45%);
+}
+
+.skill-branch-lines {
+  position: absolute;
+  z-index: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  inset: 0;
+}
+
+.skill-connection {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+  transition: stroke 250ms ease, filter 250ms ease;
+}
+
+.skill-connection.is-lit {
+  stroke: var(--color-cyan);
+  filter: drop-shadow(0 0 3px rgb(0 229 255 / 65%));
+}
+
+.skill-branch-content {
+  position: relative;
+  z-index: 1;
+}
+
+.skill-branch-category {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+
+.skill-node-group {
+  display: grid;
+  min-width: 0;
+  gap: 0.6rem;
+}
+
+.skill-node {
+  display: grid;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.75rem;
+  justify-items: start;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+  text-align: left;
+}
+
+.skill-node.is-unlocked {
+  border-color: rgb(0 229 255 / 55%);
+  background: linear-gradient(120deg, rgb(0 229 255 / 8%), var(--color-surface) 60%);
+}
+
+.skill-node.is-locked {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+
+.skill-node[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.skill-node-topline {
+  display: flex;
+  width: 100%;
+  min-height: 1.2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.skill-lock-icon {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  flex: 0 0 auto;
+  stroke: var(--color-pink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.skill-node-level {
+  margin-left: auto;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.skill-node-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.skill-node-hint {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.skill-node.is-newly-unlocked {
+  animation: skill-unlock-glow 900ms ease-out;
+}
+
+.skill-node-children {
+  display: grid;
+  margin-left: 0.85rem;
+  padding-left: 0.75rem;
+  gap: 0.6rem;
+  border-left: 1px solid var(--color-border);
+}
+
+.skill-detail-panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.skill-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.skill-panel-heading .eyebrow {
+  margin-bottom: 0.4rem;
+}
+
+.skill-panel-heading h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.skill-panel-close {
+  display: grid;
+  width: 2.5rem;
+  min-width: 2.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+  font-size: 1.35rem;
+}
+
+.skill-panel-level {
+  color: var(--color-neon-green);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.skill-detail-panel h4 {
+  margin-block: 1rem 0.5rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.skill-evidence {
+  display: grid;
+  margin: 0;
+  padding-left: 1rem;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.skill-evidence p {
+  margin: 0 0 0.25rem;
+}
+
+.skill-evidence a {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+@keyframes skill-unlock-glow {
+  0% {
+    box-shadow: 0 0 0 rgb(57 255 136 / 0%);
+  }
+  45% {
+    box-shadow: 0 0 1.5rem rgb(57 255 136 / 55%);
+  }
+  100% {
+    box-shadow: 0 0 0 rgb(57 255 136 / 0%);
+  }
+}
+
+@media (min-width: 42rem) {
+  .character-card {
+    padding: 1.35rem;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.85fr);
+  }
+
+  .character-intro {
+    grid-column: 1 / -1;
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .character-loadout {
+    align-content: start;
+  }
+
+  .skill-graph {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 70rem) {
+  .skill-tree-layout.has-skill-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem);
+  }
+
+  .skill-graph {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skill-tree-layout.has-skill-panel .skill-graph {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-fill,
+  .skill-connection {
+    transition: none;
+  }
+
+  .skill-node.is-newly-unlocked {
+    animation: none;
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **about.css**</summary>
+
+@@ lines 1-140 @@
+
+```
+.resume-section {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.about-page {
+  padding-block: 2rem 5rem;
+}
+
+.about-heading {
+  margin-bottom: 2rem;
+}
+
+.about-heading .eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+.about-heading h1 {
+  margin-bottom: 0;
+  color: var(--color-cyan);
+  font-size: 2.5rem;
+}
+
+.game-sections {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.game-sections[hidden] {
+  display: none;
+}
+
+.game-section {
+  display: grid;
+  min-height: 8rem;
+  padding: 1.25rem;
+  align-content: start;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.35rem;
+  background: rgb(15 18 32 / 62%);
+}
+
+.game-section h2,
+.resume-section h2 {
+  margin: 0;
+  color: var(--color-cyan);
+  font-size: 1.25rem;
+}
+
+.classic-controls {
+  margin-bottom: 1rem;
+}
+
+.classic-resume {
+  display: grid;
+}
+
+.resume-section h2 {
+  font-family: var(--font-mono);
+}
+
+.resume-content {
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.resume-content p {
+  color: var(--color-muted);
+}
+
+.resume-content h3 {
+  margin-block: 1.25rem 0.5rem;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.resume-content ul {
+  margin-block: 0.5rem 1rem;
+  padding-left: 1.25rem;
+  color: var(--color-muted);
+}
+
+.resume-content a {
+  color: var(--color-cyan);
+}
+
+.resume-content .resume-links {
+  display: flex;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  list-style: none;
+}
+
+.resume-content .resume-links a {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+}
+
+.classic-view .game-hud {
+  display: none;
+}
+
+.classic-view .game-sections {
+  display: none;
+}
+
+.classic-view .classic-resume {
+  display: grid;
+}
+
+@media (min-width: 48rem) {
+  .resume-section {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .game-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-heading h1 {
+    font-size: 3.5rem;
+  }
+}
+
+@media (min-width: 72rem) {
+  .game-sections {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.game-section[aria-labelledby="character-heading"],
+.skill-tree-section {
+  grid-column: 1 / -1;
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The Character card, skill tree, and evidence panel styling are in place. I’m loading them from a fresh local port for the first browser check so cached modules from the earlier About step don’t hide integration errors.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `python -m http.server 5505`
+
+Start a fresh local origin so the browser loads the newly added skill tree and Character styles rather than cached modules.
+
+```bash
+python -m http.server 5505
+```
+
+**Result:**
+
+```
+Command is running in terminal with ID=486e9750-1a4c-4591-bf43-60d72482dd7e
+ The command became idle with output:
+PS E:\z\amahala> python -m http.server 5505
+Serving HTTP on :: port 5505 (http://[::]:5505/) ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This note is not a signal to end the turn — pick one of the actions below and continue.
+  1. If the command may still be producing output or the shell prompt has not returned, call get_terminal_output with id="486e9750-1a4c-4591-bf43-60d72482dd7e" to continue polling. This is the default and safest action when unsure.
+  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like `$` or `#` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using send_to_terminal with id="486e9750-1a4c-4591-bf43-60d72482dd7e" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Browser action failed
+
+**Input:**
+
+- code: `await page.goto('http://localhost:5505/about.html'); await page.waitForLoadState('networkidle'); const start = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden })); await page.getByRole('button', { name: 'New game' }).click(); const card = await page.evaluate(() => ({ classTitle: document.querySelector('[data-class-title]').textContent, bio: document.querySelector('[data-character-bio]').textContent, statBars: document.querySelectorAll('.stat-item').length, languages: document.querySelectorAll('[data-character-languages] .chip').length, tools: document.querySelectorAll('[data-character-tools] .chip').length, imageFallback: !document.querySelector('[data-character-avatar]').hidden, roots: document.querySelectorAll('.skill-branch').length, nodes: document.querySelectorAll('.skill-node').length, connectors: document.querySelectorAll('.skill-connection').length })); await page.locator('[data-skill-id="logic-building"]').click(); const rootPanel = await page.evaluate(() => ({ title: document.querySelector('[data-skill-panel-title]').textContent, evidenceLink: document.querySelector('[data-skill-panel-evidence] a')?.getAttribute('href'), focusedClose: document.activeElement.matches('[data-skill-panel-close]') })); await page.getByRole('button', { name: 'Close skill details' }).click(); await page.locator('[data-skill-id="logic-not"]').click(); const firstUnlock = await page.evaluate(() => ({ xp: document.querySelector('[data-xp-readout]').textContent, unlocked: document.querySelector('[data-skill-id="logic-not"]').classList.contains('is-unlocked'), litConnections: document.querySelectorAll('.skill-connection.is-lit').length })); await page.locator('[data-skill-id="binary-processing"]').click(); const prerequisiteHint = await page.evaluate(() => ({ xp: document.querySelector('[data-xp-readout]').textContent, hint: document.querySelectorAll('.game-toast').item(document.querySelectorAll('.game-toast').length - 1)?.textContent })); return { start, card, rootPanel, firstUnlock, prerequisiteHint };`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `25000`
+
+**Result:**
+
+```
+locator.click: Error: strict mode violation: locator('[data-skill-id="binary-processing"]') resolved to 3 elements:
+    1) <button type="button" aria-disabled="true" class="skill-node is-locked" data-skill-id="binary-processing" aria-label="Processing binary inputs and producing outputs, level 3 of 5. Requires: NOT gate, AND gate, OR gate.">…</button> aka getByRole('button', { name: 'Processing binary inputs and' }).first()
+    2) <button type="button" aria-disabled="true" class="skill-node is-locked" data-skill-id="binary-processing" aria-label="Processing binary inputs and producing outputs, level 3 of 5. Requires: NOT gate, AND gate, OR gate.">…</button> aka getByRole('button', { name: 'Processing binary inputs and' }).nth(1)
+    3) <button type="button" aria-disabled="true" class="skill-node is-locked" data-skill-id="binary-processing" aria-label="Processing binary inputs and producing outputs, level 3 of 5. Requires: NOT gate, AND gate, OR gate.">…</button> aka getByRole('button', { name: 'Processing binary inputs and' }).nth(2)
+
+Call log:
+[2m  - waiting for locator('[data-skill-id="binary-processing"]')[22m
+
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5505/about.html
+Recent events:
+- [2026-11-28T18:51:01.162Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+ 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The first browser check found a real graph issue: a skill requiring three parents was rendered once under each parent, creating duplicate buttons. I’m changing each branch to render each node exactly once by level; the SVG will still draw a connector from every required parent.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **skilltree.js**</summary>
+
+@@ lines 1-278 @@
+
+```
+import { skills } from "../data/skills.js";
+import { projects } from "../data/projects.js";
+import { addXP, getUnlockedSkillIds, unlockSkill } from "./xp.js";
+import { showToast } from "./toast.js";
+
+const graph = document.querySelector("[data-skill-graph]");
+const layout = document.querySelector("[data-skill-tree-layout]");
+const panel = document.querySelector("[data-skill-panel]");
+const nodeById = new Map(skills.tree.map((node) => [node.id, node]));
+const projectById = new Map(projects.map((project) => [project.id, project]));
+const roots = skills.tree.filter((node) => node.requires.length === 0);
+const unlockedIds = new Set([
+  ...roots.map((node) => node.id),
+  ...getUnlockedSkillIds(),
+]);
+const nodeButtons = new Map();
+const branches = [];
+let lastFocusedNode = null;
+
+function createLockIcon() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("skill-lock-icon");
+
+  const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  body.setAttribute("x", "3.5");
+  body.setAttribute("y", "8");
+  body.setAttribute("width", "13");
+  body.setAttribute("height", "9");
+  body.setAttribute("rx", "1.5");
+
+  const shackle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shackle.setAttribute("d", "M6 8V5.8a4 4 0 0 1 8 0V8");
+  icon.append(body, shackle);
+  return icon;
+}
+
+function createNodeButton(node) {
+  const button = document.createElement("button");
+  button.className = "skill-node";
+  button.type = "button";
+  button.dataset.skillId = node.id;
+  button.addEventListener("click", () => activateNode(node, button));
+  nodeButtons.set(node.id, button);
+  updateNodeButton(node, button);
+  return button;
+}
+
+function createBranch(root) {
+  const branch = document.createElement("section");
+  branch.className = "skill-branch";
+  branch.setAttribute("aria-label", `${root.category} skill branch`);
+
+  const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  lines.classList.add("skill-branch-lines");
+  lines.setAttribute("aria-hidden", "true");
+
+  const content = document.createElement("div");
+  content.className = "skill-branch-content";
+  const category = document.createElement("p");
+  category.className = "skill-branch-category";
+  category.textContent = root.category;
+
+  const branchNodes = skills.tree
+    .filter((node) => node.category === root.category)
+    .sort((left, right) => left.level - right.level);
+  const levels = [...new Set(branchNodes.map((node) => node.level))];
+
+  content.append(category);
+  for (const level of levels) {
+    const row = document.createElement("div");
+    row.className = "skill-node-row";
+    row.dataset.level = String(level);
+    for (const node of branchNodes.filter((item) => item.level === level)) {
+      row.append(createNodeButton(node));
+    }
+    content.append(row);
+  }
+
+  branch.append(lines, content);
+  branches.push(branch);
+  return branch;
+}
+
+function updateNodeButton(node, button) {
+  const isUnlocked = unlockedIds.has(node.id);
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  const parentLabels = node.requires.map(
+    (parentId) => nodeById.get(parentId)?.label ?? parentId,
+  );
+  const requirement = parentLabels.length > 0
+    ? `Requires: ${parentLabels.join(", ")}.`
+    : "Root skill.";
+
+  button.classList.toggle("is-unlocked", isUnlocked);
+  button.classList.toggle("is-locked", !isUnlocked);
+  button.setAttribute("aria-disabled", String(!isUnlocked && !parentsUnlocked));
+  button.setAttribute(
+    "aria-label",
+    `${node.label}, level ${node.level} of 5. ${isUnlocked ? "Unlocked." : requirement}`,
+  );
+  button.replaceChildren();
+
+  const top = document.createElement("span");
+  top.className = "skill-node-topline";
+  if (!isUnlocked) top.append(createLockIcon());
+
+  const level = document.createElement("span");
+  level.className = "skill-node-level";
+  level.textContent = `LV ${node.level}`;
+  top.append(level);
+
+  const label = document.createElement("span");
+  label.className = "skill-node-label";
+  label.textContent = node.label;
+  button.append(top, label);
+
+  if (!isUnlocked) {
+    const hint = document.createElement("span");
+    hint.className = "skill-node-hint";
+    hint.textContent = parentsUnlocked ? `Ready to unlock. ${requirement}` : requirement;
+    button.append(hint);
+  }
+}
+
+function updateNodeButtons() {
+  for (const node of skills.tree) {
+    const button = nodeButtons.get(node.id);
+    if (button) updateNodeButton(node, button);
+  }
+}
+
+function drawConnections() {
+  for (const branch of branches) {
+    const bounds = branch.getBoundingClientRect();
+    if (bounds.width === 0 || bounds.height === 0) continue;
+
+    const svg = branch.querySelector(".skill-branch-lines");
+    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    svg.replaceChildren();
+
+    for (const node of skills.tree) {
+      const childButton = nodeButtons.get(node.id);
+      if (!childButton || !branch.contains(childButton)) continue;
+
+      for (const parentId of node.requires) {
+        const parentButton = nodeButtons.get(parentId);
+        if (!parentButton || !branch.contains(parentButton)) continue;
+
+        const parentBounds = parentButton.getBoundingClientRect();
+        const childBounds = childButton.getBoundingClientRect();
+        const x1 = parentBounds.left + parentBounds.width / 2 - bounds.left;
+        const y1 = parentBounds.bottom - bounds.top;
+        const x2 = childBounds.left + childBounds.width / 2 - bounds.left;
+        const y2 = childBounds.top - bounds.top;
+        const middleY = y1 + (y2 - y1) / 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${middleY}, ${x2} ${middleY}, ${x2} ${y2}`);
+        path.classList.add("skill-connection");
+        if (unlockedIds.has(parentId) && unlockedIds.has(node.id)) {
+          path.classList.add("is-lit");
+        }
+        svg.append(path);
+      }
+    }
+  }
+}
+
+function scheduleConnectionDraw() {
+  window.requestAnimationFrame(drawConnections);
+}
+
+function renderEvidence(node) {
+  const evidenceList = document.querySelector("[data-skill-panel-evidence]");
+  evidenceList.replaceChildren();
+
+  if (node.evidence.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "[TODO: Add project evidence.]";
+    evidenceList.append(item);
+    return;
+  }
+
+  for (const evidence of node.evidence) {
+    const item = document.createElement("li");
+    if (!evidence.projectId) {
+      item.textContent = evidence.detail ?? "[TODO: Add project evidence.]";
+      evidenceList.append(item);
+      continue;
+    }
+
+    const project = projectById.get(evidence.projectId);
+    const detail = document.createElement("p");
+    detail.textContent = evidence.detail;
+    item.append(detail);
+
+    if (project) {
+      const link = document.createElement("a");
+      link.href = `projects.html#${project.id}`;
+      link.textContent = project.title;
+      item.append(link);
+    } else {
+      const missing = document.createElement("p");
+      missing.textContent = "[TODO: Add a matching project.]";
+      item.append(missing);
+    }
+    evidenceList.append(item);
+  }
+}
+
+function openSkillPanel(node, button) {
+  lastFocusedNode = button;
+  document.querySelector("[data-skill-panel-title]").textContent = node.label;
+  document.querySelector("[data-skill-panel-level]").textContent =
+    `Level ${node.level} of 5 · ${node.category}`;
+  renderEvidence(node);
+  panel.hidden = false;
+  layout.classList.add("has-skill-panel");
+  document.querySelector("[data-skill-panel-close]").focus();
+  scheduleConnectionDraw();
+}
+
+function closeSkillPanel() {
+  panel.hidden = true;
+  layout.classList.remove("has-skill-panel");
+  if (lastFocusedNode?.isConnected) lastFocusedNode.focus();
+  scheduleConnectionDraw();
+}
+
+function activateNode(node, button) {
+  if (unlockedIds.has(node.id)) {
+    openSkillPanel(node, button);
+    return;
+  }
+
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  if (!parentsUnlocked) {
+    const requiredLabels = node.requires
+      .filter((parentId) => !unlockedIds.has(parentId))
+      .map((parentId) => nodeById.get(parentId)?.label ?? parentId);
+    showToast(`Requires: ${requiredLabels.join(", ")}.`, "notice");
+    return;
+  }
+
+  if (!unlockSkill(node.id)) return;
+  addXP(15, `Unlocked ${node.label}`);
+  showToast(`Skill unlocked: ${node.label}`, "achievement");
+  openSkillPanel(node, button);
+}
+
+export function initSkillTree() {
+  if (!graph) return;
+
+  graph.replaceChildren(...roots.map(createBranch));
+  updateNodeButtons();
+  scheduleConnectionDraw();
+
+  document.querySelector("[data-skill-panel-close]").addEventListener("click", closeSkillPanel);
+  window.addEventListener("skill:unlocked", (event) => {
+    unlockedIds.add(event.detail.skillId);
+    updateNodeButtons();
+    scheduleConnectionDraw();
+  });
+
+  window.addEventListener("game:unlocked", () => {
+    for (const node of skills.tree) {
+      if (!unlockedIds.has(node.id)) unlockSkill(node.id);
+    }
+  });
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(scheduleConnectionDraw);
+    resizeObserver.observe(graph);
+  }
+  window.addEventListener("resize", scheduleConnectionDraw, { passive: true });
+}
+```
+
+@@ lines 278-284 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **game.css**</summary>
+
+@@ lines 1-713 @@
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.game-hud {
+  position: sticky;
+  z-index: 9;
+  top: 4.5rem;
+  display: grid;
+  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(15 18 32 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.game-hud[hidden],
+.game-sections[hidden],
+.classic-resume[hidden],
+.classic-controls[hidden] {
+  display: none;
+}
+
+.hud-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud-avatar {
+  display: grid;
+  width: 2rem;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-level {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.25rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.hud-xp {
+  display: flex;
+  min-width: 7rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xp-track {
+  flex: 1;
+}
+
+.xp-fill {
+  display: block;
+  transition: width 350ms ease;
+}
+
+.xp-readout {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.hud-achievements {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-achievements span {
+  margin-left: 0.25rem;
+  color: var(--color-neon-green);
+}
+
+.hud-actions {
+  display: flex;
+  grid-column: 1;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hud-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-button:hover,
+.hud-button[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.hud-button-accent {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+
+.hud-button-accent:hover {
+  color: var(--color-background);
+  background: var(--color-neon-green);
+}
+
+.start-screen {
+  width: min(30rem, calc(100% - 2rem));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 65%);
+}
+
+.start-screen::backdrop {
+  background: rgb(3 4 9 / 88%);
+  backdrop-filter: blur(8px);
+}
+
+.start-screen-content {
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  text-align: center;
+}
+
+.start-screen-content h2 {
+  margin-block: 0.75rem 1.75rem;
+  color: var(--color-cyan);
+  font-size: 2rem;
+}
+
+.start-screen-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.start-classic {
+  min-height: 2.75rem;
+  border: 0;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.start-classic:hover {
+  color: var(--color-cyan);
+}
+
+.toast-region {
+  position: fixed;
+  z-index: 100;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  width: min(22rem, calc(100% - 2rem));
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.game-toast {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  transform: translateY(0);
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 1;
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.game-toast-achievement,
+.game-toast-level {
+  border-color: var(--color-neon-green);
+}
+
+.game-toast-notice {
+  border-color: var(--color-violet);
+}
+
+.game-toast.is-dismissed {
+  transform: translateY(0.5rem);
+  opacity: 0;
+}
+
+.level-confetti {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (min-width: 52rem) {
+  .game-hud {
+    display: flex;
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .hud-player {
+    flex: 1 1 13rem;
+  }
+
+  .hud-xp {
+    flex: 1 1 14rem;
+  }
+
+  .hud-achievements {
+    flex: 0 0 auto;
+  }
+
+  .hud-actions {
+    margin-left: auto;
+    flex: 0 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-fill,
+  .game-toast {
+    transition: none;
+  }
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}
+
+.character-card {
+  display: grid;
+  width: 100%;
+  padding: 1rem;
+  gap: 1.5rem;
+}
+
+.character-intro {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.character-portrait {
+  width: min(100%, 12rem);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.7rem;
+  background: var(--color-surface-raised);
+}
+
+.character-photo,
+.character-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.45rem;
+}
+
+.character-photo {
+  object-fit: cover;
+}
+
+.character-photo[hidden],
+.character-avatar[hidden],
+.skill-detail-panel[hidden] {
+  display: none;
+}
+
+.character-avatar {
+  display: grid;
+  padding: 0.5rem;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  background:
+    radial-gradient(ellipse at 30% 25%, rgb(0 229 255 / 14%), transparent 55%),
+    var(--color-surface);
+}
+
+.character-avatar > span {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.character-avatar small {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-align: center;
+}
+
+.character-identity .eyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.character-class {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.character-identity h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.5rem;
+}
+
+.character-bio {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.character-stats h3,
+.character-loadout h3 {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.stat-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.stat-item {
+  min-width: 0;
+}
+
+.stat-labels {
+  display: flex;
+  margin-bottom: 0.3rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.stat-labels span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.stat-labels span:last-child {
+  flex: 0 0 auto;
+  color: var(--color-neon-green);
+}
+
+.stat-track {
+  overflow: hidden;
+  height: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.stat-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-cyan), var(--color-neon-green));
+  transition: width 850ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.character-stats.is-visible .stat-fill {
+  width: var(--stat-width);
+}
+
+.character-loadout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.character-pills {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.skill-tree-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.skill-graph {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.skill-branch {
+  position: relative;
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: rgb(7 8 13 / 45%);
+}
+
+.skill-branch-lines {
+  position: absolute;
+  z-index: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  inset: 0;
+}
+
+.skill-connection {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+  transition: stroke 250ms ease, filter 250ms ease;
+}
+
+.skill-connection.is-lit {
+  stroke: var(--color-cyan);
+  filter: drop-shadow(0 0 3px rgb(0 229 255 / 65%));
+}
+
+.skill-branch-content {
+  position: relative;
+  z-index: 1;
+}
+
+.skill-branch-category {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+
+.skill-node {
+  display: grid;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.75rem;
+  justify-items: start;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+  text-align: left;
+}
+
+.skill-node.is-unlocked {
+  border-color: rgb(0 229 255 / 55%);
+  background: linear-gradient(120deg, rgb(0 229 255 / 8%), var(--color-surface) 60%);
+}
+
+.skill-node.is-locked {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+
+.skill-node[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.skill-node-topline {
+  display: flex;
+  width: 100%;
+  min-height: 1.2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.skill-lock-icon {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  flex: 0 0 auto;
+  stroke: var(--color-pink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.skill-node-level {
+  margin-left: auto;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.skill-node-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.skill-node-hint {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.skill-node.is-newly-unlocked {
+  animation: skill-unlock-glow 900ms ease-out;
+}
+
+.skill-node-row {
+  display: grid;
+  min-width: 0;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.6rem;
+  border-top: 1px dashed var(--color-border);
+}
+
+.skill-detail-panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.skill-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.skill-panel-heading .eyebrow {
+  margin-bottom: 0.4rem;
+}
+
+.skill-panel-heading h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.skill-panel-close {
+  display: grid;
+  width: 2.5rem;
+  min-width: 2.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+  font-size: 1.35rem;
+}
+
+.skill-panel-level {
+  color: var(--color-neon-green);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.skill-detail-panel h4 {
+  margin-block: 1rem 0.5rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.skill-evidence {
+  display: grid;
+  margin: 0;
+  padding-left: 1rem;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.skill-evidence p {
+  margin: 0 0 0.25rem;
+}
+
+.skill-evidence a {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+@keyframes skill-unlock-glow {
+  0% {
+    box-shadow: 0 0 0 rgb(57 255 136 / 0%);
+  }
+  45% {
+    box-shadow: 0 0 1.5rem rgb(57 255 136 / 55%);
+  }
+  100% {
+    box-shadow: 0 0 0 rgb(57 255 136 / 0%);
+  }
+}
+
+@media (min-width: 42rem) {
+  .character-card {
+    padding: 1.35rem;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.85fr);
+  }
+
+  .character-intro {
+    grid-column: 1 / -1;
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .character-loadout {
+    align-content: start;
+  }
+
+  .skill-graph {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 70rem) {
+  .skill-tree-layout.has-skill-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem);
+  }
+
+  .skill-graph {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skill-tree-layout.has-skill-panel .skill-graph {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-fill,
+  .skill-connection {
+    transition: none;
+  }
+
+  .skill-node.is-newly-unlocked {
+    animation: none;
+  }
+}
+```
+
+@@ lines 713-717 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The duplicate-node rendering is corrected; each skill now appears once, with its prerequisites still represented as separate lines. I’m rerunning the same focused unlock test on a fresh page to verify node counts and multi-parent gating.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `python -m http.server 5506`
+
+Start a fresh local origin so the focused skill-tree rerun uses the updated unique-node renderer.
+
+```bash
+python -m http.server 5506
+```
+
+**Result:**
+
+```
+Command is running in terminal with ID=9fa7dc43-c1ea-45e7-9467-796238000b9d
+ The command became idle with output:
+PS E:\z\amahala> python -m http.server 5506
+Serving HTTP on :: port 5506 (http://[::]:5506/) ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This note is not a signal to end the turn — pick one of the actions below and continue.
+  1. If the command may still be producing output or the shell prompt has not returned, call get_terminal_output with id="9fa7dc43-c1ea-45e7-9467-796238000b9d" to continue polling. This is the default and safest action when unsure.
+  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like `$` or `#` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using send_to_terminal with id="9fa7dc43-c1ea-45e7-9467-796238000b9d" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Browser action failed
+
+**Input:**
+
+- code: `await page.goto('http://localhost:5506/about.html'); await page.waitForLoadState('networkidle'); const start = await page.evaluate(() => ({ startOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden })); await page.getByRole('button', { name: 'New game' }).click(); const card = await page.evaluate(() => ({ classTitle: document.querySelector('[data-class-title]').textContent, statBars: document.querySelectorAll('.stat-item').length, languages: document.querySelectorAll('[data-character-languages] .chip').length, tools: document.querySelectorAll('[data-character-tools] .chip').length, imageFallback: !document.querySelector('[data-character-avatar]').hidden, nodes: document.querySelectorAll('.skill-node').length, uniqueNodes: new Set([...document.querySelectorAll('.skill-node')].map((node) => node.dataset.skillId)).size, connectors: document.querySelectorAll('.skill-connection').length })); await page.locator('[data-skill-id="logic-building"]').click(); const rootPanel = await page.evaluate(() => ({ title: document.querySelector('[data-skill-panel-title]').textContent, evidenceLink: document.querySelector('[data-skill-panel-evidence] a')?.getAttribute('href'), focusedClose: document.activeElement.matches('[data-skill-panel-close]') })); await page.getByRole('button', { name: 'Close skill details' }).click(); await page.locator('[data-skill-id="logic-not"]').click(); const firstUnlock = await page.evaluate(() => ({ xp: document.querySelector('[data-xp-readout]').textContent, unlocked: document.querySelector('[data-skill-id="logic-not"]').classList.contains('is-unlocked'), litConnections: document.querySelectorAll('.skill-connection.is-lit').length })); await page.locator('[data-skill-id="binary-processing"]').click(); const prerequisiteHint = await page.evaluate(() => ({ xp: document.querySelector('[data-xp-readout]').textContent, toast: [...document.querySelectorAll('.game-toast')].at(-1)?.textContent })); return { start, card, rootPanel, firstUnlock, prerequisiteHint };`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `25000`
+
+**Result:**
+
+```
+locator.click: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-skill-id="binary-processing"]')[22m
+[2m    - locator resolved to <button type="button" aria-disabled="true" class="skill-node is-locked" data-skill-id="binary-processing" aria-label="Processing binary inputs and producing outputs, level 3 of 5. Requires: NOT gate, AND gate, OR gate.">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not stable[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not stable[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not stable[22m
+[2m    - retrying click action[22m
+[2m      - waiting 500ms[22m
+[2m    17 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not enabled[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5506/about.html
+Recent events:
+- [2026-11-28T18:51:38.223Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The graph now renders one button per skill. The follow-up check found a related accessibility mismatch: prerequisite-blocked nodes were marked `aria-disabled`, which prevented normal keyboard/mouse activation even though clicking should explain the missing prerequisite. I’m removing that disabled state while keeping the unlock guard in the click logic.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **skilltree.js**</summary>
+
+@@ lines 1-277 @@
+
+```
+import { skills } from "../data/skills.js";
+import { projects } from "../data/projects.js";
+import { addXP, getUnlockedSkillIds, unlockSkill } from "./xp.js";
+import { showToast } from "./toast.js";
+
+const graph = document.querySelector("[data-skill-graph]");
+const layout = document.querySelector("[data-skill-tree-layout]");
+const panel = document.querySelector("[data-skill-panel]");
+const nodeById = new Map(skills.tree.map((node) => [node.id, node]));
+const projectById = new Map(projects.map((project) => [project.id, project]));
+const roots = skills.tree.filter((node) => node.requires.length === 0);
+const unlockedIds = new Set([
+  ...roots.map((node) => node.id),
+  ...getUnlockedSkillIds(),
+]);
+const nodeButtons = new Map();
+const branches = [];
+let lastFocusedNode = null;
+
+function createLockIcon() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("skill-lock-icon");
+
+  const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  body.setAttribute("x", "3.5");
+  body.setAttribute("y", "8");
+  body.setAttribute("width", "13");
+  body.setAttribute("height", "9");
+  body.setAttribute("rx", "1.5");
+
+  const shackle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shackle.setAttribute("d", "M6 8V5.8a4 4 0 0 1 8 0V8");
+  icon.append(body, shackle);
+  return icon;
+}
+
+function createNodeButton(node) {
+  const button = document.createElement("button");
+  button.className = "skill-node";
+  button.type = "button";
+  button.dataset.skillId = node.id;
+  button.addEventListener("click", () => activateNode(node, button));
+  nodeButtons.set(node.id, button);
+  updateNodeButton(node, button);
+  return button;
+}
+
+function createBranch(root) {
+  const branch = document.createElement("section");
+  branch.className = "skill-branch";
+  branch.setAttribute("aria-label", `${root.category} skill branch`);
+
+  const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  lines.classList.add("skill-branch-lines");
+  lines.setAttribute("aria-hidden", "true");
+
+  const content = document.createElement("div");
+  content.className = "skill-branch-content";
+  const category = document.createElement("p");
+  category.className = "skill-branch-category";
+  category.textContent = root.category;
+
+  const branchNodes = skills.tree
+    .filter((node) => node.category === root.category)
+    .sort((left, right) => left.level - right.level);
+  const levels = [...new Set(branchNodes.map((node) => node.level))];
+
+  content.append(category);
+  for (const level of levels) {
+    const row = document.createElement("div");
+    row.className = "skill-node-row";
+    row.dataset.level = String(level);
+    for (const node of branchNodes.filter((item) => item.level === level)) {
+      row.append(createNodeButton(node));
+    }
+    content.append(row);
+  }
+
+  branch.append(lines, content);
+  branches.push(branch);
+  return branch;
+}
+
+function updateNodeButton(node, button) {
+  const isUnlocked = unlockedIds.has(node.id);
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  const parentLabels = node.requires.map(
+    (parentId) => nodeById.get(parentId)?.label ?? parentId,
+  );
+  const requirement = parentLabels.length > 0
+    ? `Requires: ${parentLabels.join(", ")}.`
+    : "Root skill.";
+
+  button.classList.toggle("is-unlocked", isUnlocked);
+  button.classList.toggle("is-locked", !isUnlocked);
+  button.setAttribute(
+    "aria-label",
+    `${node.label}, level ${node.level} of 5. ${isUnlocked ? "Unlocked." : requirement}`,
+  );
+  button.replaceChildren();
+
+  const top = document.createElement("span");
+  top.className = "skill-node-topline";
+  if (!isUnlocked) top.append(createLockIcon());
+
+  const level = document.createElement("span");
+  level.className = "skill-node-level";
+  level.textContent = `LV ${node.level}`;
+  top.append(level);
+
+  const label = document.createElement("span");
+  label.className = "skill-node-label";
+  label.textContent = node.label;
+  button.append(top, label);
+
+  if (!isUnlocked) {
+    const hint = document.createElement("span");
+    hint.className = "skill-node-hint";
+    hint.textContent = parentsUnlocked ? `Ready to unlock. ${requirement}` : requirement;
+    button.append(hint);
+  }
+}
+
+function updateNodeButtons() {
+  for (const node of skills.tree) {
+    const button = nodeButtons.get(node.id);
+    if (button) updateNodeButton(node, button);
+  }
+}
+
+function drawConnections() {
+  for (const branch of branches) {
+    const bounds = branch.getBoundingClientRect();
+    if (bounds.width === 0 || bounds.height === 0) continue;
+
+    const svg = branch.querySelector(".skill-branch-lines");
+    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    svg.replaceChildren();
+
+    for (const node of skills.tree) {
+      const childButton = nodeButtons.get(node.id);
+      if (!childButton || !branch.contains(childButton)) continue;
+
+      for (const parentId of node.requires) {
+        const parentButton = nodeButtons.get(parentId);
+        if (!parentButton || !branch.contains(parentButton)) continue;
+
+        const parentBounds = parentButton.getBoundingClientRect();
+        const childBounds = childButton.getBoundingClientRect();
+        const x1 = parentBounds.left + parentBounds.width / 2 - bounds.left;
+        const y1 = parentBounds.bottom - bounds.top;
+        const x2 = childBounds.left + childBounds.width / 2 - bounds.left;
+        const y2 = childBounds.top - bounds.top;
+        const middleY = y1 + (y2 - y1) / 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${middleY}, ${x2} ${middleY}, ${x2} ${y2}`);
+        path.classList.add("skill-connection");
+        if (unlockedIds.has(parentId) && unlockedIds.has(node.id)) {
+          path.classList.add("is-lit");
+        }
+        svg.append(path);
+      }
+    }
+  }
+}
+
+function scheduleConnectionDraw() {
+  window.requestAnimationFrame(drawConnections);
+}
+
+function renderEvidence(node) {
+  const evidenceList = document.querySelector("[data-skill-panel-evidence]");
+  evidenceList.replaceChildren();
+
+  if (node.evidence.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "[TODO: Add project evidence.]";
+    evidenceList.append(item);
+    return;
+  }
+
+  for (const evidence of node.evidence) {
+    const item = document.createElement("li");
+    if (!evidence.projectId) {
+      item.textContent = evidence.detail ?? "[TODO: Add project evidence.]";
+      evidenceList.append(item);
+      continue;
+    }
+
+    const project = projectById.get(evidence.projectId);
+    const detail = document.createElement("p");
+    detail.textContent = evidence.detail;
+    item.append(detail);
+
+    if (project) {
+      const link = document.createElement("a");
+      link.href = `projects.html#${project.id}`;
+      link.textContent = project.title;
+      item.append(link);
+    } else {
+      const missing = document.createElement("p");
+      missing.textContent = "[TODO: Add a matching project.]";
+      item.append(missing);
+    }
+    evidenceList.append(item);
+  }
+}
+
+function openSkillPanel(node, button) {
+  lastFocusedNode = button;
+  document.querySelector("[data-skill-panel-title]").textContent = node.label;
+  document.querySelector("[data-skill-panel-level]").textContent =
+    `Level ${node.level} of 5 · ${node.category}`;
+  renderEvidence(node);
+  panel.hidden = false;
+  layout.classList.add("has-skill-panel");
+  document.querySelector("[data-skill-panel-close]").focus();
+  scheduleConnectionDraw();
+}
+
+function closeSkillPanel() {
+  panel.hidden = true;
+  layout.classList.remove("has-skill-panel");
+  if (lastFocusedNode?.isConnected) lastFocusedNode.focus();
+  scheduleConnectionDraw();
+}
+
+function activateNode(node, button) {
+  if (unlockedIds.has(node.id)) {
+    openSkillPanel(node, button);
+    return;
+  }
+
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  if (!parentsUnlocked) {
+    const requiredLabels = node.requires
+      .filter((parentId) => !unlockedIds.has(parentId))
+      .map((parentId) => nodeById.get(parentId)?.label ?? parentId);
+    showToast(`Requires: ${requiredLabels.join(", ")}.`, "notice");
+    return;
+  }
+
+  if (!unlockSkill(node.id)) return;
+  addXP(15, `Unlocked ${node.label}`);
+  showToast(`Skill unlocked: ${node.label}`, "achievement");
+  openSkillPanel(node, button);
+}
+
+export function initSkillTree() {
+  if (!graph) return;
+
+  graph.replaceChildren(...roots.map(createBranch));
+  updateNodeButtons();
+  scheduleConnectionDraw();
+
+  document.querySelector("[data-skill-panel-close]").addEventListener("click", closeSkillPanel);
+  window.addEventListener("skill:unlocked", (event) => {
+    unlockedIds.add(event.detail.skillId);
+    updateNodeButtons();
+    scheduleConnectionDraw();
+  });
+
+  window.addEventListener("game:unlocked", () => {
+    for (const node of skills.tree) {
+      if (!unlockedIds.has(node.id)) unlockSkill(node.id);
+    }
+  });
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(scheduleConnectionDraw);
+    resizeObserver.observe(graph);
+  }
+  window.addEventListener("resize", scheduleConnectionDraw, { passive: true });
+}
+```
+
+@@ lines 277-278 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The locked buttons now remain operable for keyboard and mouse while the click handler still enforces parent requirements. I’m rerunning the same modal/unlock/prerequisite check with the updated module.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `python -m http.server 5507`
+
+Serve the current skill-tree module on a fresh origin for the focused accessibility and prerequisite retest.
+
+```bash
+python -m http.server 5507
+```
+
+**Result:**
+
+```
+Command is running in terminal with ID=c5683693-732f-4e07-a64b-d2833126223d
+ The command became idle with output:
+PS E:\z\amahala> python -m http.server 5507
+Serving HTTP on :: port 5507 (http://[::]:5507/) ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This note is not a signal to end the turn — pick one of the actions below and continue.
+  1. If the command may still be producing output or the shell prompt has not returned, call get_terminal_output with id="c5683693-732f-4e07-a64b-d2833126223d" to continue polling. This is the default and safest action when unsure.
+  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like `$` or `#` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using send_to_terminal with id="c5683693-732f-4e07-a64b-d2833126223d" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.goto('http://localhost:5507/about.html'); await page.waitForLoadState('networkidle'); await page.getByRole('button', { name: 'New game' }).click(); const graph = await page.evaluate(() => ({ nodes: document.querySelectorAll('.skill-node').length, uniqueNodes: new Set([...document.querySelectorAll('.skill-node')].map((node) => node.dataset.skillId)).size, connectors: document.querySelectorAll('.skill-connection').length, stats: document.querySelectorAll('.stat-item').length, languages: document.querySelectorAll('[data-character-languages] .chip').length })); await page.locator('[data-skill-id="logic-not"]').click(); const unlockedXP = await page.locator('[data-xp-readout]').textContent(); await page.locator('[data-skill-id="binary-processing"]').click(); const blocked = await page.evaluate(() => ({ xp: document.querySelector('[data-xp-readout]').textContent, lastToast: [...document.querySelectorAll('.game-toast')].at(-1)?.textContent, ariaDisabled: document.querySelector('[data-skill-id="binary-processing"]').getAttribute('aria-disabled') })); return { graph, unlockedXP, blocked };`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `20000`
+
+**Result:**
+
+```
+Result: {"graph":{"nodes":14,"uniqueNodes":14,"connectors":11,"stats":5,"languages":3},"unlockedXP":"25 / 40 XP","blocked":{"xp":"25 / 40 XP","lastToast":"Requires: AND gate, OR gate.","ariaDisabled":null}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5507/about.html
+Recent events:
+- [2026-11-28T18:52:21.872Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 25 / 40 XP
+    - paragraph [ref=e19]: Achievements 0 / 0
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - generic [ref=e25]:
+      - paragraph [ref=e26]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e27]
+    - generic [ref=e28]:
+      - region "Character" [ref=e29]:
+        - heading "Character" [level=2] [ref=e30]
+        - article [ref=e31]:
+          - generic [ref=e32]:
+            - figure [ref=e33]:
+              - generic [ref=e34]:
+                - generic [ref=e35]: MV
+                - generic [ref=e36]: "[TODO: Add assets/images/profile/me.jpg.]"
+            - generic [ref=e37]:
+              - paragraph [ref=e38]: CLASS
+              - paragraph [ref=e39]: "[TODO: Choose your class title.]
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The focused check now passes: the tree has 14 unique nodes, five stat bars, and 11 connectors. Unlocking a child gives 15 XP; trying the multi-parent node early leaves XP unchanged and clearly says it still requires AND and OR. I’m checking the completed unlock path, saved state, project link, and mobile layout next.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.locator('[data-skill-id="logic-and"]').click(); await page.locator('[data-skill-id="logic-or"]').click(); await page.locator('[data-skill-id="binary-processing"]').click(); const completedBranch = await page.evaluate(() => ({ xp: document.querySelector('[data-xp-readout]').textContent, level: document.querySelector('[data-level-label]').textContent, binaryUnlocked: document.querySelector('[data-skill-id="binary-processing"]').classList.contains('is-unlocked'), projectLink: document.querySelector('[data-skill-panel-evidence] a')?.getAttribute('href'), litConnections: document.querySelectorAll('.skill-connection.is-lit').length })); await page.reload(); await page.waitForLoadState('networkidle'); const continueVisible = !await page.locator('[data-continue-game]').isHidden(); await page.getByRole('button', { name: 'Continue' }).click(); const restored = await page.evaluate(() => ({ xp: document.querySelector('[data-xp-readout]').textContent, binaryUnlocked: document.querySelector('[data-skill-id="binary-processing"]').classList.contains('is-unlocked') })); await page.setViewportSize({ width: 390, height: 844 }); const mobile = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, branches: getComputedStyle(document.querySelector('.skill-graph')).gridTemplateColumns, roots: document.querySelectorAll('.skill-branch').length })); return { completedBranch, continueVisible, restored, mobile };`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `25000`
+
+**Result:**
+
+```
+Result: {"completedBranch":{"xp":"70 / 100 XP","level":"LV 2","binaryUnlocked":true,"projectLink":"projects.html#logic-gates","litConnections":6},"continueVisible":true,"restored":{"xp":"70 / 100 XP","binaryUnlocked":true},"mobile":{"viewport":375,"document":375,"overflow":false,"branches":"301px","roots":5}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5507/about.html
+Recent events:
+- [2026-11-28T18:52:39.393Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 2
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 70 / 100 XP
+    - paragraph [ref=e19]: Achievements 0 / 0
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - generic [ref=e25]:
+      - paragraph [ref=e26]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e27]
+    - generic [ref=e28]:
+      - region "Character" [ref=e29]:
+        - heading "Character" [level=2] [ref=e30]
+        - article [ref=e31]:
+          - generic [ref=e32]:
+            - figure [ref=e33]:
+              - generic [ref=e34]:
+                - generic [ref=e35]: MV
+                - generic [ref=e36]: "[TODO: Add assets/images/profile/me.jpg.]"
+            - generic [ref=e37]:
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The multi-parent path now unlocks correctly, awards 15 XP per node, lights all prerequisite lines, and survives reload; the project evidence link points to its matching card. I noticed the glow animation was styled but not triggered by the unlock event, so I’m connecting that event before the final pass.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **skilltree.js**</summary>
+
+@@ lines 1-282 @@
+
+```
+import { skills } from "../data/skills.js";
+import { projects } from "../data/projects.js";
+import { addXP, getUnlockedSkillIds, unlockSkill } from "./xp.js";
+import { showToast } from "./toast.js";
+
+const graph = document.querySelector("[data-skill-graph]");
+const layout = document.querySelector("[data-skill-tree-layout]");
+const panel = document.querySelector("[data-skill-panel]");
+const nodeById = new Map(skills.tree.map((node) => [node.id, node]));
+const projectById = new Map(projects.map((project) => [project.id, project]));
+const roots = skills.tree.filter((node) => node.requires.length === 0);
+const unlockedIds = new Set([
+  ...roots.map((node) => node.id),
+  ...getUnlockedSkillIds(),
+]);
+const nodeButtons = new Map();
+const branches = [];
+let lastFocusedNode = null;
+
+function createLockIcon() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("skill-lock-icon");
+
+  const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  body.setAttribute("x", "3.5");
+  body.setAttribute("y", "8");
+  body.setAttribute("width", "13");
+  body.setAttribute("height", "9");
+  body.setAttribute("rx", "1.5");
+
+  const shackle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shackle.setAttribute("d", "M6 8V5.8a4 4 0 0 1 8 0V8");
+  icon.append(body, shackle);
+  return icon;
+}
+
+function createNodeButton(node) {
+  const button = document.createElement("button");
+  button.className = "skill-node";
+  button.type = "button";
+  button.dataset.skillId = node.id;
+  button.addEventListener("click", () => activateNode(node, button));
+  nodeButtons.set(node.id, button);
+  updateNodeButton(node, button);
+  return button;
+}
+
+function createBranch(root) {
+  const branch = document.createElement("section");
+  branch.className = "skill-branch";
+  branch.setAttribute("aria-label", `${root.category} skill branch`);
+
+  const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  lines.classList.add("skill-branch-lines");
+  lines.setAttribute("aria-hidden", "true");
+
+  const content = document.createElement("div");
+  content.className = "skill-branch-content";
+  const category = document.createElement("p");
+  category.className = "skill-branch-category";
+  category.textContent = root.category;
+
+  const branchNodes = skills.tree
+    .filter((node) => node.category === root.category)
+    .sort((left, right) => left.level - right.level);
+  const levels = [...new Set(branchNodes.map((node) => node.level))];
+
+  content.append(category);
+  for (const level of levels) {
+    const row = document.createElement("div");
+    row.className = "skill-node-row";
+    row.dataset.level = String(level);
+    for (const node of branchNodes.filter((item) => item.level === level)) {
+      row.append(createNodeButton(node));
+    }
+    content.append(row);
+  }
+
+  branch.append(lines, content);
+  branches.push(branch);
+  return branch;
+}
+
+function updateNodeButton(node, button) {
+  const isUnlocked = unlockedIds.has(node.id);
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  const parentLabels = node.requires.map(
+    (parentId) => nodeById.get(parentId)?.label ?? parentId,
+  );
+  const requirement = parentLabels.length > 0
+    ? `Requires: ${parentLabels.join(", ")}.`
+    : "Root skill.";
+
+  button.classList.toggle("is-unlocked", isUnlocked);
+  button.classList.toggle("is-locked", !isUnlocked);
+  button.setAttribute(
+    "aria-label",
+    `${node.label}, level ${node.level} of 5. ${isUnlocked ? "Unlocked." : requirement}`,
+  );
+  button.replaceChildren();
+
+  const top = document.createElement("span");
+  top.className = "skill-node-topline";
+  if (!isUnlocked) top.append(createLockIcon());
+
+  const level = document.createElement("span");
+  level.className = "skill-node-level";
+  level.textContent = `LV ${node.level}`;
+  top.append(level);
+
+  const label = document.createElement("span");
+  label.className = "skill-node-label";
+  label.textContent = node.label;
+  button.append(top, label);
+
+  if (!isUnlocked) {
+    const hint = document.createElement("span");
+    hint.className = "skill-node-hint";
+    hint.textContent = parentsUnlocked ? `Ready to unlock. ${requirement}` : requirement;
+    button.append(hint);
+  }
+}
+
+function updateNodeButtons() {
+  for (const node of skills.tree) {
+    const button = nodeButtons.get(node.id);
+    if (button) updateNodeButton(node, button);
+  }
+}
+
+function drawConnections() {
+  for (const branch of branches) {
+    const bounds = branch.getBoundingClientRect();
+    if (bounds.width === 0 || bounds.height === 0) continue;
+
+    const svg = branch.querySelector(".skill-branch-lines");
+    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    svg.replaceChildren();
+
+    for (const node of skills.tree) {
+      const childButton = nodeButtons.get(node.id);
+      if (!childButton || !branch.contains(childButton)) continue;
+
+      for (const parentId of node.requires) {
+        const parentButton = nodeButtons.get(parentId);
+        if (!parentButton || !branch.contains(parentButton)) continue;
+
+        const parentBounds = parentButton.getBoundingClientRect();
+        const childBounds = childButton.getBoundingClientRect();
+        const x1 = parentBounds.left + parentBounds.width / 2 - bounds.left;
+        const y1 = parentBounds.bottom - bounds.top;
+        const x2 = childBounds.left + childBounds.width / 2 - bounds.left;
+        const y2 = childBounds.top - bounds.top;
+        const middleY = y1 + (y2 - y1) / 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${middleY}, ${x2} ${middleY}, ${x2} ${y2}`);
+        path.classList.add("skill-connection");
+        if (unlockedIds.has(parentId) && unlockedIds.has(node.id)) {
+          path.classList.add("is-lit");
+        }
+        svg.append(path);
+      }
+    }
+  }
+}
+
+function scheduleConnectionDraw() {
+  window.requestAnimationFrame(drawConnections);
+}
+
+function renderEvidence(node) {
+  const evidenceList = document.querySelector("[data-skill-panel-evidence]");
+  evidenceList.replaceChildren();
+
+  if (node.evidence.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "[TODO: Add project evidence.]";
+    evidenceList.append(item);
+    return;
+  }
+
+  for (const evidence of node.evidence) {
+    const item = document.createElement("li");
+    if (!evidence.projectId) {
+      item.textContent = evidence.detail ?? "[TODO: Add project evidence.]";
+      evidenceList.append(item);
+      continue;
+    }
+
+    const project = projectById.get(evidence.projectId);
+    const detail = document.createElement("p");
+    detail.textContent = evidence.detail;
+    item.append(detail);
+
+    if (project) {
+      const link = document.createElement("a");
+      link.href = `projects.html#${project.id}`;
+      link.textContent = project.title;
+      item.append(link);
+    } else {
+      const missing = document.createElement("p");
+      missing.textContent = "[TODO: Add a matching project.]";
+      item.append(missing);
+    }
+    evidenceList.append(item);
+  }
+}
+
+function openSkillPanel(node, button) {
+  lastFocusedNode = button;
+  document.querySelector("[data-skill-panel-title]").textContent = node.label;
+  document.querySelector("[data-skill-panel-level]").textContent =
+    `Level ${node.level} of 5 · ${node.category}`;
+  renderEvidence(node);
+  panel.hidden = false;
+  layout.classList.add("has-skill-panel");
+  document.querySelector("[data-skill-panel-close]").focus();
+  scheduleConnectionDraw();
+}
+
+function closeSkillPanel() {
+  panel.hidden = true;
+  layout.classList.remove("has-skill-panel");
+  if (lastFocusedNode?.isConnected) lastFocusedNode.focus();
+  scheduleConnectionDraw();
+}
+
+function activateNode(node, button) {
+  if (unlockedIds.has(node.id)) {
+    openSkillPanel(node, button);
+    return;
+  }
+
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  if (!parentsUnlocked) {
+    const requiredLabels = node.requires
+      .filter((parentId) => !unlockedIds.has(parentId))
+      .map((parentId) => nodeById.get(parentId)?.label ?? parentId);
+    showToast(`Requires: ${requiredLabels.join(", ")}.`, "notice");
+    return;
+  }
+
+  if (!unlockSkill(node.id)) return;
+  addXP(15, `Unlocked ${node.label}`);
+  showToast(`Skill unlocked: ${node.label}`, "achievement");
+  openSkillPanel(node, button);
+}
+
+export function initSkillTree() {
+  if (!graph) return;
+
+  graph.replaceChildren(...roots.map(createBranch));
+  updateNodeButtons();
+  scheduleConnectionDraw();
+
+  document.querySelector("[data-skill-panel-close]").addEventListener("click", closeSkillPanel);
+  window.addEventListener("skill:unlocked", (event) => {
+    unlockedIds.add(event.detail.skillId);
+    updateNodeButtons();
+    const unlockedButton = nodeButtons.get(event.detail.skillId);
+    unlockedButton?.classList.add("is-newly-unlocked");
+    window.setTimeout(() => {
+      unlockedButton?.classList.remove("is-newly-unlocked");
+    }, 950);
+    scheduleConnectionDraw();
+  });
+
+  window.addEventListener("game:unlocked", () => {
+    for (const node of skills.tree) {
+      if (!unlockedIds.has(node.id)) unlockSkill(node.id);
+    }
+  });
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(scheduleConnectionDraw);
+    resizeObserver.observe(graph);
+  }
+  window.addEventListener("resize", scheduleConnectionDraw, { passive: true });
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `Get-Content -Raw 'js/game/skilltree.js' | node --input-type=module --check; i...`
+
+Run the immediate syntax check after wiring the unlock glow event.
+
+```bash
+Get-Content -Raw 'js/game/skilltree.js' | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw 'skilltree.js syntax check failed' }; Write-Output 'Passed: skilltree.js parses with the unlock animation handler.'
+```
+
+**Result:**
+
+```
+Passed: skilltree.js parses with the unlock animation handler.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The unlock animation handler passes syntax validation. I’m loading the updated tree in a fresh browser origin to confirm the new node gets the glow class when unlocked and that the full unlock shortcut updates the tree.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `python -m http.server 5508`
+
+Start a fresh local origin so the browser loads the latest skill unlock animation code.
+
+```bash
+python -m http.server 5508
+```
+
+**Result:**
+
+```
+Command is running in terminal with ID=b4120489-65c2-4c5a-8dca-bd1cb354e13f
+ The command became idle with output:
+PS E:\z\amahala> python -m http.server 5508
+Serving HTTP on :: port 5508 (http://[::]:5508/) ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This note is not a signal to end the turn — pick one of the actions below and continue.
+  1. If the command may still be producing output or the shell prompt has not returned, call get_terminal_output with id="b4120489-65c2-4c5a-8dca-bd1cb354e13f" to continue polling. This is the default and safest action when unsure.
+  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like `$` or `#` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using send_to_terminal with id="b4120489-65c2-4c5a-8dca-bd1cb354e13f" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.goto('http://localhost:5508/about.html'); await page.waitForLoadState('networkidle'); await page.getByRole('button', { name: 'New game' }).click(); await page.locator('[data-skill-id="logic-not"]').click(); const glow = await page.locator('[data-skill-id="logic-not"]').evaluate((button) => ({ classApplied: button.classList.contains('is-newly-unlocked'), animation: getComputedStyle(button).animationName })); await page.getByRole('button', { name: 'Unlock everything' }).click(); const unlockedAll = await page.evaluate(() => { const saved = JSON.parse(localStorage.getItem('amahala-player-one-v1')); return { xp: document.querySelector('[data-xp-readout]').textContent, level: document.querySelector('[data-level-label]').textContent, totalNodes: document.querySelectorAll('.skill-node').length, unlockedNodes: document.querySelectorAll('.skill-node.is-unlocked').length, savedSkillCount: saved.unlockedSkills.length }; }); return { glow, unlockedAll };`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `20000`
+
+**Result:**
+
+```
+Result: {"glow":{"classApplied":true,"animation":"skill-unlock-glow"},"unlockedAll":{"xp":"550 / 550 XP MAX","level":"LV 7","totalNodes":14,"unlockedNodes":14,"savedSkillCount":9}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5508/about.html
+Recent events:
+- [2026-11-28T18:53:11.629Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 7
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 550 / 550 XP MAX
+    - paragraph [ref=e19]: Achievements 0 / 0
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [active] [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - generic [ref=e25]:
+      - paragraph [ref=e26]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e27]
+    - generic [ref=e28]:
+      - region "Character" [ref=e29]:
+        - heading "Character" [level=2] [ref=e30]
+        - article [ref=e31]:
+          - generic [ref=e32]:
+            - figure [ref=e33]:
+              - generic [ref=e34]:
+                - generic [ref=e35]: MV
+                - generic [ref=e36]: "[TODO: Add assets/images/profile/me.jpg.]"
+            - generic [ref=e37]:
+              - paragraph [ref=e38]: CLASS
+              - paragraph [ref=e39]: "[TODO: Choose your class title.]"
+         
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The new unlock effect fires, and the impatient “Unlock everything” action now unlocks all 14 nodes while saving the nine non-root skills. I’m doing the final reduced-motion and mobile checks, then verifying that an evidence link lands on the correct Projects card.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Browser action failed
+
+**Input:**
+
+- code: `await page.emulateMedia({ reducedMotion: 'reduce' }); await page.getByRole('button', { name: 'Reset progress' }).click(); await page.locator('[data-skill-id="logic-not"]').click(); const reduced = await page.locator('[data-skill-id="logic-not"]').evaluate((button) => ({ animation: getComputedStyle(button).animationName, statTransition: getComputedStyle(document.querySelector('.stat-fill')).transitionDuration })); await page.setViewportSize({ width: 390, height: 844 }); const mobile = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, branchColumns: getComputedStyle(document.querySelector('.skill-graph')).gridTemplateColumns })); const evidenceHref = await page.locator('[data-skill-panel-evidence] a').getAttribute('href'); await page.goto(new URL(evidenceHref, page.url()).href); await page.waitForLoadState('networkidle'); const projectAnchor = await page.evaluate(() => ({ id: location.hash.slice(1), exists: Boolean(document.getElementById(location.hash.slice(1))), title: document.getElementById(location.hash.slice(1))?.querySelector('h2')?.textContent })); return { reduced, mobile, evidenceHref, projectAnchor };`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `20000`
+
+**Result:**
+
+```
+ReferenceError: URL is not defined
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5508/about.html
+Snapshot: 
+- <changed> generic [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - ref=e12 [unchanged]
+      - ref=e13 [unchanged]
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - ref=e16 [unchanged]
+      - generic [ref=e18]: 0 / 40 XP
+    - ref=e19 [unchanged]
+    - generic [ref=e20]:
+      - ref=e21 [unchanged]
+      - ref=e22 [unchanged]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - ref=e25 [unchanged]
+    - generic [ref=e28]:
+      - ref=e29 [unchanged]
+      - region "Skill Tree" [ref=e83]:
+        - ref=e84 [unchanged]
+        - generic [ref=e85]:
+          - ref=e86 [unchanged]
+          - complementary "NOT gate" [ref=e169]:
+            - generic [ref=e170]:
+              - ref=e171 [unchanged]
+              - button "Close skill details" [active] [ref=e174] [cursor=pointer]: ×
+            - ref=e175 [unchanged]
+            - ref=e176 [unchanged]
+            - list [ref=e177]:
+              - listitem [ref=e205]:
+                - paragraph [ref=e206]: Built a NOT gate.
+                - link "Logic Gates Project" [ref=e207] [cursor=pointer]:
+                  - /url: projects.html#logic-gates
+      - ref=e181 [unchanged]
+      - ref=e183 [unchanged]
+      - ref=e185 [unchanged]
+  - ref=e187 [unchanged]
+  - generic:
+    - status: Progress reset.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `` const reduced = await page.locator('[data-skill-id="logic-not"]').evaluate((button) => ({ animation: getComputedStyle(button).animationName, statTransition: getComputedStyle(document.querySelector('.stat-fill')).transitionDuration })); const mobile = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, branchColumns: getComputedStyle(document.querySelector('.skill-graph')).gridTemplateColumns })); const evidenceHref = await page.locator('[data-skill-panel-evidence] a').getAttribute('href'); await page.goto(`http://localhost:5508/${evidenceHref}`); await page.waitForLoadState('networkidle'); const projectAnchor = await page.evaluate(() => ({ id: location.hash.slice(1), exists: Boolean(document.getElementById(location.hash.slice(1))), title: document.getElementById(location.hash.slice(1))?.querySelector('h2')?.textContent })); return { reduced, mobile, evidenceHref, projectAnchor }; ``
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `15000`
+
+**Result:**
+
+```
+Result: {"reduced":{"animation":"none","statTransition":"1e-05s"},"mobile":{"viewport":375,"document":375,"overflow":false,"branchColumns":"301px"},"evidenceHref":"projects.html#logic-gates","projectAnchor":{"id":"logic-gates","exists":true,"title":"Logic Gates Project"}}
+Page Title: Maharram Verdiyev | Projects
+URL: http://localhost:5508/projects.html#logic-gates
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - main [ref=e10]:
+    - generic [ref=e11]:
+      - paragraph [ref=e12]: PROJECT LOG
+      - heading "Projects" [level=1] [ref=e13]
+    - group "Filter projects by tool" [ref=e14]:
+      - button "All" [pressed] [ref=e15] [cursor=pointer]
+      - button "DaVinci Resolve" [ref=e16] [cursor=pointer]
+      - button "iPhone 16 Pro" [ref=e17] [cursor=pointer]
+      - button "MakeCode (JavaScript)" [ref=e18] [cursor=pointer]
+    - paragraph [ref=e19]: 3 projects shown
+    - region "Project list" [ref=e20]:
+      - article [ref=e21]:
+        - figure [ref=e22]:
+          - 'img "[TODO: Describe the Logic Gates Project image when provided.]" [ref=e23]'
+        - generic [ref=e24]:
+          - heading "Logic Gates Project" [level=2] [ref=e25]
+          - paragraph [ref=e26]: "Explores the fundamentals of digital logic by constructing three logic gates in the laboratory: NOT, AND, and OR."
+          - list [ref=e27]:
+            - listitem [ref=e28]: DaVinci Resolve
+            - listitem [ref=e29]: iPhone 16 Pro
+          - button "Details" [ref=e30]
+      - article [ref=e31]:
+        - figure [ref=e32]:
+          - 'img "[TODO: Describe the Hour of Code image when provided.]" [ref=e33]'
+        - generic [ref=e34]:
+     
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The reduced-motion check suppresses the unlock animation, the tree stacks cleanly at 390px with no overflow, and the Logic Gates evidence link lands on the correct project card. I’m checking the desktop presentation and running final diagnostics across the changed files now.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('http://localhost:5508/about.html'); await page.waitForLoadState('networkidle'); if (await page.locator('[data-start-screen]').evaluate((dialog) => dialog.open)) await page.getByRole('button', { name: 'Continue' }).click(); const layout = await page.evaluate(() => ({ overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, gameColumns: getComputedStyle(document.querySelector('[data-game-content]')).gridTemplateColumns, skillColumns: getComputedStyle(document.querySelector('.skill-graph')).gridTemplateColumns, stats: document.querySelectorAll('.stat-item').length, sidePanelHidden: document.querySelector('[data-skill-panel]').hidden })); await page.locator('[data-skill-id="logic-building"]').click(); const panelLayout = await page.evaluate(() => ({ panelHidden: document.querySelector('[data-skill-panel]').hidden, layoutColumns: getComputedStyle(document.querySelector('[data-skill-tree-layout]')).gridTemplateColumns, panelLink: document.querySelector('[data-skill-panel-evidence] a')?.getAttribute('href') })); return { layout, panelLayout };`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `15000`
+
+**Result:**
+
+```
+Result: {"layout":{"overflow":false,"gameColumns":"376px 376px 376px","skillColumns":"549px 549px","stats":5,"sidePanelHidden":true},"panelLayout":{"panelHidden":false,"layoutColumns":"790px 304px","panelLink":"projects.html#logic-gates"}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5508/about.html
+Recent events:
+- [2026-11-28T18:53:39.815Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - navigation "Main navigation" [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link "Home" [ref=e11] [cursor=pointer]:
+              - /url: index.html
+          - listitem [ref=e12]:
+            - link "About" [ref=e13] [cursor=pointer]:
+              - /url: about.html
+          - listitem [ref=e14]:
+            - link "Projects" [ref=e15] [cursor=pointer]:
+              - /url: projects.html
+  - complementary "Player status" [ref=e16]:
+    - generic [ref=e17]:
+      - generic [ref=e18]: MV
+      - generic [ref=e19]: Maharram Verdiyev
+      - generic [ref=e20]: LV 1
+    - generic [ref=e21]:
+      - progressbar "Experience points" [ref=e22]
+      - generic [ref=e23]: 0 / 40 XP
+    - paragraph [ref=e24]: Achievements 0 / 0
+    - generic [ref=e25]:
+      - button "Classic view" [ref=e26] [cursor=pointer]
+      - button "Reset progress" [ref=e27] [cursor=pointer]
+      - button "Unlock everything" [ref=e28] [cursor=pointer]
+  - main [ref=e29]:
+    - generic [ref=e30]:
+      - paragraph [ref=e31]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e32]
+    - generic [ref=e33]:
+      - region "Character" [ref=e34]:
+        - heading "Character" [level=2]
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="screenshot_page"><details>
+<summary>Tool use: **screenshot_page**</summary>
+
+Captured screenshot of About Character and Skill Tree
+
+**Input:**
+
+- element: `About Character and Skill Tree`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.evaluate(() => { document.activeElement?.blur(); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }); return await page.evaluate(() => ({ scrollY: window.scrollY, characterTop: Math.round(document.querySelector('[data-character-card]').getBoundingClientRect().top), stats: [...document.querySelectorAll('.stat-item')].map((item) => item.querySelector('.stat-labels span')?.textContent) }));`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+
+**Result:**
+
+```
+Result: {"scrollY":0,"characterTop":350,"stats":["Pursuing growth in cybersecurity","Building NOT, AND, and OR logic gates","Programming LEGO Mindstorms EV3 with MakeCode (JavaScript)","Dance instruction; qualified to teach dance classes as a professional dancer","Editing and camerawork"]}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5508/about.html
+Snapshot: 
+- <changed> generic [active] [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - ref=e16 [unchanged]
+  - main [ref=e29]:
+    - ref=e30 [unchanged]
+    - generic [ref=e33]:
+      - ref=e34 [unchanged]
+      - region "Skill Tree" [ref=e93]:
+        - ref=e94 [unchanged]
+        - generic [ref=e95]:
+          - ref=e96 [unchanged]
+          - complementary "Building NOT, AND, and OR logic gates" [ref=e179]:
+            - generic [ref=e180]:
+              - ref=e181 [unchanged]
+              - button "Close skill details" [ref=e184] [cursor=pointer]: ×
+            - ref=e185 [unchanged]
+            - ref=e186 [unchanged]
+            - ref=e187 [unchanged]
+      - ref=e191 [unchanged]
+      - ref=e193 [unchanged]
+      - ref=e195 [unchanged]
+  - ref=e197 [unchanged]
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="screenshot_page"><details>
+<summary>Tool use: **screenshot_page**</summary>
+
+Captured screenshot of Character card desktop
+
+**Input:**
+
+- element: `Character card desktop`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The desktop card and side panel look good. One responsive detail needs tightening: child rows can form two columns on narrow screens, but you asked for a vertical tree on mobile. I’ll force each mobile skill row to one column and verify that layout.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **game.css**</summary>
+
+@@ lines 1-717 @@
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.game-hud {
+  position: sticky;
+  z-index: 9;
+  top: 4.5rem;
+  display: grid;
+  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(15 18 32 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.game-hud[hidden],
+.game-sections[hidden],
+.classic-resume[hidden],
+.classic-controls[hidden] {
+  display: none;
+}
+
+.hud-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud-avatar {
+  display: grid;
+  width: 2rem;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-level {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.25rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.hud-xp {
+  display: flex;
+  min-width: 7rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xp-track {
+  flex: 1;
+}
+
+.xp-fill {
+  display: block;
+  transition: width 350ms ease;
+}
+
+.xp-readout {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.hud-achievements {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-achievements span {
+  margin-left: 0.25rem;
+  color: var(--color-neon-green);
+}
+
+.hud-actions {
+  display: flex;
+  grid-column: 1;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hud-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-button:hover,
+.hud-button[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.hud-button-accent {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+
+.hud-button-accent:hover {
+  color: var(--color-background);
+  background: var(--color-neon-green);
+}
+
+.start-screen {
+  width: min(30rem, calc(100% - 2rem));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 65%);
+}
+
+.start-screen::backdrop {
+  background: rgb(3 4 9 / 88%);
+  backdrop-filter: blur(8px);
+}
+
+.start-screen-content {
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  text-align: center;
+}
+
+.start-screen-content h2 {
+  margin-block: 0.75rem 1.75rem;
+  color: var(--color-cyan);
+  font-size: 2rem;
+}
+
+.start-screen-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.start-classic {
+  min-height: 2.75rem;
+  border: 0;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.start-classic:hover {
+  color: var(--color-cyan);
+}
+
+.toast-region {
+  position: fixed;
+  z-index: 100;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  width: min(22rem, calc(100% - 2rem));
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.game-toast {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  transform: translateY(0);
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 1;
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.game-toast-achievement,
+.game-toast-level {
+  border-color: var(--color-neon-green);
+}
+
+.game-toast-notice {
+  border-color: var(--color-violet);
+}
+
+.game-toast.is-dismissed {
+  transform: translateY(0.5rem);
+  opacity: 0;
+}
+
+.level-confetti {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (min-width: 52rem) {
+  .game-hud {
+    display: flex;
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .hud-player {
+    flex: 1 1 13rem;
+  }
+
+  .hud-xp {
+    flex: 1 1 14rem;
+  }
+
+  .hud-achievements {
+    flex: 0 0 auto;
+  }
+
+  .hud-actions {
+    margin-left: auto;
+    flex: 0 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-fill,
+  .game-toast {
+    transition: none;
+  }
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}
+
+.character-card {
+  display: grid;
+  width: 100%;
+  padding: 1rem;
+  gap: 1.5rem;
+}
+
+.character-intro {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.character-portrait {
+  width: min(100%, 12rem);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.7rem;
+  background: var(--color-surface-raised);
+}
+
+.character-photo,
+.character-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.45rem;
+}
+
+.character-photo {
+  object-fit: cover;
+}
+
+.character-photo[hidden],
+.character-avatar[hidden],
+.skill-detail-panel[hidden] {
+  display: none;
+}
+
+.character-avatar {
+  display: grid;
+  padding: 0.5rem;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  background:
+    radial-gradient(ellipse at 30% 25%, rgb(0 229 255 / 14%), transparent 55%),
+    var(--color-surface);
+}
+
+.character-avatar > span {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.character-avatar small {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-align: center;
+}
+
+.character-identity .eyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.character-class {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.character-identity h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.5rem;
+}
+
+.character-bio {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.character-stats h3,
+.character-loadout h3 {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.stat-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.stat-item {
+  min-width: 0;
+}
+
+.stat-labels {
+  display: flex;
+  margin-bottom: 0.3rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.stat-labels span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.stat-labels span:last-child {
+  flex: 0 0 auto;
+  color: var(--color-neon-green);
+}
+
+.stat-track {
+  overflow: hidden;
+  height: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.stat-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-cyan), var(--color-neon-green));
+  transition: width 850ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.character-stats.is-visible .stat-fill {
+  width: var(--stat-width);
+}
+
+.character-loadout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.character-pills {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.skill-tree-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.skill-graph {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.skill-branch {
+  position: relative;
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: rgb(7 8 13 / 45%);
+}
+
+.skill-branch-lines {
+  position: absolute;
+  z-index: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  inset: 0;
+}
+
+.skill-connection {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+  transition: stroke 250ms ease, filter 250ms ease;
+}
+
+.skill-connection.is-lit {
+  stroke: var(--color-cyan);
+  filter: drop-shadow(0 0 3px rgb(0 229 255 / 65%));
+}
+
+.skill-branch-content {
+  position: relative;
+  z-index: 1;
+}
+
+.skill-branch-category {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+
+.skill-node {
+  display: grid;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.75rem;
+  justify-items: start;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+  text-align: left;
+}
+
+.skill-node.is-unlocked {
+  border-color: rgb(0 229 255 / 55%);
+  background: linear-gradient(120deg, rgb(0 229 255 / 8%), var(--color-surface) 60%);
+}
+
+.skill-node.is-locked {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+
+.skill-node[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.skill-node-topline {
+  display: flex;
+  width: 100%;
+  min-height: 1.2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.skill-lock-icon {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  flex: 0 0 auto;
+  stroke: var(--color-pink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.skill-node-level {
+  margin-left: auto;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.skill-node-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.skill-node-hint {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.skill-node.is-newly-unlocked {
+  animation: skill-unlock-glow 900ms ease-out;
+}
+
+.skill-node-row {
+  display: grid;
+  min-width: 0;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  border-top: 1px dashed var(--color-border);
+}
+
+.skill-detail-panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.skill-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.skill-panel-heading .eyebrow {
+  margin-bottom: 0.4rem;
+}
+
+.skill-panel-heading h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.skill-panel-close {
+  display: grid;
+  width: 2.5rem;
+  min-width: 2.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+  font-size: 1.35rem;
+}
+
+.skill-panel-level {
+  color: var(--color-neon-green);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.skill-detail-panel h4 {
+  margin-block: 1rem 0.5rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.skill-evidence {
+  display: grid;
+  margin: 0;
+  padding-left: 1rem;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.skill-evidence p {
+  margin: 0 0 0.25rem;
+}
+
+.skill-evidence a {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+@keyframes skill-unlock-glow {
+  0% {
+    box-shadow: 0 0 0 rgb(57 255 136 / 0%);
+  }
+  45% {
+    box-shadow: 0 0 1.5rem rgb(57 255 136 / 55%);
+  }
+  100% {
+    box-shadow: 0 0 0 rgb(57 255 136 / 0%);
+  }
+}
+
+@media (min-width: 42rem) {
+  .character-card {
+    padding: 1.35rem;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.85fr);
+  }
+
+  .character-intro {
+    grid-column: 1 / -1;
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .character-loadout {
+    align-content: start;
+  }
+
+  .skill-graph {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skill-node-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+}
+
+@media (min-width: 70rem) {
+  .skill-tree-layout.has-skill-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem);
+  }
+
+  .skill-graph {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skill-tree-layout.has-skill-panel .skill-graph {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-fill,
+  .skill-connection {
+    transition: none;
+  }
+
+  .skill-node.is-newly-unlocked {
+    animation: none;
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `python -m http.server 5509`
+
+Start a fresh local origin to verify the updated single-column skill rows on mobile.
+
+```bash
+python -m http.server 5509
+```
+
+**Result:**
+
+```
+Command is running in terminal with ID=e7f32fe6-ae7c-481d-acb8-d8e7275514ce
+ The command became idle with output:
+PS E:\z\amahala> python -m http.server 5509
+Serving HTTP on :: port 5509 (http://[::]:5509/) ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This note is not a signal to end the turn — pick one of the actions below and continue.
+  1. If the command may still be producing output or the shell prompt has not returned, call get_terminal_output with id="e7f32fe6-ae7c-481d-acb8-d8e7275514ce" to continue polling. This is the default and safest action when unsure.
+  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like `$` or `#` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using send_to_terminal with id="e7f32fe6-ae7c-481d-acb8-d8e7275514ce" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.setViewportSize({ width: 390, height: 844 }); await page.goto('http://localhost:5509/about.html'); await page.waitForLoadState('networkidle'); await page.getByRole('button', { name: 'New game' }).click(); const layout = await page.evaluate(() => { const branch = document.querySelector('.skill-branch[aria-label="Digital logic skill branch"]'); return { viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, graphColumns: getComputedStyle(document.querySelector('.skill-graph')).gridTemplateColumns, rows: [...branch.querySelectorAll('.skill-node-row')].map((row) => ({ columns: getComputedStyle(row).gridTemplateColumns, nodes: row.querySelectorAll('.skill-node').length })) }; }); return layout;`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `15000`
+
+**Result:**
+
+```
+Result: {"viewport":375,"document":375,"overflow":false,"graphColumns":"301px","rows":[{"columns":"270.203px","nodes":1},{"columns":"270.203px","nodes":3},{"columns":"270.203px","nodes":1}]}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Recent events:
+- [2026-11-28T18:54:46.505Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e18]: 10 / 40 XP
+    - paragraph [ref=e19]: Achievements 0 / 0
+    - generic [ref=e20]:
+      - button "Classic view" [ref=e21] [cursor=pointer]
+      - button "Reset progress" [ref=e22] [cursor=pointer]
+      - button "Unlock everything" [ref=e23] [cursor=pointer]
+  - main [ref=e24]:
+    - generic [ref=e25]:
+      - paragraph [ref=e26]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e27]
+    - generic [ref=e28]:
+      - region "Character" [ref=e29]:
+        - heading "Character" [level=2] [ref=e30]
+        - article [ref=e31]:
+          - generic [ref=e32]:
+            - figure [ref=e33]:
+              - generic [ref=e34]:
+                - generic [ref=e35]: MV
+                - generic [ref=e36]: "[TODO: Add assets/images/profile/me.jpg.]"
+            - generic [ref=e37]:
+              - paragraph [ref=e38]: CLASS
+              - paragraph [ref=e39]: "[TODO: Choose your class title.]"
+     
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Mobile now has one-column node rows, with no horizontal overflow. I’m checking the data graph for valid IDs, prerequisites, and project references, then testing Enter/Space activation and the locked-node hint through the browser.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `const schema = await page.evaluate(async () => { const [{ skills }, { projects }] = await Promise.all([import('./js/data/skills.js'), import('./js/data/projects.js')]); const ids = skills.tree.map((node) => node.id); const knownIds = new Set(ids); const projectIds = new Set(projects.map((project) => project.id)); return { totalNodes: ids.length, uniqueIds: new Set(ids).size, validLevels: skills.tree.every((node) => Number.isInteger(node.level) && node.level >= 1 && node.level <= 5), validParents: skills.tree.every((node) => node.requires.every((parent) => knownIds.has(parent))), validEvidence: skills.tree.every((node) => node.evidence.every((item) => !item.projectId || projectIds.has(item.projectId))) }; }); const root = page.locator('[data-skill-id="logic-building"]'); await root.focus(); await page.keyboard.press('Enter'); const rootOpened = await page.locator('[data-skill-panel-title]').textContent(); await page.getByRole('button', { name: 'Close skill details' }).click(); const child = page.locator('[data-skill-id="logic-not"]'); await child.focus(); await page.keyboard.press('Space'); const childState = await page.evaluate(() => ({ unlocked: document.querySelector('[data-skill-id="logic-not"]').classList.contains('is-unlocked'), xp: document.querySelector('[data-xp-readout]').textContent, stored: JSON.parse(localStorage.getItem('amahala-player-one-v1')).unlockedSkills.includes('logic-not') })); const blockedNode = page.locator('[data-skill-id="binary-processing"]'); await blockedNode.focus(); await page.keyboard.press('Enter'); const lockedHint = await page.evaluate(() => ({ ariaDisabled: document.querySelector('[data-skill-id="binary-processing"]').getAttribute('aria-disabled'), hint: [...document.querySelectorAll('.game-toast')].at(-1)?.textContent })); return { schema, rootOpened, childState, lockedHint };`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `20000`
+
+**Result:**
+
+```
+Result: {"schema":{"totalNodes":14,"uniqueIds":14,"validLevels":true,"validParents":true,"validEvidence":true},"rootOpened":"Building NOT, AND, and OR logic gates","childState":{"unlocked":true,"xp":"25 / 40 XP","stored":true},"lockedHint":{"ariaDisabled":null,"hint":"Requires: AND gate, OR gate."}}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Snapshot: 
+- <changed> generic [ref=e1]:
+  - ref=e2 [unchanged]
+  - ref=e3 [unchanged]
+  - complementary "Player status" [ref=e10]:
+    - ref=e11 [unchanged]
+    - generic [ref=e15]:
+      - ref=e16 [unchanged]
+      - generic [ref=e18]: 25 / 40 XP
+    - ref=e19 [unchanged]
+    - ref=e20 [unchanged]
+  - main [ref=e24]:
+    - ref=e25 [unchanged]
+    - generic [ref=e28]:
+      - ref=e29 [unchanged]
+      - region "Skill Tree" [ref=e88]:
+        - ref=e89 [unchanged]
+        - generic [ref=e90]:
+          - group "Skill tree nodes" [ref=e91]:
+            - region "Current focus skill branch" [ref=e92]:
+              - img
+              - generic [ref=e93]:
+                - ref=e94 [unchanged]
+                - button "Pursuing growth in cybersecurity, level 1 of 5. Unlocked." [ref=e96] [cursor=pointer]:
+                  - generic [ref=e230]: LV 1
+                  - generic [ref=e231]: Pursuing growth in cybersecurity
+            - region "Digital logic skill branch" [ref=e100]:
+              - img
+              - generic [ref=e101]:
+                - ref=e102 [unchanged]
+                - button "Building NOT, AND, and OR logic gates, level 1 of 5. Unlocked." [ref=e104] [cursor=pointer]:
+                  - generic [ref=e233]: LV 1
+                  - generic [ref=e234]: Building NOT, AND, and OR logic gates
+                - generic [ref=e108]:
+                  - button "NOT gate, level 2 of 5. Unlocked." [ref=e235] [cursor=pointer]:
+                    - generic [ref=e237]: LV 2
+                    - generic [ref=e238]: NOT gate
+                  - 'button "AND gate, level 2 of 5. Requires: Bu
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Enter opens an unlocked node’s panel, Space unlocks an eligible node, and a blocked multi-parent node remains keyboard-operable while announcing its requirements. The data check confirms unique IDs, valid levels, valid parent references, and project evidence IDs; I’m running final diagnostics now.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_in_terminal"><details>
+<summary>Tool use: **run_in_terminal**</summary>
+
+Running `$files = @\('js/game/skilltree.js', 'js/game/xp.js', 'js/pages/about.js', 'js/...`
+
+Run final syntax checks on every changed JavaScript module and data file.
+
+```bash
+$files = @('js/game/skilltree.js', 'js/game/xp.js', 'js/pages/about.js', 'js/pages/projects.js', 'js/data/profile.js', 'js/data/skills.js'); foreach ($file in $files) { Get-Content -Raw $file | node --input-type=module --check; if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $file" } }; Write-Output 'Passed: character, tree, project, XP, and data modules parse as ES modules.'
+```
+
+**Result:**
+
+```
+Passed: character, tree, project, XP, and data modules parse as ES modules.
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="get_errors"><details>
+<summary>Tool use: **get_errors**</summary>
+
+Checked `about.html`, `game.css`, `about.css`, `skilltree.js`, `xp.js`, `about.js`, `projects.js`, `profile.js`, `skills.js`, no problems found
+
+**Input:**
+
+- filePaths:
+
+```
+[
+  "e:\\z\\amahala\\about.html",
+  "e:\\z\\amahala\\css\\game.css",
+  "e:\\z\\amahala\\css\\pages\\about.css",
+  "e:\\z\\amahala\\js\\game\\skilltree.js",
+  "e:\\z\\amahala\\js\\game\\xp.js",
+  "e:\\z\\amahala\\js\\pages\\about.js",
+  "e:\\z\\amahala\\js\\pages\\projects.js",
+  "e:\\z\\amahala\\js\\data\\profile.js",
+  "e:\\z\\amahala\\js\\data\\skills.js"
+]
+```
+
+
+**Result:**
+
+```
+<errors path="e:\\z\\amahala\\about.html">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\game.css">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\css\\pages\\about.css">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\skilltree.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\game\\xp.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\pages\\about.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\pages\\projects.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\data\\profile.js">
+No errors found
+</errors>
+<errors path="e:\\z\\amahala\\js\\data\\skills.js">
+No errors found
+</errors>
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The first browser check found a real graph issue: a skill requiring three parents was rendered once under each parent, creating duplicate buttons. I’m changing each branch to render each node exactly once by level; the SVG will still draw a connector from every required parent.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **skilltree.js**</summary>
+
+@@ lines 1-278 @@
+
+```
+import { skills } from "../data/skills.js";
+import { projects } from "../data/projects.js";
+import { addXP, getUnlockedSkillIds, unlockSkill } from "./xp.js";
+import { showToast } from "./toast.js";
+
+const graph = document.querySelector("[data-skill-graph]");
+const layout = document.querySelector("[data-skill-tree-layout]");
+const panel = document.querySelector("[data-skill-panel]");
+const nodeById = new Map(skills.tree.map((node) => [node.id, node]));
+const projectById = new Map(projects.map((project) => [project.id, project]));
+const roots = skills.tree.filter((node) => node.requires.length === 0);
+const unlockedIds = new Set([
+  ...roots.map((node) => node.id),
+  ...getUnlockedSkillIds(),
+]);
+const nodeButtons = new Map();
+const branches = [];
+let lastFocusedNode = null;
+
+function createLockIcon() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("skill-lock-icon");
+
+  const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  body.setAttribute("x", "3.5");
+  body.setAttribute("y", "8");
+  body.setAttribute("width", "13");
+  body.setAttribute("height", "9");
+  body.setAttribute("rx", "1.5");
+
+  const shackle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shackle.setAttribute("d", "M6 8V5.8a4 4 0 0 1 8 0V8");
+  icon.append(body, shackle);
+  return icon;
+}
+
+function createNodeButton(node) {
+  const button = document.createElement("button");
+  button.className = "skill-node";
+  button.type = "button";
+  button.dataset.skillId = node.id;
+  button.addEventListener("click", () => activateNode(node, button));
+  nodeButtons.set(node.id, button);
+  updateNodeButton(node, button);
+  return button;
+}
+
+function createBranch(root) {
+  const branch = document.createElement("section");
+  branch.className = "skill-branch";
+  branch.setAttribute("aria-label", `${root.category} skill branch`);
+
+  const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  lines.classList.add("skill-branch-lines");
+  lines.setAttribute("aria-hidden", "true");
+
+  const content = document.createElement("div");
+  content.className = "skill-branch-content";
+  const category = document.createElement("p");
+  category.className = "skill-branch-category";
+  category.textContent = root.category;
+
+  const branchNodes = skills.tree
+    .filter((node) => node.category === root.category)
+    .sort((left, right) => left.level - right.level);
+  const levels = [...new Set(branchNodes.map((node) => node.level))];
+
+  content.append(category);
+  for (const level of levels) {
+    const row = document.createElement("div");
+    row.className = "skill-node-row";
+    row.dataset.level = String(level);
+    for (const node of branchNodes.filter((item) => item.level === level)) {
+      row.append(createNodeButton(node));
+    }
+    content.append(row);
+  }
+
+  branch.append(lines, content);
+  branches.push(branch);
+  return branch;
+}
+
+function updateNodeButton(node, button) {
+  const isUnlocked = unlockedIds.has(node.id);
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  const parentLabels = node.requires.map(
+    (parentId) => nodeById.get(parentId)?.label ?? parentId,
+  );
+  const requirement = parentLabels.length > 0
+    ? `Requires: ${parentLabels.join(", ")}.`
+    : "Root skill.";
+
+  button.classList.toggle("is-unlocked", isUnlocked);
+  button.classList.toggle("is-locked", !isUnlocked);
+  button.setAttribute("aria-disabled", String(!isUnlocked && !parentsUnlocked));
+  button.setAttribute(
+    "aria-label",
+    `${node.label}, level ${node.level} of 5. ${isUnlocked ? "Unlocked." : requirement}`,
+  );
+  button.replaceChildren();
+
+  const top = document.createElement("span");
+  top.className = "skill-node-topline";
+  if (!isUnlocked) top.append(createLockIcon());
+
+  const level = document.createElement("span");
+  level.className = "skill-node-level";
+  level.textContent = `LV ${node.level}`;
+  top.append(level);
+
+  const label = document.createElement("span");
+  label.className = "skill-node-label";
+  label.textContent = node.label;
+  button.append(top, label);
+
+  if (!isUnlocked) {
+    const hint = document.createElement("span");
+    hint.className = "skill-node-hint";
+    hint.textContent = parentsUnlocked ? `Ready to unlock. ${requirement}` : requirement;
+    button.append(hint);
+  }
+}
+
+function updateNodeButtons() {
+  for (const node of skills.tree) {
+    const button = nodeButtons.get(node.id);
+    if (button) updateNodeButton(node, button);
+  }
+}
+
+function drawConnections() {
+  for (const branch of branches) {
+    const bounds = branch.getBoundingClientRect();
+    if (bounds.width === 0 || bounds.height === 0) continue;
+
+    const svg = branch.querySelector(".skill-branch-lines");
+    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    svg.replaceChildren();
+
+    for (const node of skills.tree) {
+      const childButton = nodeButtons.get(node.id);
+      if (!childButton || !branch.contains(childButton)) continue;
+
+      for (const parentId of node.requires) {
+        const parentButton = nodeButtons.get(parentId);
+        if (!parentButton || !branch.contains(parentButton)) continue;
+
+        const parentBounds = parentButton.getBoundingClientRect();
+        const childBounds = childButton.getBoundingClientRect();
+        const x1 = parentBounds.left + parentBounds.width / 2 - bounds.left;
+        const y1 = parentBounds.bottom - bounds.top;
+        const x2 = childBounds.left + childBounds.width / 2 - bounds.left;
+        const y2 = childBounds.top - bounds.top;
+        const middleY = y1 + (y2 - y1) / 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${middleY}, ${x2} ${middleY}, ${x2} ${y2}`);
+        path.classList.add("skill-connection");
+        if (unlockedIds.has(parentId) && unlockedIds.has(node.id)) {
+          path.classList.add("is-lit");
+        }
+        svg.append(path);
+      }
+    }
+  }
+}
+
+function scheduleConnectionDraw() {
+  window.requestAnimationFrame(drawConnections);
+}
+
+function renderEvidence(node) {
+  const evidenceList = document.querySelector("[data-skill-panel-evidence]");
+  evidenceList.replaceChildren();
+
+  if (node.evidence.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "[TODO: Add project evidence.]";
+    evidenceList.append(item);
+    return;
+  }
+
+  for (const evidence of node.evidence) {
+    const item = document.createElement("li");
+    if (!evidence.projectId) {
+      item.textContent = evidence.detail ?? "[TODO: Add project evidence.]";
+      evidenceList.append(item);
+      continue;
+    }
+
+    const project = projectById.get(evidence.projectId);
+    const detail = document.createElement("p");
+    detail.textContent = evidence.detail;
+    item.append(detail);
+
+    if (project) {
+      const link = document.createElement("a");
+      link.href = `projects.html#${project.id}`;
+      link.textContent = project.title;
+      item.append(link);
+    } else {
+      const missing = document.createElement("p");
+      missing.textContent = "[TODO: Add a matching project.]";
+      item.append(missing);
+    }
+    evidenceList.append(item);
+  }
+}
+
+function openSkillPanel(node, button) {
+  lastFocusedNode = button;
+  document.querySelector("[data-skill-panel-title]").textContent = node.label;
+  document.querySelector("[data-skill-panel-level]").textContent =
+    `Level ${node.level} of 5 · ${node.category}`;
+  renderEvidence(node);
+  panel.hidden = false;
+  layout.classList.add("has-skill-panel");
+  document.querySelector("[data-skill-panel-close]").focus();
+  scheduleConnectionDraw();
+}
+
+function closeSkillPanel() {
+  panel.hidden = true;
+  layout.classList.remove("has-skill-panel");
+  if (lastFocusedNode?.isConnected) lastFocusedNode.focus();
+  scheduleConnectionDraw();
+}
+
+function activateNode(node, button) {
+  if (unlockedIds.has(node.id)) {
+    openSkillPanel(node, button);
+    return;
+  }
+
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  if (!parentsUnlocked) {
+    const requiredLabels = node.requires
+      .filter((parentId) => !unlockedIds.has(parentId))
+      .map((parentId) => nodeById.get(parentId)?.label ?? parentId);
+    showToast(`Requires: ${requiredLabels.join(", ")}.`, "notice");
+    return;
+  }
+
+  if (!unlockSkill(node.id)) return;
+  addXP(15, `Unlocked ${node.label}`);
+  showToast(`Skill unlocked: ${node.label}`, "achievement");
+  openSkillPanel(node, button);
+}
+
+export function initSkillTree() {
+  if (!graph) return;
+
+  graph.replaceChildren(...roots.map(createBranch));
+  updateNodeButtons();
+  scheduleConnectionDraw();
+
+  document.querySelector("[data-skill-panel-close]").addEventListener("click", closeSkillPanel);
+  window.addEventListener("skill:unlocked", (event) => {
+    unlockedIds.add(event.detail.skillId);
+    updateNodeButtons();
+    scheduleConnectionDraw();
+  });
+
+  window.addEventListener("game:unlocked", () => {
+    for (const node of skills.tree) {
+      if (!unlockedIds.has(node.id)) unlockSkill(node.id);
+    }
+  });
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(scheduleConnectionDraw);
+    resizeObserver.observe(graph);
+  }
+  window.addEventListener("resize", scheduleConnectionDraw, { passive: true });
+}
+```
+
+@@ lines 278-284 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+
+```
+
+```
+
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **game.css**</summary>
+
+@@ lines 1-713 @@
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.game-hud {
+  position: sticky;
+  z-index: 9;
+  top: 4.5rem;
+  display: grid;
+  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(15 18 32 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.game-hud[hidden],
+.game-sections[hidden],
+.classic-resume[hidden],
+.classic-controls[hidden] {
+  display: none;
+}
+
+.hud-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud-avatar {
+  display: grid;
+  width: 2rem;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-level {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.25rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.hud-xp {
+  display: flex;
+  min-width: 7rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xp-track {
+  flex: 1;
+}
+
+.xp-fill {
+  display: block;
+  transition: width 350ms ease;
+}
+
+.xp-readout {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.hud-achievements {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-achievements span {
+  margin-left: 0.25rem;
+  color: var(--color-neon-green);
+}
+
+.hud-actions {
+  display: flex;
+  grid-column: 1;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hud-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-button:hover,
+.hud-button[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.hud-button-accent {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+
+.hud-button-accent:hover {
+  color: var(--color-background);
+  background: var(--color-neon-green);
+}
+
+.start-screen {
+  width: min(30rem, calc(100% - 2rem));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 65%);
+}
+
+.start-screen::backdrop {
+  background: rgb(3 4 9 / 88%);
+  backdrop-filter: blur(8px);
+}
+
+.start-screen-content {
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  text-align: center;
+}
+
+.start-screen-content h2 {
+  margin-block: 0.75rem 1.75rem;
+  color: var(--color-cyan);
+  font-size: 2rem;
+}
+
+.start-screen-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.start-classic {
+  min-height: 2.75rem;
+  border: 0;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.start-classic:hover {
+  color: var(--color-cyan);
+}
+
+.toast-region {
+  position: fixed;
+  z-index: 100;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  width: min(22rem, calc(100% - 2rem));
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.game-toast {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  transform: translateY(0);
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 1;
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.game-toast-achievement,
+.game-toast-level {
+  border-color: var(--color-neon-green);
+}
+
+.game-toast-notice {
+  border-color: var(--color-violet);
+}
+
+.game-toast.is-dismissed {
+  transform: translateY(0.5rem);
+  opacity: 0;
+}
+
+.level-confetti {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (min-width: 52rem) {
+  .game-hud {
+    display: flex;
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .hud-player {
+    flex: 1 1 13rem;
+  }
+
+  .hud-xp {
+    flex: 1 1 14rem;
+  }
+
+  .hud-achievements {
+    flex: 0 0 auto;
+  }
+
+  .hud-actions {
+    margin-left: auto;
+    flex: 0 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-fill,
+  .game-toast {
+    transition: none;
+  }
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}
+
+.character-card {
+  display: grid;
+  width: 100%;
+  padding: 1rem;
+  gap: 1.5rem;
+}
+
+.character-intro {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.character-portrait {
+  width: min(100%, 12rem);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.7rem;
+  background: var(--color-surface-raised);
+}
+
+.character-photo,
+.character-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.45rem;
+}
+
+.character-photo {
+  object-fit: cover;
+}
+
+.character-photo[hidden],
+.character-avatar[hidden],
+.skill-detail-panel[hidden] {
+  display: none;
+}
+
+.character-avatar {
+  display: grid;
+  padding: 0.5rem;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  background:
+    radial-gradient(ellipse at 30% 25%, rgb(0 229 255 / 14%), transparent 55%),
+    var(--color-surface);
+}
+
+.character-avatar > span {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.character-avatar small {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-align: center;
+}
+
+.character-identity .eyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.character-class {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.character-identity h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.5rem;
+}
+
+.character-bio {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.character-stats h3,
+.character-loadout h3 {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.stat-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.stat-item {
+  min-width: 0;
+}
+
+.stat-labels {
+  display: flex;
+  margin-bottom: 0.3rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.stat-labels span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.stat-labels span:last-child {
+  flex: 0 0 auto;
+  color: var(--color-neon-green);
+}
+
+.stat-track {
+  overflow: hidden;
+  height: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.stat-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-cyan), var(--color-neon-green));
+  transition: width 850ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.character-stats.is-visible .stat-fill {
+  width: var(--stat-width);
+}
+
+.character-loadout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.character-pills {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.skill-tree-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.skill-graph {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.skill-branch {
+  position: relative;
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: rgb(7 8 13 / 45%);
+}
+
+.skill-branch-lines {
+  position: absolute;
+  z-index: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  inset: 0;
+}
+
+.skill-connection {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+  transition: stroke 250ms ease, filter 250ms ease;
+}
+
+.skill-connection.is-lit {
+  stroke: var(--color-cyan);
+  filter: drop-shadow(0 0 3px rgb(0 229 255 / 65%));
+}
+
+.skill-branch-content {
+  position: relative;
+  z-index: 1;
+}
+
+.skill-branch-category {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+
+.skill-node {
+  display: grid;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.75rem;
+  justify-items: start;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+  text-align: left;
+}
+
+.skill-node.is-unlocked {
+  border-color: rgb(0 229 255 / 55%);
+  background: linear-gradient(120deg, rgb(0 229 255 / 8%), var(--color-surface) 60%);
+}
+
+.skill-node.is-locked {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+
+.skill-node[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.skill-node-topline {
+  display: flex;
+  width: 100%;
+  min-height: 1.2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.skill-lock-icon {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  flex: 0 0 auto;
+  stroke: var(--color-pink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.skill-node-level {
+  margin-left: auto;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.skill-node-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.skill-node-hint {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.skill-node.is-newly-unlocked {
+  animation: skill-unlock-glow 900ms ease-out;
+}
+
+.skill-node-row {
+  display: grid;
+  min-width: 0;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.6rem;
+  border-top: 1px dashed var(--color-border);
+}
+
+.skill-detail-panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.skill-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.skill-panel-heading .eyebrow {
+  margin-bottom: 0.4rem;
+}
+
+.skill-panel-heading h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.skill-panel-close {
+  display: grid;
+  width: 2.5rem;
+  min-width: 2.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+  font-size: 1.35rem;
+}
+
+.skill-panel-level {
+  color: var(--color-neon-green);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.skill-detail-panel h4 {
+  margin-block: 1rem 0.5rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.skill-evidence {
+  display: grid;
+  margin: 0;
+  padding-left: 1rem;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.skill-evidence p {
+  margin: 0 0 0.25rem;
+}
+
+.skill-evidence a {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+@keyframes skill-unlock-glow {
+  0% {
+    box-shadow: 0 0 0 rgb(57 255 136 / 0%);
+  }
+  45% {
+    box-shadow: 0 0 1.5rem rgb(57 255 136 / 55%);
+  }
+  100% {
+    box-shadow: 0 0 0 rgb(57 255 136 / 0%);
+  }
+}
+
+@media (min-width: 42rem) {
+  .character-card {
+    padding: 1.35rem;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.85fr);
+  }
+
+  .character-intro {
+    grid-column: 1 / -1;
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .character-loadout {
+    align-content: start;
+  }
+
+  .skill-graph {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 70rem) {
+  .skill-tree-layout.has-skill-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem);
+  }
+
+  .skill-graph {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skill-tree-layout.has-skill-panel .skill-graph {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-fill,
+  .skill-connection {
+    transition: none;
+  }
+
+  .skill-node.is-newly-unlocked {
+    animation: none;
+  }
+}
+```
+
+@@ lines 713-717 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The duplicate-node rendering is corrected; each skill now appears once, with its prerequisites still represented as separate lines. I’m rerunning the same focused unlock test on a fresh page to verify node counts and multi-parent gating.
+
+The graph now renders one button per skill. The follow-up check found a related accessibility mismatch: prerequisite-blocked nodes were marked `aria-disabled`, which prevented normal keyboard/mouse activation even though clicking should explain the missing prerequisite. I’m removing that disabled state while keeping the unlock guard in the click logic.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **skilltree.js**</summary>
+
+@@ lines 1-277 @@
+
+```
+import { skills } from "../data/skills.js";
+import { projects } from "../data/projects.js";
+import { addXP, getUnlockedSkillIds, unlockSkill } from "./xp.js";
+import { showToast } from "./toast.js";
+
+const graph = document.querySelector("[data-skill-graph]");
+const layout = document.querySelector("[data-skill-tree-layout]");
+const panel = document.querySelector("[data-skill-panel]");
+const nodeById = new Map(skills.tree.map((node) => [node.id, node]));
+const projectById = new Map(projects.map((project) => [project.id, project]));
+const roots = skills.tree.filter((node) => node.requires.length === 0);
+const unlockedIds = new Set([
+  ...roots.map((node) => node.id),
+  ...getUnlockedSkillIds(),
+]);
+const nodeButtons = new Map();
+const branches = [];
+let lastFocusedNode = null;
+
+function createLockIcon() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("skill-lock-icon");
+
+  const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  body.setAttribute("x", "3.5");
+  body.setAttribute("y", "8");
+  body.setAttribute("width", "13");
+  body.setAttribute("height", "9");
+  body.setAttribute("rx", "1.5");
+
+  const shackle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shackle.setAttribute("d", "M6 8V5.8a4 4 0 0 1 8 0V8");
+  icon.append(body, shackle);
+  return icon;
+}
+
+function createNodeButton(node) {
+  const button = document.createElement("button");
+  button.className = "skill-node";
+  button.type = "button";
+  button.dataset.skillId = node.id;
+  button.addEventListener("click", () => activateNode(node, button));
+  nodeButtons.set(node.id, button);
+  updateNodeButton(node, button);
+  return button;
+}
+
+function createBranch(root) {
+  const branch = document.createElement("section");
+  branch.className = "skill-branch";
+  branch.setAttribute("aria-label", `${root.category} skill branch`);
+
+  const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  lines.classList.add("skill-branch-lines");
+  lines.setAttribute("aria-hidden", "true");
+
+  const content = document.createElement("div");
+  content.className = "skill-branch-content";
+  const category = document.createElement("p");
+  category.className = "skill-branch-category";
+  category.textContent = root.category;
+
+  const branchNodes = skills.tree
+    .filter((node) => node.category === root.category)
+    .sort((left, right) => left.level - right.level);
+  const levels = [...new Set(branchNodes.map((node) => node.level))];
+
+  content.append(category);
+  for (const level of levels) {
+    const row = document.createElement("div");
+    row.className = "skill-node-row";
+    row.dataset.level = String(level);
+    for (const node of branchNodes.filter((item) => item.level === level)) {
+      row.append(createNodeButton(node));
+    }
+    content.append(row);
+  }
+
+  branch.append(lines, content);
+  branches.push(branch);
+  return branch;
+}
+
+function updateNodeButton(node, button) {
+  const isUnlocked = unlockedIds.has(node.id);
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  const parentLabels = node.requires.map(
+    (parentId) => nodeById.get(parentId)?.label ?? parentId,
+  );
+  const requirement = parentLabels.length > 0
+    ? `Requires: ${parentLabels.join(", ")}.`
+    : "Root skill.";
+
+  button.classList.toggle("is-unlocked", isUnlocked);
+  button.classList.toggle("is-locked", !isUnlocked);
+  button.setAttribute(
+    "aria-label",
+    `${node.label}, level ${node.level} of 5. ${isUnlocked ? "Unlocked." : requirement}`,
+  );
+  button.replaceChildren();
+
+  const top = document.createElement("span");
+  top.className = "skill-node-topline";
+  if (!isUnlocked) top.append(createLockIcon());
+
+  const level = document.createElement("span");
+  level.className = "skill-node-level";
+  level.textContent = `LV ${node.level}`;
+  top.append(level);
+
+  const label = document.createElement("span");
+  label.className = "skill-node-label";
+  label.textContent = node.label;
+  button.append(top, label);
+
+  if (!isUnlocked) {
+    const hint = document.createElement("span");
+    hint.className = "skill-node-hint";
+    hint.textContent = parentsUnlocked ? `Ready to unlock. ${requirement}` : requirement;
+    button.append(hint);
+  }
+}
+
+function updateNodeButtons() {
+  for (const node of skills.tree) {
+    const button = nodeButtons.get(node.id);
+    if (button) updateNodeButton(node, button);
+  }
+}
+
+function drawConnections() {
+  for (const branch of branches) {
+    const bounds = branch.getBoundingClientRect();
+    if (bounds.width === 0 || bounds.height === 0) continue;
+
+    const svg = branch.querySelector(".skill-branch-lines");
+    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    svg.replaceChildren();
+
+    for (const node of skills.tree) {
+      const childButton = nodeButtons.get(node.id);
+      if (!childButton || !branch.contains(childButton)) continue;
+
+      for (const parentId of node.requires) {
+        const parentButton = nodeButtons.get(parentId);
+        if (!parentButton || !branch.contains(parentButton)) continue;
+
+        const parentBounds = parentButton.getBoundingClientRect();
+        const childBounds = childButton.getBoundingClientRect();
+        const x1 = parentBounds.left + parentBounds.width / 2 - bounds.left;
+        const y1 = parentBounds.bottom - bounds.top;
+        const x2 = childBounds.left + childBounds.width / 2 - bounds.left;
+        const y2 = childBounds.top - bounds.top;
+        const middleY = y1 + (y2 - y1) / 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${middleY}, ${x2} ${middleY}, ${x2} ${y2}`);
+        path.classList.add("skill-connection");
+        if (unlockedIds.has(parentId) && unlockedIds.has(node.id)) {
+          path.classList.add("is-lit");
+        }
+        svg.append(path);
+      }
+    }
+  }
+}
+
+function scheduleConnectionDraw() {
+  window.requestAnimationFrame(drawConnections);
+}
+
+function renderEvidence(node) {
+  const evidenceList = document.querySelector("[data-skill-panel-evidence]");
+  evidenceList.replaceChildren();
+
+  if (node.evidence.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "[TODO: Add project evidence.]";
+    evidenceList.append(item);
+    return;
+  }
+
+  for (const evidence of node.evidence) {
+    const item = document.createElement("li");
+    if (!evidence.projectId) {
+      item.textContent = evidence.detail ?? "[TODO: Add project evidence.]";
+      evidenceList.append(item);
+      continue;
+    }
+
+    const project = projectById.get(evidence.projectId);
+    const detail = document.createElement("p");
+    detail.textContent = evidence.detail;
+    item.append(detail);
+
+    if (project) {
+      const link = document.createElement("a");
+      link.href = `projects.html#${project.id}`;
+      link.textContent = project.title;
+      item.append(link);
+    } else {
+      const missing = document.createElement("p");
+      missing.textContent = "[TODO: Add a matching project.]";
+      item.append(missing);
+    }
+    evidenceList.append(item);
+  }
+}
+
+function openSkillPanel(node, button) {
+  lastFocusedNode = button;
+  document.querySelector("[data-skill-panel-title]").textContent = node.label;
+  document.querySelector("[data-skill-panel-level]").textContent =
+    `Level ${node.level} of 5 · ${node.category}`;
+  renderEvidence(node);
+  panel.hidden = false;
+  layout.classList.add("has-skill-panel");
+  document.querySelector("[data-skill-panel-close]").focus();
+  scheduleConnectionDraw();
+}
+
+function closeSkillPanel() {
+  panel.hidden = true;
+  layout.classList.remove("has-skill-panel");
+  if (lastFocusedNode?.isConnected) lastFocusedNode.focus();
+  scheduleConnectionDraw();
+}
+
+function activateNode(node, button) {
+  if (unlockedIds.has(node.id)) {
+    openSkillPanel(node, button);
+    return;
+  }
+
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  if (!parentsUnlocked) {
+    const requiredLabels = node.requires
+      .filter((parentId) => !unlockedIds.has(parentId))
+      .map((parentId) => nodeById.get(parentId)?.label ?? parentId);
+    showToast(`Requires: ${requiredLabels.join(", ")}.`, "notice");
+    return;
+  }
+
+  if (!unlockSkill(node.id)) return;
+  addXP(15, `Unlocked ${node.label}`);
+  showToast(`Skill unlocked: ${node.label}`, "achievement");
+  openSkillPanel(node, button);
+}
+
+export function initSkillTree() {
+  if (!graph) return;
+
+  graph.replaceChildren(...roots.map(createBranch));
+  updateNodeButtons();
+  scheduleConnectionDraw();
+
+  document.querySelector("[data-skill-panel-close]").addEventListener("click", closeSkillPanel);
+  window.addEventListener("skill:unlocked", (event) => {
+    unlockedIds.add(event.detail.skillId);
+    updateNodeButtons();
+    scheduleConnectionDraw();
+  });
+
+  window.addEventListener("game:unlocked", () => {
+    for (const node of skills.tree) {
+      if (!unlockedIds.has(node.id)) unlockSkill(node.id);
+    }
+  });
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(scheduleConnectionDraw);
+    resizeObserver.observe(graph);
+  }
+  window.addEventListener("resize", scheduleConnectionDraw, { passive: true });
+}
+```
+
+@@ lines 277-278 @@ (deleted)
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The locked buttons now remain operable for keyboard and mouse while the click handler still enforces parent requirements. I’m rerunning the same modal/unlock/prerequisite check with the updated module.
+
+The focused check now passes: the tree has 14 unique nodes, five stat bars, and 11 connectors. Unlocking a child gives 15 XP; trying the multi-parent node early leaves XP unchanged and clearly says it still requires AND and OR. I’m checking the completed unlock path, saved state, project link, and mobile layout next.
+
+The multi-parent path now unlocks correctly, awards 15 XP per node, lights all prerequisite lines, and survives reload; the project evidence link points to its matching card. I noticed the glow animation was styled but not triggered by the unlock event, so I’m connecting that event before the final pass.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **skilltree.js**</summary>
+
+@@ lines 1-282 @@
+
+```
+import { skills } from "../data/skills.js";
+import { projects } from "../data/projects.js";
+import { addXP, getUnlockedSkillIds, unlockSkill } from "./xp.js";
+import { showToast } from "./toast.js";
+
+const graph = document.querySelector("[data-skill-graph]");
+const layout = document.querySelector("[data-skill-tree-layout]");
+const panel = document.querySelector("[data-skill-panel]");
+const nodeById = new Map(skills.tree.map((node) => [node.id, node]));
+const projectById = new Map(projects.map((project) => [project.id, project]));
+const roots = skills.tree.filter((node) => node.requires.length === 0);
+const unlockedIds = new Set([
+  ...roots.map((node) => node.id),
+  ...getUnlockedSkillIds(),
+]);
+const nodeButtons = new Map();
+const branches = [];
+let lastFocusedNode = null;
+
+function createLockIcon() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("skill-lock-icon");
+
+  const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  body.setAttribute("x", "3.5");
+  body.setAttribute("y", "8");
+  body.setAttribute("width", "13");
+  body.setAttribute("height", "9");
+  body.setAttribute("rx", "1.5");
+
+  const shackle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shackle.setAttribute("d", "M6 8V5.8a4 4 0 0 1 8 0V8");
+  icon.append(body, shackle);
+  return icon;
+}
+
+function createNodeButton(node) {
+  const button = document.createElement("button");
+  button.className = "skill-node";
+  button.type = "button";
+  button.dataset.skillId = node.id;
+  button.addEventListener("click", () => activateNode(node, button));
+  nodeButtons.set(node.id, button);
+  updateNodeButton(node, button);
+  return button;
+}
+
+function createBranch(root) {
+  const branch = document.createElement("section");
+  branch.className = "skill-branch";
+  branch.setAttribute("aria-label", `${root.category} skill branch`);
+
+  const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  lines.classList.add("skill-branch-lines");
+  lines.setAttribute("aria-hidden", "true");
+
+  const content = document.createElement("div");
+  content.className = "skill-branch-content";
+  const category = document.createElement("p");
+  category.className = "skill-branch-category";
+  category.textContent = root.category;
+
+  const branchNodes = skills.tree
+    .filter((node) => node.category === root.category)
+    .sort((left, right) => left.level - right.level);
+  const levels = [...new Set(branchNodes.map((node) => node.level))];
+
+  content.append(category);
+  for (const level of levels) {
+    const row = document.createElement("div");
+    row.className = "skill-node-row";
+    row.dataset.level = String(level);
+    for (const node of branchNodes.filter((item) => item.level === level)) {
+      row.append(createNodeButton(node));
+    }
+    content.append(row);
+  }
+
+  branch.append(lines, content);
+  branches.push(branch);
+  return branch;
+}
+
+function updateNodeButton(node, button) {
+  const isUnlocked = unlockedIds.has(node.id);
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  const parentLabels = node.requires.map(
+    (parentId) => nodeById.get(parentId)?.label ?? parentId,
+  );
+  const requirement = parentLabels.length > 0
+    ? `Requires: ${parentLabels.join(", ")}.`
+    : "Root skill.";
+
+  button.classList.toggle("is-unlocked", isUnlocked);
+  button.classList.toggle("is-locked", !isUnlocked);
+  button.setAttribute(
+    "aria-label",
+    `${node.label}, level ${node.level} of 5. ${isUnlocked ? "Unlocked." : requirement}`,
+  );
+  button.replaceChildren();
+
+  const top = document.createElement("span");
+  top.className = "skill-node-topline";
+  if (!isUnlocked) top.append(createLockIcon());
+
+  const level = document.createElement("span");
+  level.className = "skill-node-level";
+  level.textContent = `LV ${node.level}`;
+  top.append(level);
+
+  const label = document.createElement("span");
+  label.className = "skill-node-label";
+  label.textContent = node.label;
+  button.append(top, label);
+
+  if (!isUnlocked) {
+    const hint = document.createElement("span");
+    hint.className = "skill-node-hint";
+    hint.textContent = parentsUnlocked ? `Ready to unlock. ${requirement}` : requirement;
+    button.append(hint);
+  }
+}
+
+function updateNodeButtons() {
+  for (const node of skills.tree) {
+    const button = nodeButtons.get(node.id);
+    if (button) updateNodeButton(node, button);
+  }
+}
+
+function drawConnections() {
+  for (const branch of branches) {
+    const bounds = branch.getBoundingClientRect();
+    if (bounds.width === 0 || bounds.height === 0) continue;
+
+    const svg = branch.querySelector(".skill-branch-lines");
+    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    svg.replaceChildren();
+
+    for (const node of skills.tree) {
+      const childButton = nodeButtons.get(node.id);
+      if (!childButton || !branch.contains(childButton)) continue;
+
+      for (const parentId of node.requires) {
+        const parentButton = nodeButtons.get(parentId);
+        if (!parentButton || !branch.contains(parentButton)) continue;
+
+        const parentBounds = parentButton.getBoundingClientRect();
+        const childBounds = childButton.getBoundingClientRect();
+        const x1 = parentBounds.left + parentBounds.width / 2 - bounds.left;
+        const y1 = parentBounds.bottom - bounds.top;
+        const x2 = childBounds.left + childBounds.width / 2 - bounds.left;
+        const y2 = childBounds.top - bounds.top;
+        const middleY = y1 + (y2 - y1) / 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${middleY}, ${x2} ${middleY}, ${x2} ${y2}`);
+        path.classList.add("skill-connection");
+        if (unlockedIds.has(parentId) && unlockedIds.has(node.id)) {
+          path.classList.add("is-lit");
+        }
+        svg.append(path);
+      }
+    }
+  }
+}
+
+function scheduleConnectionDraw() {
+  window.requestAnimationFrame(drawConnections);
+}
+
+function renderEvidence(node) {
+  const evidenceList = document.querySelector("[data-skill-panel-evidence]");
+  evidenceList.replaceChildren();
+
+  if (node.evidence.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "[TODO: Add project evidence.]";
+    evidenceList.append(item);
+    return;
+  }
+
+  for (const evidence of node.evidence) {
+    const item = document.createElement("li");
+    if (!evidence.projectId) {
+      item.textContent = evidence.detail ?? "[TODO: Add project evidence.]";
+      evidenceList.append(item);
+      continue;
+    }
+
+    const project = projectById.get(evidence.projectId);
+    const detail = document.createElement("p");
+    detail.textContent = evidence.detail;
+    item.append(detail);
+
+    if (project) {
+      const link = document.createElement("a");
+      link.href = `projects.html#${project.id}`;
+      link.textContent = project.title;
+      item.append(link);
+    } else {
+      const missing = document.createElement("p");
+      missing.textContent = "[TODO: Add a matching project.]";
+      item.append(missing);
+    }
+    evidenceList.append(item);
+  }
+}
+
+function openSkillPanel(node, button) {
+  lastFocusedNode = button;
+  document.querySelector("[data-skill-panel-title]").textContent = node.label;
+  document.querySelector("[data-skill-panel-level]").textContent =
+    `Level ${node.level} of 5 · ${node.category}`;
+  renderEvidence(node);
+  panel.hidden = false;
+  layout.classList.add("has-skill-panel");
+  document.querySelector("[data-skill-panel-close]").focus();
+  scheduleConnectionDraw();
+}
+
+function closeSkillPanel() {
+  panel.hidden = true;
+  layout.classList.remove("has-skill-panel");
+  if (lastFocusedNode?.isConnected) lastFocusedNode.focus();
+  scheduleConnectionDraw();
+}
+
+function activateNode(node, button) {
+  if (unlockedIds.has(node.id)) {
+    openSkillPanel(node, button);
+    return;
+  }
+
+  const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
+  if (!parentsUnlocked) {
+    const requiredLabels = node.requires
+      .filter((parentId) => !unlockedIds.has(parentId))
+      .map((parentId) => nodeById.get(parentId)?.label ?? parentId);
+    showToast(`Requires: ${requiredLabels.join(", ")}.`, "notice");
+    return;
+  }
+
+  if (!unlockSkill(node.id)) return;
+  addXP(15, `Unlocked ${node.label}`);
+  showToast(`Skill unlocked: ${node.label}`, "achievement");
+  openSkillPanel(node, button);
+}
+
+export function initSkillTree() {
+  if (!graph) return;
+
+  graph.replaceChildren(...roots.map(createBranch));
+  updateNodeButtons();
+  scheduleConnectionDraw();
+
+  document.querySelector("[data-skill-panel-close]").addEventListener("click", closeSkillPanel);
+  window.addEventListener("skill:unlocked", (event) => {
+    unlockedIds.add(event.detail.skillId);
+    updateNodeButtons();
+    const unlockedButton = nodeButtons.get(event.detail.skillId);
+    unlockedButton?.classList.add("is-newly-unlocked");
+    window.setTimeout(() => {
+      unlockedButton?.classList.remove("is-newly-unlocked");
+    }, 950);
+    scheduleConnectionDraw();
+  });
+
+  window.addEventListener("game:unlocked", () => {
+    for (const node of skills.tree) {
+      if (!unlockedIds.has(node.id)) unlockSkill(node.id);
+    }
+  });
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(scheduleConnectionDraw);
+    resizeObserver.observe(graph);
+  }
+  window.addEventListener("resize", scheduleConnectionDraw, { passive: true });
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The unlock animation handler passes syntax validation. I’m loading the updated tree in a fresh browser origin to confirm the new node gets the glow class when unlocked and that the full unlock shortcut updates the tree.
+
+The new unlock effect fires, and the impatient “Unlock everything” action now unlocks all 14 nodes while saving the nine non-root skills. I’m doing the final reduced-motion and mobile checks, then verifying that an evidence link lands on the correct Projects card.
+
+The reduced-motion check suppresses the unlock animation, the tree stacks cleanly at 390px with no overflow, and the Logic Gates evidence link lands on the correct project card. I’m checking the desktop presentation and running final diagnostics across the changed files now.
+
+The desktop card and side panel look good. One responsive detail needs tightening: child rows can form two columns on narrow screens, but you asked for a vertical tree on mobile. I’ll force each mobile skill row to one column and verify that layout.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="write" data-tool-name="textEditGroup"><details>
+<summary>Edit: **game.css**</summary>
+
+@@ lines 1-717 @@
+
+```
+.game-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.game-hud {
+  position: sticky;
+  z-index: 9;
+  top: 4.5rem;
+  display: grid;
+  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(15 18 32 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.game-hud[hidden],
+.game-sections[hidden],
+.classic-resume[hidden],
+.classic-controls[hidden] {
+  display: none;
+}
+
+.hud-player {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hud-avatar {
+  display: grid;
+  width: 2rem;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.3rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-level {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.25rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.hud-xp {
+  display: flex;
+  min-width: 7rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xp-track {
+  flex: 1;
+}
+
+.xp-fill {
+  display: block;
+  transition: width 350ms ease;
+}
+
+.xp-readout {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.hud-achievements {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-achievements span {
+  margin-left: 0.25rem;
+  color: var(--color-neon-green);
+}
+
+.hud-actions {
+  display: flex;
+  grid-column: 1;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hud-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.hud-button:hover,
+.hud-button[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+.hud-button-accent {
+  border-color: var(--color-neon-green);
+  color: var(--color-neon-green);
+}
+
+.hud-button-accent:hover {
+  color: var(--color-background);
+  background: var(--color-neon-green);
+}
+
+.start-screen {
+  width: min(30rem, calc(100% - 2rem));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 65%);
+}
+
+.start-screen::backdrop {
+  background: rgb(3 4 9 / 88%);
+  backdrop-filter: blur(8px);
+}
+
+.start-screen-content {
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  text-align: center;
+}
+
+.start-screen-content h2 {
+  margin-block: 0.75rem 1.75rem;
+  color: var(--color-cyan);
+  font-size: 2rem;
+}
+
+.start-screen-actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.start-classic {
+  min-height: 2.75rem;
+  border: 0;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.start-classic:hover {
+  color: var(--color-cyan);
+}
+
+.toast-region {
+  position: fixed;
+  z-index: 100;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  width: min(22rem, calc(100% - 2rem));
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.game-toast {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  transform: translateY(0);
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 1;
+  transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.game-toast-achievement,
+.game-toast-level {
+  border-color: var(--color-neon-green);
+}
+
+.game-toast-notice {
+  border-color: var(--color-violet);
+}
+
+.game-toast.is-dismissed {
+  transform: translateY(0.5rem);
+  opacity: 0;
+}
+
+.level-confetti {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (min-width: 52rem) {
+  .game-hud {
+    display: flex;
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .hud-player {
+    flex: 1 1 13rem;
+  }
+
+  .hud-xp {
+    flex: 1 1 14rem;
+  }
+
+  .hud-achievements {
+    flex: 0 0 auto;
+  }
+
+  .hud-actions {
+    margin-left: auto;
+    flex: 0 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-fill,
+  .game-toast {
+    transition: none;
+  }
+}
+
+.xp-track {
+  overflow: hidden;
+  height: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.xp-fill {
+  width: var(--xp-progress, 0%);
+  height: 100%;
+  background: var(--color-neon-green);
+}
+
+.character-card {
+  display: grid;
+  width: 100%;
+  padding: 1rem;
+  gap: 1.5rem;
+}
+
+.character-intro {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.character-portrait {
+  width: min(100%, 12rem);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--color-cyan);
+  border-radius: 0.7rem;
+  background: var(--color-surface-raised);
+}
+
+.character-photo,
+.character-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.45rem;
+}
+
+.character-photo {
+  object-fit: cover;
+}
+
+.character-photo[hidden],
+.character-avatar[hidden],
+.skill-detail-panel[hidden] {
+  display: none;
+}
+
+.character-avatar {
+  display: grid;
+  padding: 0.5rem;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  background:
+    radial-gradient(ellipse at 30% 25%, rgb(0 229 255 / 14%), transparent 55%),
+    var(--color-surface);
+}
+
+.character-avatar > span {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.character-avatar small {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-align: center;
+}
+
+.character-identity .eyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.character-class {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.character-identity h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.5rem;
+}
+
+.character-bio {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.character-stats h3,
+.character-loadout h3 {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.stat-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.stat-item {
+  min-width: 0;
+}
+
+.stat-labels {
+  display: flex;
+  margin-bottom: 0.3rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.stat-labels span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.stat-labels span:last-child {
+  flex: 0 0 auto;
+  color: var(--color-neon-green);
+}
+
+.stat-track {
+  overflow: hidden;
+  height: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+}
+
+.stat-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-cyan), var(--color-neon-green));
+  transition: width 850ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.character-stats.is-visible .stat-fill {
+  width: var(--stat-width);
+}
+
+.character-loadout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.character-pills {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.skill-tree-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.skill-graph {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.skill-branch {
+  position: relative;
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  background: rgb(7 8 13 / 45%);
+}
+
+.skill-branch-lines {
+  position: absolute;
+  z-index: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  inset: 0;
+}
+
+.skill-connection {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+  transition: stroke 250ms ease, filter 250ms ease;
+}
+
+.skill-connection.is-lit {
+  stroke: var(--color-cyan);
+  filter: drop-shadow(0 0 3px rgb(0 229 255 / 65%));
+}
+
+.skill-branch-content {
+  position: relative;
+  z-index: 1;
+}
+
+.skill-branch-category {
+  margin-bottom: 0.65rem;
+  color: var(--color-violet);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+
+.skill-node {
+  display: grid;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.75rem;
+  justify-items: start;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+  text-align: left;
+}
+
+.skill-node.is-unlocked {
+  border-color: rgb(0 229 255 / 55%);
+  background: linear-gradient(120deg, rgb(0 229 255 / 8%), var(--color-surface) 60%);
+}
+
+.skill-node.is-locked {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+
+.skill-node[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.skill-node-topline {
+  display: flex;
+  width: 100%;
+  min-height: 1.2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.skill-lock-icon {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  flex: 0 0 auto;
+  stroke: var(--color-pink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.skill-node-level {
+  margin-left: auto;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.skill-node-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.skill-node-hint {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.skill-node.is-newly-unlocked {
+  animation: skill-unlock-glow 900ms ease-out;
+}
+
+.skill-node-row {
+  display: grid;
+  min-width: 0;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  border-top: 1px dashed var(--color-border);
+}
+
+.skill-detail-panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+
+.skill-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.skill-panel-heading .eyebrow {
+  margin-bottom: 0.4rem;
+}
+
+.skill-panel-heading h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.skill-panel-close {
+  display: grid;
+  width: 2.5rem;
+  min-width: 2.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+  font-size: 1.35rem;
+}
+
+.skill-panel-level {
+  color: var(--color-neon-green);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.skill-detail-panel h4 {
+  margin-block: 1rem 0.5rem;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.skill-evidence {
+  display: grid;
+  margin: 0;
+  padding-left: 1rem;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.skill-evidence p {
+  margin: 0 0 0.25rem;
+}
+
+.skill-evidence a {
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+@keyframes skill-unlock-glow {
+  0% {
+    box-shadow: 0 0 0 rgb(57 255 136 / 0%);
+  }
+  45% {
+    box-shadow: 0 0 1.5rem rgb(57 255 136 / 55%);
+  }
+  100% {
+    box-shadow: 0 0 0 rgb(57 255 136 / 0%);
+  }
+}
+
+@media (min-width: 42rem) {
+  .character-card {
+    padding: 1.35rem;
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.85fr);
+  }
+
+  .character-intro {
+    grid-column: 1 / -1;
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .character-loadout {
+    align-content: start;
+  }
+
+  .skill-graph {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skill-node-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+}
+
+@media (min-width: 70rem) {
+  .skill-tree-layout.has-skill-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem);
+  }
+
+  .skill-graph {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skill-tree-layout.has-skill-panel .skill-graph {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-fill,
+  .skill-connection {
+    transition: none;
+  }
+
+  .skill-node.is-newly-unlocked {
+    animation: none;
+  }
+}
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Mobile now has one-column node rows, with no horizontal overflow. I’m checking the data graph for valid IDs, prerequisites, and project references, then testing Enter/Space activation and the locked-node hint through the browser.
+
+Enter opens an unlocked node’s panel, Space unlocks an eligible node, and a blocked multi-parent node remains keyboard-operable while announcing its requirements. The data check confirms unique IDs, valid levels, valid parent references, and project evidence IDs; I’m running final diagnostics now.
+
+All final syntax checks and editor diagnostics pass. I’m clearing only the generated test save on the preview server, then I’ll stop the intermediate test servers and leave the latest About preview running.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="run_playwright_code"><details>
+<summary>Tool use: **run_playwright_code**</summary>
+
+Ran Playwright code
+
+**Input:**
+
+- code: `await page.evaluate(() => localStorage.removeItem('amahala-player-one-v1')); await page.reload(); await page.waitForLoadState('networkidle'); return await page.evaluate(() => ({ startScreenOpen: document.querySelector('[data-start-screen]').open, continueHidden: document.querySelector('[data-continue-game]').hidden, xpBeforeChoice: document.querySelector('[data-xp-readout]').textContent }));`
+- pageId: `b9915658-cfd5-4920-b7f4-da6a7342575c`
+- timeoutMs: `10000`
+
+**Result:**
+
+```
+Result: {"startScreenOpen":true,"continueHidden":true,"xpBeforeChoice":"0 / 40 XP"}
+Page Title: Maharram Verdiyev | About
+URL: http://localhost:5509/about.html
+Recent events:
+- [2026-11-28T18:56:35.543Z] (console) [error] Failed to load resource: the server responded with a status of 404 (File not found)
+Snapshot: 
+- generic [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Maharram Verdiyev home" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - generic [ref=e6]: MV
+        - generic [ref=e7]: Maharram Verdiyev
+      - button "Open navigation menu" [ref=e8] [cursor=pointer]
+  - complementary "Player status" [ref=e10]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: MV
+      - generic [ref=e13]: Maharram Verdiyev
+      - generic [ref=e14]: LV 1
+    - generic [ref=e15]:
+      - progressbar "Experience points" [ref=e16]
+      - generic [ref=e17]: 0 / 40 XP
+    - paragraph [ref=e18]: Achievements 0 / 0
+    - generic [ref=e19]:
+      - button "Classic view" [ref=e20] [cursor=pointer]
+      - button "Reset progress" [ref=e21] [cursor=pointer]
+      - button "Unlock everything" [ref=e22] [cursor=pointer]
+  - main [ref=e23]:
+    - generic [ref=e24]:
+      - paragraph [ref=e25]: PLAYER ONE
+      - heading "PLAYER ONE" [level=1] [ref=e26]
+    - generic [ref=e27]:
+      - region "Character" [ref=e28]:
+        - heading "Character" [level=2] [ref=e29]
+        - article [ref=e30]:
+          - generic [ref=e31]:
+            - figure [ref=e32]:
+              - generic [ref=e33]:
+                - generic [ref=e34]: MV
+                - generic [ref=e35]: "[TODO: Add assets/images/profile/me.jpg.]"
+            - generic [ref=e36]:
+              - paragraph [ref=e37]: CLASS
+              - paragraph [ref=e38]: "[TODO: Choose your class title.]"
+              - heading "Maharram Verdiyev" [level=3] [ref=e39]
+              - paragraph [ref=e40]: I'm Maharram Verdiyev
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+The preview is back at first visit: the overlay is open, Continue is hidden, and XP starts at 0 before a choice. I’m stopping the temporary ports and keeping the final preview server available.
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="kill_terminal"><details>
+<summary>Tool use: **kill_terminal**</summary>
+
+Killed terminal
+
+**Input:**
+
+- id: `802d6e2f-c452-4838-8cca-7510d4e3bd7d`
+
+**Result:**
+
+```
+Successfully killed persistent terminal 802d6e2f-c452-4838-8cca-7510d4e3bd7d. Final output before termination:
+PS E:\z\amahala> python -m http.server 5504
+Serving HTTP on :: port 5504 (http://[::]:5504/) ...
+::1 - - [28/Nov/2026 22:41:52] "GET /about.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /css/pages/about.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /js/pages/about.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /js/data/skills.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /js/data/quests.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /js/game/hud.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /js/game/xp.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /js/game/confetti.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /js/game/toast.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:41:52] "GET /js/game/storage.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:42:51] "GET /about.html HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:42:51] "GET /css/game.css HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:42:51] "GET /css/pages/about.css HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:42:51] "GET /js/pages/about.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:42:51] "GET /js/game/hud.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:42:51] "GET /js/game/xp.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:42:51] "GET /js/game/confetti.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:42:51] "GET /js/game/toast.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:42:51] "GET /js/game/storage.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:43:01] "GET /about.html HTTP/1.1" 30
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="kill_terminal"><details>
+<summary>Tool use: **kill_terminal**</summary>
+
+Killed terminal
+
+**Input:**
+
+- id: `486e9750-1a4c-4591-bf43-60d72482dd7e`
+
+**Result:**
+
+```
+Successfully killed persistent terminal 486e9750-1a4c-4591-bf43-60d72482dd7e. Final output before termination:
+PS E:\z\amahala> python -m http.server 5505
+Serving HTTP on :: port 5505 (http://[::]:5505/) ...
+::1 - - [28/Nov/2026 22:51:01] "GET /about.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /css/pages/about.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/pages/about.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] code 404, message File not found
+::1 - - [28/Nov/2026 22:51:01] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/data/skills.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/data/quests.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/game/hud.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/game/skilltree.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/game/xp.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/game/confetti.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/game/toast.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/data/projects.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:01] "GET /js/game/storage.js HTTP/1.1" 200 -
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="kill_terminal"><details>
+<summary>Tool use: **kill_terminal**</summary>
+
+Killed terminal
+
+**Input:**
+
+- id: `9fa7dc43-c1ea-45e7-9467-796238000b9d`
+
+**Result:**
+
+```
+Successfully killed persistent terminal 9fa7dc43-c1ea-45e7-9467-796238000b9d. Final output before termination:
+PS E:\z\amahala> python -m http.server 5506
+Serving HTTP on :: port 5506 (http://[::]:5506/) ...
+::1 - - [28/Nov/2026 22:51:38] "GET /about.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /css/pages/about.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/pages/about.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] code 404, message File not found
+::1 - - [28/Nov/2026 22:51:38] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/data/skills.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/data/quests.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/game/hud.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/game/skilltree.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/game/xp.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/game/confetti.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/game/toast.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/data/projects.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:51:38] "GET /js/game/storage.js HTTP/1.1" 200 -
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="kill_terminal"><details>
+<summary>Tool use: **kill_terminal**</summary>
+
+Killed terminal
+
+**Input:**
+
+- id: `c5683693-732f-4e07-a64b-d2833126223d`
+
+**Result:**
+
+```
+Successfully killed persistent terminal c5683693-732f-4e07-a64b-d2833126223d. Final output before termination:
+PS E:\z\amahala> python -m http.server 5507
+Serving HTTP on :: port 5507 (http://[::]:5507/) ...
+::1 - - [28/Nov/2026 22:52:21] "GET /about.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /css/pages/about.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/pages/about.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] code 404, message File not found
+::1 - - [28/Nov/2026 22:52:21] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/data/skills.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/game/hud.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/game/skilltree.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/data/quests.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/game/xp.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/game/confetti.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/game/toast.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/data/projects.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:21] "GET /js/game/storage.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:52:39] "GET /about.html HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:52:39] "GET /css/game.css HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:52:39] "GET /css/pages/about.css HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:52:39] "GET /js/pages/about.js HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:52:39] code 404, message File not found
+::1 - - [28/Nov/2026 22:52:39] "GET /assets/images/pr
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="generic" data-tool-name="kill_terminal"><details>
+<summary>Tool use: **kill_terminal**</summary>
+
+Killed terminal
+
+**Input:**
+
+- id: `b4120489-65c2-4c5a-8dca-bd1cb354e13f`
+
+**Result:**
+
+```
+Successfully killed persistent terminal b4120489-65c2-4c5a-8dca-bd1cb354e13f. Final output before termination:
+PS E:\z\amahala> python -m http.server 5508
+Serving HTTP on :: port 5508 (http://[::]:5508/) ...
+::1 - - [28/Nov/2026 22:53:11] "GET /about.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /css/base.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /css/layout.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /css/game.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /css/components.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /css/pages/about.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/main.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/pages/about.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] code 404, message File not found
+::1 - - [28/Nov/2026 22:53:11] "GET /assets/images/profile/me.jpg HTTP/1.1" 404 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/data/profile.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/data/skills.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/data/quests.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/game/skilltree.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/game/xp.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/game/hud.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/data/projects.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/game/toast.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/game/storage.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:11] "GET /js/game/confetti.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:32] "GET /projects.html HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:32] "GET /css/pages/projects.css HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:32] "GET /css/game.css HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:53:32] "GET /js/pages/projects.js HTTP/1.1" 200 -
+::1 - - [28/Nov/2026 22:53:39] "GET /about.html HTTP/1.1" 304 -
+::1 - - [28/Nov/2026 22:53:39] "GET /css/pag
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+<tool-use data-tool-type="task" data-tool-name="manage_todo_list"><details>
+<summary>Tool use: **manage_todo_list**</summary>
+
+Completed: *Build character card and tree* (3/4)
+
+- [x] Inspect character and skill data
+- [x] Define skill tree data
+- [x] Build character card and tree
+- [x] Validate unlock and panel flows
+
+**Result:**
+
+```
+Successfully wrote todo list
+```
+</details></tool-use>
+
+_**Agent (copilot/auto)**_
+
+Step 6 is complete. The Character card uses your profile and skills data, with five animated **game-rank** bars, language pills, equipped-tool chips, and an initials fallback for the missing photo. The class title remains `[TODO: Choose your class title.]`; the displayed ranks are game progression, not claims about your real-world proficiency.
+
+The Skill Tree has 14 unique nodes with prerequisite links and project evidence. Roots start unlocked; eligible child nodes unlock for 15 XP, save through the existing versioned storage, and light their connecting lines. Locked nodes explain what they require. Evidence links now jump to the matching project card. “Unlock everything” also opens all tree nodes.
+
+Changed `about.html`, `css/pages/about.css`, `css/game.css`, `js/pages/about.js`, `js/game/skilltree.js`, `js/game/xp.js`, `js/data/skills.js`, `js/data/profile.js`, and `js/pages/projects.js`.
+
+**Verified:** Syntax and editor diagnostics pass. Browser checks covered unique node IDs, valid levels/parents/evidence references, Enter and Space controls, prerequisite blocking, XP awards, saved unlocks, project anchors, reduced motion, and the mobile vertical layout without overflow. The photo and class-title TODOs remain visible because those details or files haven’t been provided.
+
+**Preview:** [http://localhost:5509/about.html](http://localhost:5509/about.html). It’s reset to the first-visit screen.
+
+**Suggested commit:** `Add character card and interactive skill tree`
+
+I’ll pause here for your feedback before the next step.

@@ -12,4 +12,162 @@ export const skills = {
     "Editing and camerawork",
   ],
   tools: ["DaVinci Resolve", "iPhone 16 Pro", "MakeCode (JavaScript)"],
+  // Tree levels are game progression ranks, not self-assessed proficiency.
+  tree: [
+    {
+      id: "cybersecurity-focus",
+      label: "Pursuing growth in cybersecurity",
+      level: 1,
+      category: "Current focus",
+      requires: [],
+      evidence: [],
+    },
+    {
+      id: "logic-building",
+      label: "Building NOT, AND, and OR logic gates",
+      level: 1,
+      category: "Digital logic",
+      requires: [],
+      evidence: [
+        {
+          projectId: "logic-gates",
+          detail: "Constructed three logic gates in the laboratory.",
+        },
+      ],
+    },
+    {
+      id: "logic-not",
+      label: "NOT gate",
+      level: 2,
+      category: "Digital logic",
+      requires: ["logic-building"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Built a NOT gate." },
+      ],
+    },
+    {
+      id: "logic-and",
+      label: "AND gate",
+      level: 2,
+      category: "Digital logic",
+      requires: ["logic-building"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Built an AND gate." },
+      ],
+    },
+    {
+      id: "logic-or",
+      label: "OR gate",
+      level: 2,
+      category: "Digital logic",
+      requires: ["logic-building"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Built an OR gate." },
+      ],
+    },
+    {
+      id: "binary-processing",
+      label: "Processing binary inputs and producing outputs",
+      level: 3,
+      category: "Digital logic",
+      requires: ["logic-not", "logic-and", "logic-or"],
+      evidence: [
+        {
+          projectId: "logic-gates",
+          detail: "Learned how gates process binary inputs and produce outputs.",
+        },
+      ],
+    },
+    {
+      id: "robotics-programming",
+      label: "Programming LEGO Mindstorms EV3 with MakeCode (JavaScript)",
+      level: 1,
+      category: "Robotics",
+      requires: [],
+      evidence: [
+        {
+          projectId: "robotics",
+          detail: "Programmed a LEGO Mindstorms EV3 robot in MakeCode.",
+        },
+      ],
+    },
+    {
+      id: "black-tape-line",
+      label: "Following a black-tape line",
+      level: 2,
+      category: "Robotics",
+      requires: ["robotics-programming"],
+      evidence: [
+        {
+          projectId: "robotics",
+          detail: "Programmed the robot to follow a black-tape line.",
+        },
+      ],
+    },
+    {
+      id: "predefined-paths",
+      label: "Following two predefined paths",
+      level: 3,
+      category: "Robotics",
+      requires: ["black-tape-line"],
+      evidence: [
+        {
+          projectId: "robotics",
+          detail: "The paths were a rectangle and a complex path.",
+        },
+      ],
+    },
+    {
+      id: "dance-instruction",
+      label: "Dance instruction; qualified to teach dance classes as a professional dancer",
+      level: 1,
+      category: "Teaching",
+      requires: [],
+      evidence: [],
+    },
+    {
+      id: "dance-classes",
+      label: "Teaching dance classes",
+      level: 2,
+      category: "Teaching",
+      requires: ["dance-instruction"],
+      evidence: [],
+    },
+    {
+      id: "editing-camera",
+      label: "Editing and camerawork",
+      level: 1,
+      category: "Media",
+      requires: [],
+      evidence: [
+        { projectId: "logic-gates", detail: "Role: Editor & Cameraman." },
+        { projectId: "hour-of-code", detail: "Role: Editor & Cameraman & Educator." },
+        { projectId: "robotics", detail: "Role: Editor & Cameraman." },
+      ],
+    },
+    {
+      id: "video-editing",
+      label: "Editing",
+      level: 2,
+      category: "Media",
+      requires: ["editing-camera"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Role: Editor." },
+        { projectId: "hour-of-code", detail: "Role: Editor." },
+        { projectId: "robotics", detail: "Role: Editor." },
+      ],
+    },
+    {
+      id: "camerawork",
+      label: "Camerawork",
+      level: 2,
+      category: "Media",
+      requires: ["editing-camera"],
+      evidence: [
+        { projectId: "logic-gates", detail: "Role: Cameraman." },
+        { projectId: "hour-of-code", detail: "Role: Cameraman." },
+        { projectId: "robotics", detail: "Role: Cameraman." },
+      ],
+    },
+  ],
 };
