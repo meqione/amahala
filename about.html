@@ -63,15 +63,20 @@
       <p class="hud-achievements">Achievements <span data-achievement-count>0 / 0</span></p>
       <div class="hud-actions">
         <button class="hud-button" type="button" aria-pressed="false" data-classic-toggle>Classic view</button>
-        <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
-        <button class="hud-button" type="button" aria-pressed="false" data-sound-toggle>Sound: off</button>
-        <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
-        <button class="hud-button" type="button" aria-label="Open command terminal" data-terminal-open>&gt;_</button>
+        <details class="hud-menu">
+          <summary class="hud-button">More</summary>
+          <div class="hud-menu-panel">
+            <button class="hud-button" type="button" data-reset-progress>Reset progress</button>
+            <button class="hud-button" type="button" aria-pressed="false" data-sound-toggle>Sound: off</button>
+            <button class="hud-button hud-button-accent" type="button" data-unlock-everything>Unlock everything</button>
+            <button class="hud-button" type="button" aria-label="Open command terminal" data-terminal-open>&gt;_</button>
+          </div>
+        </details>
       </div>
     </aside>
     <main class="container page-content about-page" id="main-content">
       <header class="about-heading">
-        <p class="eyebrow">PLAYER ONE</p>
+        <p class="eyebrow">ABOUT</p>
         <h1>PLAYER ONE</h1>
       </header>
       <div class="classic-controls" data-classic-controls hidden>
@@ -83,7 +88,7 @@
           <article class="character-card game-panel" data-character-card>
             <div class="character-intro">
               <figure class="character-portrait">
-                <img class="character-photo" src="assets/images/profile/me.jpg" alt="Maharram Verdiyev profile photo" width="600" height="600" loading="eager" fetchpriority="high" data-character-photo>
+                <img class="character-photo" alt="Maharram Verdiyev portrait" width="600" height="600" loading="eager" fetchpriority="high" data-character-photo>
                 <div class="character-avatar" data-character-avatar hidden>
                   <span data-character-initials aria-hidden="true"></span>
                   <small>Profile photo not provided</small>
@@ -106,8 +111,8 @@
                 <ul class="character-pills" data-character-languages></ul>
               </div>
               <div>
-                <h3>Equipped tools</h3>
-                <ul class="character-pills" data-character-tools></ul>
+                <h3>Inventory</h3>
+                <div class="character-inventory" data-character-tools></div>
               </div>
             </div>
           </article>
@@ -125,6 +130,7 @@
                 <button class="skill-panel-close" type="button" aria-label="Close skill details" data-skill-panel-close>&times;</button>
               </div>
               <p class="skill-panel-level" data-skill-panel-level></p>
+              <p class="skill-panel-description" data-skill-panel-description hidden></p>
               <h4>Evidence</h4>
               <ul class="skill-evidence" data-skill-panel-evidence></ul>
             </aside>
@@ -185,7 +191,7 @@
             </a>
           </li>
         </ul>
-        <a class="footer-connect" href="connect.html">Connect ↗</a>
+        <a class="footer-connect" href="connect.html">Connect</a>
       </div>
     </footer>
   </body>

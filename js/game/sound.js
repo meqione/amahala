@@ -1,22 +1,7 @@
-const STORAGE_KEY = "amahala-sound-enabled-v1";
+import { getSoundEnabled, setSoundEnabled } from "./xp.js";
+
 let enabled = false;
 let context = null;
-
-function loadPreference() {
-  try {
-    enabled = window.localStorage.getItem(STORAGE_KEY) === "true";
-  } catch {
-    enabled = false;
-  }
-}
-
-function savePreference() {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, String(enabled));
-  } catch {
-    // Sound remains usable for this page visit when storage is blocked.
-  }
-}
 
 function getContext() {
   if (!enabled) return null;
@@ -47,7 +32,7 @@ export function playTinyTone(kind = "click") {
 }
 
 export function initSound() {
-  loadPreference();
+  enabled = getSoundEnabled();
   const toggle = document.querySelector("[data-sound-toggle]");
 
   if (toggle) {
@@ -55,7 +40,7 @@ export function initSound() {
     toggle.textContent = enabled ? "Sound: on" : "Sound: off";
     toggle.addEventListener("click", () => {
       enabled = !enabled;
-      savePreference();
+      setSoundEnabled(enabled);
       toggle.setAttribute("aria-pressed", String(enabled));
       toggle.textContent = enabled ? "Sound: on" : "Sound: off";
       if (enabled) playTinyTone("unlock");

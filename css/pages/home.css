@@ -99,6 +99,7 @@
 
 .profile-photo {
   object-fit: cover;
+  object-position: center 25%;
 }
 
 .profile-photo[hidden] {
@@ -244,6 +245,7 @@ body.cursor-glow > :not(.skip-link) {
 
 .player-status-card {
   min-width: 0;
+  grid-column: 1 / -1;
 }
 
 .player-status-card h2 {

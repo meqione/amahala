@@ -1,4 +1,5 @@
 import { clearGameState, loadGameState, saveGameState } from "./storage.js";
+import { socials } from "../data/socials.js";
 
 export const LEVEL_THRESHOLDS = [0, 40, 100, 180, 280, 400, 550];
 
@@ -17,6 +18,7 @@ const DEFAULT_STATE = {
   bossDefeated: false,
   resumeRewardUnlocked: false,
   classicView: false,
+  soundEnabled: false,
   firstVisitAwarded: false,
   started: false,
   unlockedEverything: false,
@@ -32,6 +34,7 @@ state.achievements = Number.isFinite(state.achievements)
 state.achievementTotal = Number.isFinite(state.achievementTotal)
   ? Math.max(0, state.achievementTotal)
   : 0;
+state.soundEnabled = typeof state.soundEnabled === "boolean" ? state.soundEnabled : false;
 state.unlockedSkills = Array.isArray(state.unlockedSkills)
   ? [...new Set(state.unlockedSkills.filter((skillId) => typeof skillId === "string"))]
   : [];
@@ -49,12 +52,31 @@ for (const key of [
     : [];
 }
 
+const validPlatformIds = new Set(socials.map(({ id }) => id));
+const savedClickedPlatforms = state.clickedPlatforms;
+state.clickedPlatforms = savedClickedPlatforms.filter((platformId) => validPlatformIds.has(platformId));
+const partyLeaderEligible = state.clickedPlatforms.length >= 3;
+const platformProgressChanged =
+  state.clickedPlatforms.length !== savedClickedPlatforms.length ||
+  state.partyLeader !== partyLeaderEligible;
+state.partyLeader = partyLeaderEligible;
+if (platformProgressChanged) saveGameState(state);
+
 export function hasSavedProgressOnLoad() {
   return savedStateOnLoad !== null;
 }
 
 export function getGameState() {
   return { ...state };
+}
+
+export function getSoundEnabled() {
+  return state.soundEnabled;
+}
+
+export function setSoundEnabled(enabled) {
+  state.soundEnabled = Boolean(enabled);
+  saveState();
 }
 
 export function getUnlockedSkillIds() {
@@ -308,7 +330,9 @@ export function unlockBossReward({ skipped = false } = {}) {
 }
 
 export function recordPlatformClick(platformId) {
-  if (typeof platformId !== "string") return { firstClick: false, partyLeader: false };
+  if (typeof platformId !== "string" || !validPlatformIds.has(platformId)) {
+    return { firstClick: false, partyLeader: state.partyLeader };
+  }
 
   if (!state.clickedPlatforms.includes(platformId)) {
     state.clickedPlatforms.push(platformId);

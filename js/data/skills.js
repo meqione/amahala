@@ -24,8 +24,9 @@ export const skills = {
     },
     {
       id: "logic-building",
-      label: "Building NOT, AND, and OR logic gates",
-      level: 1,
+      label: "Logic gates",
+      description: "Building NOT, AND, and OR logic gates",
+      level: 5,
       category: "Digital logic",
       requires: [],
       evidence: [
@@ -38,7 +39,7 @@ export const skills = {
     {
       id: "logic-not",
       label: "NOT gate",
-      level: 2,
+      level: 5,
       category: "Digital logic",
       requires: ["logic-building"],
       evidence: [
@@ -48,7 +49,7 @@ export const skills = {
     {
       id: "logic-and",
       label: "AND gate",
-      level: 2,
+      level: 5,
       category: "Digital logic",
       requires: ["logic-building"],
       evidence: [
@@ -58,7 +59,7 @@ export const skills = {
     {
       id: "logic-or",
       label: "OR gate",
-      level: 2,
+      level: 5,
       category: "Digital logic",
       requires: ["logic-building"],
       evidence: [
@@ -67,8 +68,9 @@ export const skills = {
     },
     {
       id: "binary-processing",
-      label: "Processing binary inputs and producing outputs",
-      level: 3,
+      label: "Binary processing",
+      description: "Processing binary inputs and producing outputs",
+      level: 5,
       category: "Digital logic",
       requires: ["logic-not", "logic-and", "logic-or"],
       evidence: [
@@ -80,8 +82,9 @@ export const skills = {
     },
     {
       id: "robotics-programming",
-      label: "Programming LEGO Mindstorms EV3 with MakeCode (JavaScript)",
-      level: 1,
+      label: "EV3 programming",
+      description: "Programming LEGO Mindstorms EV3 with MakeCode (JavaScript)",
+      level: 5,
       category: "Robotics",
       requires: [],
       evidence: [
@@ -94,7 +97,7 @@ export const skills = {
     {
       id: "black-tape-line",
       label: "Following a black-tape line",
-      level: 2,
+      level: 5,
       category: "Robotics",
       requires: ["robotics-programming"],
       evidence: [
@@ -107,7 +110,7 @@ export const skills = {
     {
       id: "predefined-paths",
       label: "Following two predefined paths",
-      level: 3,
+      level: 5,
       category: "Robotics",
       requires: ["black-tape-line"],
       evidence: [
@@ -119,8 +122,9 @@ export const skills = {
     },
     {
       id: "dance-instruction",
-      label: "Dance instruction; qualified to teach dance classes as a professional dancer",
-      level: 1,
+      label: "Dance instruction",
+      description: "Dance instruction; qualified to teach dance classes as a professional dancer",
+      level: 5,
       category: "Teaching",
       requires: [],
       evidence: [],
@@ -128,7 +132,7 @@ export const skills = {
     {
       id: "dance-classes",
       label: "Teaching dance classes",
-      level: 2,
+      level: 5,
       category: "Teaching",
       requires: ["dance-instruction"],
       evidence: [],
@@ -136,7 +140,7 @@ export const skills = {
     {
       id: "editing-camera",
       label: "Editing and camerawork",
-      level: 1,
+      level: 3,
       category: "Media",
       requires: [],
       evidence: [
@@ -148,7 +152,7 @@ export const skills = {
     {
       id: "video-editing",
       label: "Editing",
-      level: 2,
+      level: 4,
       category: "Media",
       requires: ["editing-camera"],
       evidence: [
@@ -160,7 +164,7 @@ export const skills = {
     {
       id: "camerawork",
       label: "Camerawork",
-      level: 2,
+      level: 3,
       category: "Media",
       requires: ["editing-camera"],
       evidence: [

@@ -86,11 +86,12 @@ function createBranch(root) {
 function updateNodeButton(node, button) {
   const isUnlocked = unlockedIds.has(node.id);
   const parentsUnlocked = node.requires.every((parentId) => unlockedIds.has(parentId));
-  const parentLabels = node.requires.map(
-    (parentId) => nodeById.get(parentId)?.label ?? parentId,
-  );
-  const requirement = parentLabels.length > 0
-    ? `Requires: ${parentLabels.join(", ")}.`
+  const requirements = node.requires.map((parentId) => {
+    const parentLabel = nodeById.get(parentId)?.label ?? parentId;
+    return `${parentLabel}${unlockedIds.has(parentId) ? " ✓" : ""}`;
+  });
+  const requirement = requirements.length > 0
+    ? `Requires: ${requirements.join(", ")}`
     : "Root skill.";
 
   button.classList.toggle("is-unlocked", isUnlocked);
@@ -107,7 +108,7 @@ function updateNodeButton(node, button) {
 
   const level = document.createElement("span");
   level.className = "skill-node-level";
-  level.textContent = `LV ${node.level}`;
+  level.textContent = `Tier ${node.level}`;
   top.append(level);
 
   const label = document.createElement("span");
@@ -118,7 +119,7 @@ function updateNodeButton(node, button) {
   if (!isUnlocked) {
     const hint = document.createElement("span");
     hint.className = "skill-node-hint";
-    hint.textContent = parentsUnlocked ? `Ready to unlock. ${requirement}` : requirement;
+    hint.textContent = requirement;
     button.append(hint);
   }
 }
@@ -211,6 +212,9 @@ function renderEvidence(node) {
 function openSkillPanel(node, button) {
   lastFocusedNode = button;
   document.querySelector("[data-skill-panel-title]").textContent = node.label;
+  const description = document.querySelector("[data-skill-panel-description]");
+  description.textContent = node.description ?? "";
+  description.hidden = !node.description;
   document.querySelector("[data-skill-panel-level]").textContent =
     `Level ${node.level} of 5 · ${node.category}`;
   renderEvidence(node);

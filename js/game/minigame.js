@@ -126,7 +126,7 @@ export function initMiniGame() {
   const title = document.createElement("h3");
   title.textContent = "BUG HUNT";
   const instructions = document.createElement("p");
-  instructions.textContent = `Squash bugs for +1. Avoid feature decals: they subtract 2. Reach ${TARGET_SCORE} before time expires.`;
+  instructions.textContent = `Squash bugs for +1. Avoid feature decoys: they subtract 2. Reach ${TARGET_SCORE} before time expires.`;
   intro.append(title, instructions);
 
   const hud = document.createElement("div");

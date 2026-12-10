@@ -15,6 +15,7 @@ for (const sentence of profile.about) {
 
 const profileImage = document.querySelector("[data-profile-image]");
 const profileAvatar = document.querySelector("[data-profile-avatar]");
+profileImage.src = profile.photo;
 const initials = profile.name
   .split(/\s+/)
   .map((part) => part.charAt(0))
@@ -22,15 +23,20 @@ const initials = profile.name
   .slice(0, 2)
   .toUpperCase();
 
-profileImage.alt = `${profile.name} profile photo`;
 document.querySelector("[data-profile-initials]").textContent = initials;
 
 function showProfileFallback() {
+  if (!profileImage.dataset.placeholderLoaded) {
+    profileImage.dataset.placeholderLoaded = "true";
+    profileImage.src = "assets/images/profile/me.jpg";
+    return;
+  }
+
   profileImage.hidden = true;
   profileAvatar.hidden = false;
 }
 
-profileImage.addEventListener("error", showProfileFallback, { once: true });
+profileImage.addEventListener("error", showProfileFallback);
 if (profileImage.complete && profileImage.naturalWidth === 0) {
   showProfileFallback();
 }

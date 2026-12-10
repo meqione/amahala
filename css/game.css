@@ -9,10 +9,10 @@
   z-index: 9;
   top: 4.5rem;
   display: grid;
-  padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
-  grid-template-columns: minmax(0, 1fr);
+  padding: 0.5rem max(1rem, calc((100% - 72rem) / 2));
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.65rem 1rem;
+  gap: 0.4rem 0.75rem;
   border-bottom: 1px solid var(--color-border);
   background: rgb(15 18 32 / 94%);
   backdrop-filter: blur(14px);
@@ -27,6 +27,8 @@
 
 .hud-player {
   display: flex;
+  grid-column: 1;
+  grid-row: 1;
   min-width: 0;
   align-items: center;
   gap: 0.55rem;
@@ -67,7 +69,9 @@
 
 .hud-xp {
   display: flex;
-  min-width: 7rem;
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
   align-items: center;
   gap: 0.55rem;
 }
@@ -89,7 +93,9 @@
 }
 
 .hud-achievements {
-  grid-column: 1;
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
   margin: 0;
   color: var(--color-muted);
   font-family: var(--font-mono);
@@ -103,9 +109,9 @@
 
 .hud-actions {
   display: flex;
-  grid-column: 1;
-  justify-content: flex-start;
-  flex-wrap: wrap;
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: flex-end;
   gap: 0.35rem;
 }
 
@@ -135,6 +141,41 @@
 .hud-button-accent:hover {
   color: var(--color-background);
   background: var(--color-neon-green);
+}
+
+.hud-menu {
+  position: relative;
+}
+
+.hud-menu > summary {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+
+.hud-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hud-menu-panel {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  display: grid;
+  min-width: 12rem;
+  padding: 0.45rem;
+  gap: 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  background: var(--color-surface);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 40%);
+}
+
+.hud-menu-panel .hud-button {
+  width: 100%;
+  text-align: left;
 }
 
 .start-screen {
@@ -171,14 +212,17 @@
 
 .start-classic {
   min-height: 2.75rem;
-  border: 0;
-  color: var(--color-muted);
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  color: var(--color-text);
   background: transparent;
   cursor: pointer;
   font-family: var(--font-mono);
 }
 
 .start-classic:hover {
+  border-color: var(--color-cyan);
   color: var(--color-cyan);
 }
 
@@ -310,6 +354,7 @@
 
 .character-photo {
   object-fit: cover;
+  object-position: center 25%;
 }
 
 .character-photo[hidden],
@@ -427,6 +472,18 @@
 .character-loadout {
   display: grid;
   gap: 1.25rem;
+}
+
+.character-inventory {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.character-inventory-category h4 {
+  margin-bottom: 0.45rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
 }
 
 .character-pills {
@@ -626,6 +683,10 @@
   color: var(--color-neon-green);
   font-family: var(--font-mono);
   font-size: 0.75rem;
+}
+
+.skill-panel-description {
+  color: var(--color-muted);
 }
 
 .skill-detail-panel h4 {

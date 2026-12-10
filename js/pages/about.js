@@ -1,6 +1,7 @@
 import { profile } from "../data/profile.js";
 import { skills } from "../data/skills.js";
-import { quests } from "../data/quests.js";
+import { projects } from "../data/projects.js";
+import { getQuestLootText, quests } from "../data/quests.js";
 import { initHUD } from "../game/hud.js";
 import { initSkillTree } from "../game/skilltree.js";
 import { initQuestLog } from "../game/quests.js";
@@ -89,11 +90,15 @@ function renderQuests() {
   questContent.replaceChildren();
 
   for (const quest of quests) {
+    appendElement(questContent, "span", quest.type.toUpperCase(), "quest-type");
     appendElement(questContent, "h3", quest.title);
     appendElement(questContent, "p", quest.period, "quest-period");
     appendElement(questContent, "p", quest.description);
-    appendElement(questContent, "h4", "Loot: what I learned");
-    appendElement(questContent, "p", quest.loot);
+    const lootText = getQuestLootText(quest);
+    if (lootText) {
+      appendElement(questContent, "h4", "Loot: what I learned");
+      appendElement(questContent, "p", lootText);
+    }
   }
 }
 
@@ -119,15 +124,21 @@ function renderCharacterCard() {
 
   const photo = document.querySelector("[data-character-photo]");
   const avatar = document.querySelector("[data-character-avatar]");
-  photo.alt = `${profile.name} profile photo`;
+  photo.src = profile.photo;
   document.querySelector("[data-character-initials]").textContent = getInitials(profile.name);
 
   function showPhotoFallback() {
+    if (!photo.dataset.placeholderLoaded) {
+      photo.dataset.placeholderLoaded = "true";
+      photo.src = "assets/images/profile/me.jpg";
+      return;
+    }
+
     photo.hidden = true;
     avatar.hidden = false;
   }
 
-  photo.addEventListener("error", showPhotoFallback, { once: true });
+  photo.addEventListener("error", showPhotoFallback);
   if (photo.complete && photo.naturalWidth === 0) showPhotoFallback();
 
   const rootSkills = skills.tree.filter((skill) => skill.requires.length === 0).slice(0, 5);
@@ -139,7 +150,7 @@ function renderCharacterCard() {
     const labels = document.createElement("div");
     labels.className = "stat-labels";
     appendElement(labels, "span", skill.label);
-    appendElement(labels, "span", `LV ${skill.level}/5`);
+    appendElement(labels, "span", `Tier ${skill.level}/5`);
 
     const track = document.createElement("div");
     track.className = "stat-track";
@@ -165,12 +176,35 @@ function renderCharacterCard() {
     languageList.append(pill);
   }
 
-  const toolList = document.querySelector("[data-character-tools]");
-  for (const tool of skills.tools) {
-    const chip = document.createElement("li");
-    chip.className = "chip";
-    chip.textContent = tool;
-    toolList.append(chip);
+  const toolInventory = document.querySelector("[data-character-tools]");
+  const toolCategories = [
+    {
+      label: "Code",
+      tools: projects.flatMap((project) => project.tools ?? []),
+    },
+    {
+      label: "Media",
+      tools: projects.flatMap((project) => project.videoTools ?? []),
+    },
+  ];
+
+  for (const category of toolCategories) {
+    const tools = [...new Set(category.tools)];
+    if (tools.length === 0) continue;
+
+    const group = document.createElement("div");
+    group.className = "character-inventory-category";
+    appendElement(group, "h4", category.label);
+    const toolList = document.createElement("ul");
+    toolList.className = "character-pills";
+    for (const toolName of tools) {
+      const chip = document.createElement("li");
+      chip.className = "chip";
+      chip.textContent = toolName;
+      toolList.append(chip);
+    }
+    group.append(toolList);
+    toolInventory.append(group);
   }
 
   const statsContainer = document.querySelector(".character-stats");

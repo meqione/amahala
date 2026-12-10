@@ -177,6 +177,19 @@
   font-size: 0.85rem;
 }
 
+.footer-connect {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.footer-connect:hover {
+  color: var(--color-cyan);
+}
+
 .social-links a {
   display: grid;
   width: 2.75rem;

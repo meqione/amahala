@@ -1,4 +1,4 @@
-import { quests } from "../data/quests.js";
+import { getQuestLootText, quests } from "../data/quests.js";
 import { addXP, claimQuest, getClaimedQuestIds } from "./xp.js";
 
 const section = document.querySelector("[data-quest-log]");
@@ -80,11 +80,16 @@ export function initQuestLog() {
     body.className = "quest-body";
     const description = document.createElement("p");
     description.textContent = quest.description;
-    const lootLabel = document.createElement("h4");
-    lootLabel.textContent = "Loot: what I learned";
-    const loot = document.createElement("p");
-    loot.textContent = quest.loot;
-    body.append(description, lootLabel, loot);
+    body.append(description);
+
+    const lootText = getQuestLootText(quest);
+    if (lootText) {
+      const lootLabel = document.createElement("h4");
+      lootLabel.textContent = "Loot: what I learned";
+      const loot = document.createElement("p");
+      loot.textContent = lootText;
+      body.append(lootLabel, loot);
+    }
 
     const claimedStamp = document.createElement("span");
     claimedStamp.className = "quest-claimed";

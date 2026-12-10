@@ -70,6 +70,9 @@
           </button>
         </header>
         <div class="dialog-content">
+          <div class="dialog-cover-container" data-dialog-cover></div>
+          <div class="dialog-actions" data-dialog-actions></div>
+          <div class="dialog-tool-groups-container" data-detail-tools></div>
           <div class="detail-sections">
             <section>
               <h3>What it is</h3>
@@ -92,25 +95,8 @@
               <p data-detail-result></p>
             </section>
           </div>
-          <section class="dialog-gallery" aria-labelledby="gallery-heading">
-            <h3 id="gallery-heading">Image gallery</h3>
-            <div class="gallery-grid" data-project-gallery></div>
-          </section>
-          <section class="dialog-links" aria-labelledby="project-links-heading">
-            <h3 id="project-links-heading">Links</h3>
-            <ul data-project-links></ul>
-          </section>
         </div>
       </div>
-    </dialog>
-    <dialog class="lightbox-dialog" aria-label="Project image" data-lightbox-dialog>
-      <button class="dialog-close lightbox-close" type="button" aria-label="Close image" data-lightbox-close>
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <figure>
-        <img alt="Project image unavailable" hidden data-lightbox-image>
-        <figcaption data-lightbox-caption></figcaption>
-      </figure>
     </dialog>
     <footer class="site-footer">
       <div class="container footer-inner">
@@ -128,7 +114,7 @@
             </a>
           </li>
         </ul>
-        <a class="footer-connect" href="connect.html">Connect ↗</a>
+        <a class="footer-connect" href="connect.html">Connect</a>
       </div>
     </footer>
   </body>

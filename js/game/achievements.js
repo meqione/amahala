@@ -63,7 +63,7 @@ export function render() {
 
     const hint = document.createElement("p");
     hint.textContent = unlocked.has(achievement.id)
-      ? `${achievement.title} · +${achievement.xpReward} XP`
+      ? `${achievement.hint} · +${achievement.xpReward} XP`
       : achievement.hint;
 
     card.append(icon, title, hint);

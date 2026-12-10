@@ -5,25 +5,12 @@ const projectGrid = document.querySelector("[data-project-grid]");
 const filterContainer = document.querySelector("[data-project-filters]");
 const filterStatus = document.querySelector("[data-filter-status]");
 const projectDialog = document.querySelector("[data-project-dialog]");
-const lightboxDialog = document.querySelector("[data-lightbox-dialog]");
 const projectCards = new Map();
 let activeFilter = "all";
-let activeProject = null;
 let returnFocusTarget = null;
-let galleryReturnFocusTarget = null;
-let switchingToLightbox = false;
 
 function isMissingValue(value) {
   return typeof value !== "string" || value.trim() === "";
-}
-
-function hasImageSource(image) {
-  return (
-    Boolean(image?.src) &&
-    !isMissingValue(image.src) &&
-    !image.src.startsWith("/") &&
-    !/^[a-z][a-z\d+.-]*:/i.test(image.src)
-  );
 }
 
 function createImagePlaceholder(label, className) {
@@ -35,36 +22,84 @@ function createImagePlaceholder(label, className) {
   return placeholder;
 }
 
-function addCover(project) {
+function addCover(project, className = "project-cover") {
   const cover = document.createElement("figure");
-  cover.className = "project-cover";
-  const imageData = project.images?.[0];
+  cover.className = className;
+  const placeholderLabel = `${project.title} cover unavailable`;
 
-  if (!hasImageSource(imageData)) {
+  if (isMissingValue(project.cover) || project.cover.startsWith("/") || /^[a-z][a-z\d+.-]*:/i.test(project.cover)) {
     cover.append(
-      createImagePlaceholder(
-        imageData?.alt ?? "Project image not provided",
-        "image-placeholder",
-      ),
+      createImagePlaceholder(placeholderLabel, "image-placeholder"),
     );
     return cover;
   }
 
   const image = document.createElement("img");
-  image.src = imageData.src;
-  image.alt = imageData.alt;
+  image.src = project.cover;
+  image.alt = `${project.title} cover`;
   image.loading = "lazy";
   image.addEventListener(
     "error",
     () => {
       cover.replaceChildren(
-        createImagePlaceholder(imageData.alt, "image-placeholder"),
+        createImagePlaceholder(placeholderLabel, "image-placeholder"),
       );
     },
     { once: true },
   );
   cover.append(image);
   return cover;
+}
+
+function createYouTubeLink(project, className, label) {
+  if (isMissingValue(project.youtube)) return null;
+
+  const link = document.createElement("a");
+  link.className = className;
+  link.href = project.youtube;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = label;
+  return link;
+}
+
+function createToolList(tools, className, chipClass = "chip") {
+  if (!Array.isArray(tools) || tools.length === 0) return null;
+
+  const list = document.createElement("ul");
+  list.className = className;
+  for (const tool of tools) {
+    const item = document.createElement("li");
+    item.className = chipClass;
+    item.textContent = tool;
+    list.append(item);
+  }
+  return list;
+}
+
+function createToolGroups(project, className = "project-tool-groups") {
+  const groups = document.createElement("div");
+  groups.className = className;
+
+  const tools = createToolList(project.tools, "project-tools");
+  if (tools) groups.append(tools);
+
+  const videoTools = createToolList(
+    project.videoTools,
+    "project-tools project-video-tags",
+    "chip video-tool-chip",
+  );
+  if (videoTools) {
+    const videoGroup = document.createElement("div");
+    videoGroup.className = "project-video-tools";
+    const label = document.createElement("span");
+    label.className = "project-video-label";
+    label.textContent = "Video:";
+    videoGroup.append(label, videoTools);
+    groups.append(videoGroup);
+  }
+
+  return groups.childElementCount > 0 ? groups : null;
 }
 
 function createProjectCard(project) {
@@ -84,22 +119,26 @@ function createProjectCard(project) {
   description.className = "project-card-description";
   description.textContent = project.description;
 
-  const tools = document.createElement("ul");
-  tools.className = "project-tools";
-  for (const tool of project.tools) {
-    const item = document.createElement("li");
-    item.className = "chip";
-    item.textContent = tool;
-    tools.append(item);
-  }
-
   const detailsButton = document.createElement("button");
   detailsButton.className = "button details-button";
   detailsButton.type = "button";
   detailsButton.textContent = "Details";
   detailsButton.addEventListener("click", () => openProject(project, detailsButton));
 
-  body.append(title, description, tools, detailsButton);
+  const actions = document.createElement("div");
+  actions.className = "project-card-actions";
+  actions.append(detailsButton);
+  const youtubeLink = createYouTubeLink(
+    project,
+    "button button-secondary youtube-card-button",
+    "YouTube ↗",
+  );
+  if (youtubeLink) actions.append(youtubeLink);
+
+  body.append(title, description);
+  const toolGroups = createToolGroups(project);
+  if (toolGroups) body.append(toolGroups);
+  body.append(actions);
   card.append(body);
   projectCards.set(project.id, { card, project });
   return card;
@@ -114,7 +153,9 @@ function setProjectFilter(tag) {
 
   let visibleCount = 0;
   for (const { card, project } of projectCards.values()) {
-    const matches = tag === "all" || project.tools.includes(tag);
+    const matches =
+      tag === "all" ||
+      [...(project.tools ?? []), ...(project.videoTools ?? [])].includes(tag);
     card.hidden = !matches;
     if (matches) visibleCount += 1;
   }
@@ -135,7 +176,14 @@ function addFilterButton(label, tag) {
 
 function renderFilters() {
   addFilterButton("All", "all");
-  const tools = [...new Set(projects.flatMap((project) => project.tools))];
+  const tools = [
+    ...new Set(
+      projects.flatMap((project) => [
+        ...(project.tools ?? []),
+        ...(project.videoTools ?? []),
+      ]),
+    ),
+  ];
   for (const tool of tools) {
     addFilterButton(tool, tool);
   }
@@ -146,86 +194,44 @@ function setDetailText(selector, value) {
   document.querySelector(selector).textContent = value;
 }
 
-function addGalleryPlaceholder(imageData) {
-  const label = imageData?.alt ?? "Project image not provided";
-  return createImagePlaceholder(label, "gallery-placeholder");
+function setDetailSection(selector, value, keepVisible = false) {
+  const paragraph = document.querySelector(selector);
+  const text = typeof value === "string" ? value.trim() : "";
+  const isMissing = text === "" || /^not specified\.?$/i.test(text);
+  paragraph.textContent = isMissing && keepVisible ? "Coming soon." : text;
+  paragraph.closest("section").hidden = isMissing && !keepVisible;
 }
 
-function openLightbox(imageData, trigger) {
-  galleryReturnFocusTarget = trigger;
-  const lightboxImage = document.querySelector("[data-lightbox-image]");
-  lightboxImage.src = imageData.src;
-  lightboxImage.alt = imageData.alt;
-  document.querySelector("[data-lightbox-caption]").textContent = imageData.alt;
-
-  switchingToLightbox = true;
-  projectDialog.close();
-  lightboxDialog.showModal();
-  document.querySelector("[data-lightbox-close]").focus();
+function renderDetailCover(project) {
+  const container = document.querySelector("[data-dialog-cover]");
+  container.replaceChildren(addCover(project, "project-cover dialog-project-cover"));
 }
 
-function renderGallery(project) {
-  const gallery = document.querySelector("[data-project-gallery]");
-  gallery.replaceChildren();
-
-  for (const imageData of project.images ?? []) {
-    if (!hasImageSource(imageData)) {
-      gallery.append(addGalleryPlaceholder(imageData));
-      continue;
-    }
-
-    const button = document.createElement("button");
-    button.className = "gallery-item";
-    button.type = "button";
-    button.setAttribute("aria-label", `Open image: ${imageData.alt}`);
-
-    const image = document.createElement("img");
-    image.src = imageData.src;
-    image.alt = imageData.alt;
-    image.loading = "lazy";
-    image.addEventListener(
-      "error",
-      () => button.replaceWith(addGalleryPlaceholder(imageData)),
-      { once: true },
-    );
-    button.append(image);
-    button.addEventListener("click", () => openLightbox(imageData, button));
-    gallery.append(button);
-  }
-}
-
-function renderLinks(project) {
-  const linksList = document.querySelector("[data-project-links]");
-  linksList.replaceChildren();
-
-  for (const [label, url] of Object.entries(project.links ?? {})) {
-    const item = document.createElement("li");
-    const displayLabel = label === "repository" ? "Repository" : "Demo";
-
-    if (url && !isMissingValue(url)) {
-      const link = document.createElement("a");
-      link.href = url;
-      link.textContent = displayLabel;
-      item.append(link);
-    } else {
-      item.textContent = `${displayLabel}: ${url}`;
-    }
-
-    linksList.append(item);
-  }
+function renderDetailTools(project) {
+  const container = document.querySelector("[data-detail-tools]");
+  container.replaceChildren();
+  const toolGroups = createToolGroups(project, "project-tool-groups dialog-tool-groups");
+  if (toolGroups) container.append(toolGroups);
 }
 
 function openProject(project, trigger) {
-  activeProject = project;
   returnFocusTarget = trigger;
   setDetailText("[data-dialog-title]", project.title);
-  setDetailText("[data-detail-description]", project.description);
-  setDetailText("[data-detail-role]", project.role);
-  setDetailText("[data-detail-learned]", project.learned);
-  setDetailText("[data-detail-challenges]", project.challenges);
-  setDetailText("[data-detail-result]", project.result);
-  renderGallery(project);
-  renderLinks(project);
+  setDetailSection("[data-detail-description]", project.description);
+  setDetailSection("[data-detail-role]", project.role);
+  setDetailSection("[data-detail-learned]", project.learned);
+  setDetailSection("[data-detail-challenges]", project.challenges, true);
+  setDetailSection("[data-detail-result]", project.result, true);
+  renderDetailCover(project);
+  renderDetailTools(project);
+  const actions = document.querySelector("[data-dialog-actions]");
+  actions.replaceChildren();
+  const youtubeLink = createYouTubeLink(
+    project,
+    "button",
+    "Watch on YouTube ↗",
+  );
+  if (youtubeLink) actions.append(youtubeLink);
   projectDialog.showModal();
   document.querySelector("[data-dialog-close]").focus();
 
@@ -277,41 +283,14 @@ projectDialog.addEventListener("keydown", (event) => {
   trapTabKey(projectDialog, event);
 });
 
-lightboxDialog.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    event.preventDefault();
-    lightboxDialog.close();
-    return;
-  }
-
-  trapTabKey(lightboxDialog, event);
-});
-
 projectDialog.addEventListener("click", (event) => {
   if (event.target === projectDialog) projectDialog.close();
 });
 
 projectDialog.addEventListener("close", () => {
-  if (switchingToLightbox) {
-    switchingToLightbox = false;
-    return;
-  }
-
-  activeProject = null;
   if (returnFocusTarget?.isConnected) returnFocusTarget.focus();
-});
-
-lightboxDialog.addEventListener("close", () => {
-  if (!activeProject) return;
-
-  projectDialog.showModal();
-  if (galleryReturnFocusTarget?.isConnected) galleryReturnFocusTarget.focus();
 });
 
 document.querySelector("[data-dialog-close]").addEventListener("click", () => {
   projectDialog.close();
-});
-
-document.querySelector("[data-lightbox-close]").addEventListener("click", () => {
-  lightboxDialog.close();
 });

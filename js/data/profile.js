@@ -1,9 +1,10 @@
 export const profile = {
   name: "Maharram Verdiyev",
+  photo: "assets/images/profile/IMG_7396.jpg",
   classTitle: "Portfolio profile",
-  tagline: "pulsuzlara ver",
+  tagline: "meqi/one",
   about: [
-    "I'm Maharram Verdiyev, a guy trying to survive in Binaqadi while working towards his future—and yes, you're currently on his profile...",
+    "I'm Maharram Verdiyev, a guy trying to survive in Binagadi while working towards his future—and yes, you're currently on his profile...",
   ],
   callToAction: "Click for a free → ||HUG||",
   currently:

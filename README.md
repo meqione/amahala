@@ -13,7 +13,7 @@ A small personal portfolio for my work, learning, and projects. Built for SITE 1
 - Classic resume view that can be opened in print mode or downloaded as a PDF when `assets/docs/resume.pdf` is added.
 - Secret terminal with commands, theme choices, Konami easter egg, XP, and confetti.
 - Projects page with tool filters, detail dialogs, image galleries, and lightboxes.
-- Connect page with social cards, copy-handle controls, GitHub stats, and platform XP.
+- Connect page with social cards, GitHub stats, and platform XP.
 - Shared mobile navigation, keyboard focus, reduced-motion support, saved progress, toasts, and responsive layouts.
 
 ## Tech stack

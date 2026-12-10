@@ -127,6 +127,24 @@
   gap: 0.5rem;
 }
 
+.quest-filter {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.quest-filter:hover,
+.quest-filter[aria-pressed="true"] {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
 .quest-timeline {
   position: relative;
   display: grid;
@@ -328,8 +346,7 @@
 
 .quest-filter,
 .boss-skip,
-.start-classic,
-.copy-handle {
+.start-classic {
   min-height: 44px;
 }
 
@@ -717,8 +734,7 @@
 
 .quest-filter,
 .boss-skip,
-.start-classic,
-.copy-handle {
+.start-classic {
   min-height: 44px;
 }
 
