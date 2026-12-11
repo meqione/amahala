@@ -177,10 +177,18 @@ function renderCharacterCard() {
   }
 
   const toolInventory = document.querySelector("[data-character-tools]");
+  const projectTools = projects.flatMap((project) => project.tools ?? []);
+  const hardwareTools = ["Breadboard", "Circuits", "Transistors", "LEGO Mindstorms EV3"];
   const toolCategories = [
     {
+      label: "Hardware/Electronics",
+      tools: projectTools.filter((tool) => hardwareTools.includes(tool)),
+    },
+    {
       label: "Code",
-      tools: projects.flatMap((project) => project.tools ?? []),
+      tools: projectTools
+        .filter((tool) => /^MakeCode/i.test(tool))
+        .map(() => "MakeCode"),
     },
     {
       label: "Media",

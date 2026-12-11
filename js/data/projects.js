@@ -7,7 +7,7 @@ export const projects = [
     description:
       "Explores the fundamentals of digital logic by constructing three logic gates in the laboratory: NOT, AND, and OR.",
     role: "Editor & Cameraman",
-    tools: [],
+    tools: ["Breadboard", "Circuits", "Transistors"],
     videoTools: ["DaVinci Resolve", "iPhone 16 Pro"],
     learned:
       "I learned to build logic gates and about their role in processing binary inputs and producing outputs.",
@@ -22,7 +22,7 @@ export const projects = [
     description:
       "Taught one lesson to a community with limited access to technology.",
     role: "Editor & Cameraman & Educator",
-    tools: [],
+    tools: ["MakeCode"],
     videoTools: ["DaVinci Resolve", "iPhone 16 Pro"],
     learned: "I learned how to be a pedagogue and how hard it is.",
     challenges: "",
