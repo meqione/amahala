@@ -1,4 +1,4 @@
-import { formatLanguage, profile } from "../data/profile.js";
+import { appendProfileText, formatLanguage, profile } from "../data/profile.js";
 import { skills } from "../data/skills.js";
 import { getProjectToolCategories } from "../data/projects.js";
 import { getQuestLootText, quests } from "../data/quests.js";
@@ -46,7 +46,8 @@ function renderCharacter() {
   for (const sentence of profile.about) appendElement(character, "p", sentence);
 
   appendElement(character, "h3", "Currently");
-  appendElement(character, "p", profile.currently);
+  const currentlyParagraph = appendElement(character, "p", "");
+  appendProfileText(currentlyParagraph, profile.currently);
 
   appendElement(character, "h3", "Education");
   const education = profile.education ?? {};

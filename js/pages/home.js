@@ -1,10 +1,13 @@
-import { profile } from "../data/profile.js";
+import { appendProfileText, profile } from "../data/profile.js";
 import { projects } from "../data/projects.js";
 import { getGameState, getXPProgress } from "../game/xp.js";
 
 document.querySelector("[data-profile-name]").textContent = profile.name;
 document.querySelector("[data-profile-tagline]").textContent = profile.tagline;
-document.querySelector("[data-profile-currently]").textContent = profile.currently;
+
+const currentlyElement = document.querySelector("[data-profile-currently]");
+currentlyElement.replaceChildren();
+appendProfileText(currentlyElement, profile.currently);
 
 const aboutContainer = document.querySelector("[data-profile-about]");
 for (const sentence of profile.about) {

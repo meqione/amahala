@@ -36,3 +36,22 @@ export function formatLanguage(language) {
   if (!level) return name;
   return level.toLowerCase() === "native" ? `${name} (Native)` : `${name} ${level}`;
 }
+
+export function appendProfileText(parent, text) {
+  if (!parent || typeof text !== "string") return;
+
+  const parts = text.split(/(8008gear)/g);
+  for (const part of parts) {
+    if (part === "8008gear") {
+      const link = document.createElement("a");
+      link.href = "https://8008gear.com";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "brand-link";
+      link.textContent = "8008gear";
+      parent.append(link);
+    } else if (part) {
+      parent.append(document.createTextNode(part));
+    }
+  }
+}
