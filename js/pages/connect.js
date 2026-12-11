@@ -5,6 +5,12 @@ import { recordPlatformClick, getClickedPlatformIds } from "../game/xp.js";
 const grid = document.querySelector("[data-social-grid]");
 const status = document.querySelector("[data-connect-status]");
 
+function getSafeText(value) {
+  return typeof value === "string" && value.trim() !== "" && !/^(undefined|null)$/i.test(value.trim())
+    ? value.trim()
+    : "";
+}
+
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
@@ -60,12 +66,20 @@ function renderSocialCard(social) {
   const card = document.createElement("article");
   card.className = "social-card";
 
+  const platformText = getSafeText(social.platform);
+  const handleText = getSafeText(social.handle);
+  const descriptionText = getSafeText(social.description);
+  const actionText = getSafeText(social.action);
+  const urlText = getSafeText(social.url);
+
   const link = document.createElement("a");
   link.className = "social-card-link";
-  link.href = social.url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.setAttribute("aria-label", `Open ${social.platform} for ${social.handle} in a new tab`);
+  if (urlText) {
+    link.href = urlText;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  link.setAttribute("aria-label", `Open ${platformText || "social profile"}${handleText ? ` for ${handleText}` : ""} in a new tab`);
 
   const icon = document.createElement("span");
   icon.className = "social-card-icon";
@@ -74,17 +88,17 @@ function renderSocialCard(social) {
   const body = document.createElement("div");
   body.className = "social-card-body";
   const platform = document.createElement("h2");
-  platform.textContent = social.platform;
+  platform.textContent = platformText;
   const handle = document.createElement("p");
   handle.className = "social-card-handle";
-  handle.textContent = social.handle;
+  handle.textContent = handleText;
   const description = document.createElement("p");
-  description.textContent = social.description;
+  description.textContent = descriptionText;
   body.append(platform, handle, description);
 
   const action = document.createElement("span");
   action.className = "button social-card-action";
-  action.textContent = `${social.action} ↗`;
+  action.textContent = actionText ? `${actionText} ↗` : "";
   link.append(icon, body, action);
 
   link.addEventListener("click", () => {

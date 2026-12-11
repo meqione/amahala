@@ -1,6 +1,6 @@
-import { profile } from "../data/profile.js";
+import { formatLanguage, profile } from "../data/profile.js";
 import { skills } from "../data/skills.js";
-import { projects } from "../data/projects.js";
+import { getProjectToolCategories } from "../data/projects.js";
 import { getQuestLootText, quests } from "../data/quests.js";
 import { initHUD } from "../game/hud.js";
 import { initSkillTree } from "../game/skilltree.js";
@@ -49,28 +49,28 @@ function renderCharacter() {
   appendElement(character, "p", profile.currently);
 
   appendElement(character, "h3", "Education");
-  appendElement(
-    character,
-    "p",
-    `${profile.education.status} at ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`,
-  );
+  const education = profile.education ?? {};
+  const status = typeof education.status === "string" ? education.status.trim() : "";
+  const institution = typeof education.institution === "string" ? education.institution.trim() : "";
+  const program = typeof education.program === "string" ? education.program.trim() : "";
+  let educationText = "Education information unavailable.";
+  if (status && institution) {
+    educationText = `${status} at ${institution}`;
+  } else if (status) {
+    educationText = status;
+  } else if (institution) {
+    educationText = institution;
+  }
+  if (program && educationText !== "Education information unavailable.") {
+    educationText += `, ${program}`;
+  }
+  if (educationText !== "Education information unavailable." && !/[.!?]$/.test(educationText)) {
+    educationText += ".";
+  }
+  appendElement(character, "p", educationText);
 
   appendElement(character, "h3", "Interests");
   appendElement(character, "p", profile.interests);
-  appendElement(character, "h3", "Fun facts");
-  appendList(character, profile.funFacts);
-
-  const links = document.createElement("ul");
-  links.className = "resume-links";
-  for (const [label, url] of Object.entries(profile.links)) {
-    const item = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = url;
-    link.textContent = label === "github" ? "GitHub" : "LinkedIn";
-    item.append(link);
-    links.append(item);
-  }
-  character.append(links);
 }
 
 function renderSkills() {
@@ -78,11 +78,16 @@ function renderSkills() {
   skillContent.replaceChildren();
 
   appendElement(skillContent, "h3", "Languages");
-  appendList(skillContent, skills.languages.map(({ name, level }) => `${name} ${level}`));
+  appendList(skillContent, profile.languages
+    .map(formatLanguage)
+    .filter((language) => language));
   appendElement(skillContent, "h3", "Areas");
   appendList(skillContent, skills.areas);
   appendElement(skillContent, "h3", "Tools");
-  appendList(skillContent, skills.tools);
+  for (const category of getProjectToolCategories()) {
+    appendElement(skillContent, "h4", category.label);
+    appendList(skillContent, category.tools);
+  }
 }
 
 function renderQuests() {
@@ -90,10 +95,14 @@ function renderQuests() {
   questContent.replaceChildren();
 
   for (const quest of quests) {
-    appendElement(questContent, "span", quest.type.toUpperCase(), "quest-type");
-    appendElement(questContent, "h3", quest.title);
-    appendElement(questContent, "p", quest.period, "quest-period");
-    appendElement(questContent, "p", quest.description);
+    const type = typeof quest.type === "string" ? quest.type.trim() : "";
+    const title = typeof quest.title === "string" ? quest.title.trim() : "";
+    const period = typeof quest.period === "string" ? quest.period.trim() : "";
+    const description = typeof quest.description === "string" ? quest.description.trim() : "";
+    if (type) appendElement(questContent, "span", type.toUpperCase(), "quest-type");
+    if (title) appendElement(questContent, "h3", title);
+    if (period) appendElement(questContent, "p", period, "quest-period");
+    if (description) appendElement(questContent, "p", description);
     const lootText = getQuestLootText(quest);
     if (lootText) {
       appendElement(questContent, "h4", "Loot: what I learned");
@@ -169,43 +178,25 @@ function renderCharacterCard() {
   }
 
   const languageList = document.querySelector("[data-character-languages]");
-  for (const language of skills.languages) {
+  languageList.replaceChildren();
+  for (const language of profile.languages ?? []) {
+    const label = formatLanguage(language);
+    if (!label) continue;
     const pill = document.createElement("li");
     pill.className = "chip";
-    pill.textContent = `${language.name} ${language.level}`;
+    pill.textContent = label;
     languageList.append(pill);
   }
 
   const toolInventory = document.querySelector("[data-character-tools]");
-  const projectTools = projects.flatMap((project) => project.tools ?? []);
-  const hardwareTools = ["Breadboard", "Circuits", "Transistors", "LEGO Mindstorms EV3"];
-  const toolCategories = [
-    {
-      label: "Hardware/Electronics",
-      tools: projectTools.filter((tool) => hardwareTools.includes(tool)),
-    },
-    {
-      label: "Code",
-      tools: projectTools
-        .filter((tool) => /^MakeCode/i.test(tool))
-        .map(() => "MakeCode"),
-    },
-    {
-      label: "Media",
-      tools: projects.flatMap((project) => project.videoTools ?? []),
-    },
-  ];
-
-  for (const category of toolCategories) {
-    const tools = [...new Set(category.tools)];
-    if (tools.length === 0) continue;
-
+  toolInventory.replaceChildren();
+  for (const category of getProjectToolCategories()) {
     const group = document.createElement("div");
     group.className = "character-inventory-category";
     appendElement(group, "h4", category.label);
     const toolList = document.createElement("ul");
     toolList.className = "character-pills";
-    for (const toolName of tools) {
+    for (const toolName of category.tools) {
       const chip = document.createElement("li");
       chip.className = "chip";
       chip.textContent = toolName;
@@ -293,3 +284,16 @@ document.querySelector("[data-return-to-game]").addEventListener("click", () => 
   setClassicView(false);
   applyViewMode(false);
 });
+
+const characterLinks = document.querySelector("[data-character-links]");
+if (characterLinks) {
+  for (const [label, url] of Object.entries(profile.links ?? {})) {
+    if (typeof url !== "string" || url.trim() === "" || /^(undefined|null)$/i.test(url.trim())) continue;
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = url.trim();
+    link.textContent = label === "github" ? "GitHub" : "LinkedIn";
+    item.append(link);
+    characterLinks.append(item);
+  }
+}

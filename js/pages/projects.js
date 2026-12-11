@@ -10,7 +10,7 @@ let activeFilter = "all";
 let returnFocusTarget = null;
 
 function isMissingValue(value) {
-  return typeof value !== "string" || value.trim() === "";
+  return value == null || typeof value !== "string" || value.trim() === "" || /^(undefined|null)$/i.test(value.trim());
 }
 
 function createImagePlaceholder(label, className) {
@@ -191,13 +191,14 @@ function renderFilters() {
 }
 
 function setDetailText(selector, value) {
-  document.querySelector(selector).textContent = value;
+  const element = document.querySelector(selector);
+  element.textContent = isMissingValue(value) ? "" : value.trim();
 }
 
 function setDetailSection(selector, value, keepVisible = false) {
   const paragraph = document.querySelector(selector);
   const text = typeof value === "string" ? value.trim() : "";
-  const isMissing = text === "" || /^not specified\.?$/i.test(text);
+  const isMissing = isMissingValue(text) || /^(undefined|null)$/i.test(text);
   paragraph.textContent = isMissing && keepVisible ? "Coming soon." : text;
   paragraph.closest("section").hidden = isMissing && !keepVisible;
 }

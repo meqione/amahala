@@ -1,6 +1,6 @@
-import { profile } from "../data/profile.js";
+import { formatLanguage, profile } from "../data/profile.js";
 import { skills } from "../data/skills.js";
-import { quests } from "../data/quests.js";
+import { getProjectToolCategories } from "../data/projects.js";
 import {
   addXP,
   isBossDefeated,
@@ -51,21 +51,37 @@ function createResumeReward(container) {
   const educationTitle = document.createElement("h3");
   educationTitle.textContent = "Education";
   const educationText = document.createElement("p");
-  educationText.textContent = `${profile.education.status}: ${profile.education.institution}, ${profile.education.program}. ${profile.education.years}`;
+  const educationData = profile.education ?? {};
+  const status = typeof educationData.status === "string" ? educationData.status.trim() : "";
+  const institution = typeof educationData.institution === "string" ? educationData.institution.trim() : "";
+  const program = typeof educationData.program === "string" ? educationData.program.trim() : "";
+  let educationLabel = "Education information unavailable.";
+  if (status && institution) educationLabel = `${status} at ${institution}`;
+  else if (status) educationLabel = status;
+  else if (institution) educationLabel = institution;
+  if (program && educationLabel !== "Education information unavailable.") educationLabel += `, ${program}`;
+  if (educationLabel !== "Education information unavailable." && !/[.!?]$/.test(educationLabel)) educationLabel += ".";
+  educationText.textContent = educationLabel;
   education.append(educationTitle, educationText);
 
   const skillsSection = document.createElement("section");
   const skillsTitle = document.createElement("h3");
   skillsTitle.textContent = "Skills";
   const skillsText = document.createElement("p");
-  skillsText.textContent = [...skills.areas, ...skills.tools].join(" · ");
+  const toolLabels = getProjectToolCategories().flatMap((category) => category.tools);
+  skillsText.textContent = [...skills.areas, ...toolLabels]
+    .filter((value) => typeof value === "string" && value.trim() !== "")
+    .join(" · ");
   skillsSection.append(skillsTitle, skillsText);
 
   const languages = document.createElement("section");
   const languagesTitle = document.createElement("h3");
   languagesTitle.textContent = "Languages";
   const languagesText = document.createElement("p");
-  languagesText.textContent = skills.languages.map((item) => `${item.name} ${item.level}`).join(" · ");
+  languagesText.textContent = (profile.languages ?? [])
+    .map(formatLanguage)
+    .filter(Boolean)
+    .join(" · ");
   languages.append(languagesTitle, languagesText);
 
   const activities = document.createElement("section");
@@ -73,8 +89,13 @@ function createResumeReward(container) {
   activitiesTitle.textContent = "Activities";
   const activityList = document.createElement("ul");
   for (const quest of quests) {
+    const title = typeof quest.title === "string" ? quest.title.trim() : "";
+    const period = typeof quest.period === "string" ? quest.period.trim() : "";
+    const description = typeof quest.description === "string" ? quest.description.trim() : "";
+    const parts = [title, period, description].filter(Boolean);
+    if (parts.length === 0) continue;
     const item = document.createElement("li");
-    item.textContent = `${quest.title} — ${quest.period}; ${quest.description}`;
+    item.textContent = parts.join(" — ");
     activityList.append(item);
   }
   activities.append(activitiesTitle, activityList);
@@ -83,11 +104,12 @@ function createResumeReward(container) {
   const linksTitle = document.createElement("h3");
   linksTitle.textContent = "Links";
   const linksList = document.createElement("ul");
-  for (const [label, url] of Object.entries(profile.links)) {
+  for (const [label, url] of Object.entries(profile.links ?? {})) {
+    if (typeof url !== "string" || url.trim() === "" || /^(undefined|null)$/i.test(url.trim())) continue;
     const item = document.createElement("li");
     const link = document.createElement("a");
-    link.href = url;
-    link.textContent = `${label === "github" ? "GitHub" : "LinkedIn"}: ${url}`;
+    link.href = url.trim();
+    link.textContent = `${label === "github" ? "GitHub" : "LinkedIn"}: ${url.trim()}`;
     item.append(link);
     linksList.append(item);
   }

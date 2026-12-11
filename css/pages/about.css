@@ -244,7 +244,7 @@
 }
 
 .quest-body p { margin: 0.65rem 0 0; color: var(--color-muted); }
-.quest-body h4 { margin: 0.7rem 0 -0.25rem; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.72rem; }
+.quest-body h4 { margin: 0.75rem 0 0.35rem; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.75rem; }
 
 .quest-claimed {
   width: fit-content;
@@ -632,7 +632,7 @@
 }
 
 .quest-body p { margin: 0.65rem 0 0; color: var(--color-muted); }
-.quest-body h4 { margin: 0.7rem 0 -0.25rem; color: var(--color-cyan); font-family: var(--font-mono); font-size: 0.72rem; }
+.quest-body h4 { margin: 0.75rem 0 0.35rem; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.75rem; }
 
 .quest-claimed {
   width: fit-content;

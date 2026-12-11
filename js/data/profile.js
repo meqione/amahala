@@ -14,11 +14,25 @@ export const profile = {
     program: "BSM'30 program",
     status: "Currently pursuing undergraduate studies",
   },
+  languages: [
+    { name: "Azerbaijani", level: "Native" },
+    { name: "English", level: "B2" },
+    { name: "Turkish", level: "B1" },
+    { name: "Russian", level: "A2" },
+  ],
   interests:
     "In my free time, I enjoy watching movies, listening to music, and playing video games. When I'm free from any kind of pressure, especially academic pressure, I prefer spending my time reading books.",
-  funFacts: [],
   links: {
     github: "https://github.com/meqione",
     linkedin: "https://az.linkedin.com/in/maharram-verdiyev-018414382",
   },
 };
+
+export function formatLanguage(language) {
+  if (!language || typeof language.name !== "string") return "";
+  const name = language.name.trim();
+  const level = typeof language.level === "string" ? language.level.trim() : "";
+  if (!name) return "";
+  if (!level) return name;
+  return level.toLowerCase() === "native" ? `${name} (Native)` : `${name} ${level}`;
+}

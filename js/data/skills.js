@@ -1,9 +1,4 @@
 export const skills = {
-  languages: [
-    { name: "Azerbaijani", level: "C2" },
-    { name: "English", level: "B2" },
-    { name: "Turkish", level: "B1" },
-  ],
   areas: [
     "Pursuing growth in cybersecurity",
     "Building NOT, AND, and OR logic gates",
@@ -11,7 +6,6 @@ export const skills = {
     "Dance instruction; qualified to teach dance classes as a professional dancer",
     "Editing and camerawork",
   ],
-  tools: ["DaVinci Resolve", "iPhone 16 Pro", "MakeCode (JavaScript)"],
   // Tree levels are game progression ranks, not self-assessed proficiency.
   tree: [
     {

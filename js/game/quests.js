@@ -56,31 +56,54 @@ export function initQuestLog() {
 
     const badges = document.createElement("div");
     badges.className = "quest-badges";
-    const typeBadge = document.createElement("span");
-    typeBadge.className = `quest-type quest-type-${quest.type}`;
-    typeBadge.textContent = quest.type;
-    const statusBadge = document.createElement("span");
-    statusBadge.className = `quest-status quest-status-${quest.status}`;
-    statusBadge.textContent = quest.status;
-    badges.append(typeBadge, statusBadge);
+    const type = typeof quest.type === "string" ? quest.type.trim() : "";
+    const status = typeof quest.status === "string" ? quest.status.trim() : "";
+    if (type) {
+      const typeBadge = document.createElement("span");
+      typeBadge.className = `quest-type quest-type-${type}`;
+      typeBadge.textContent = type;
+      badges.append(typeBadge);
+    }
+    if (status) {
+      const statusBadge = document.createElement("span");
+      statusBadge.className = `quest-status quest-status-${status}`;
+      statusBadge.textContent = status;
+      badges.append(statusBadge);
+    }
 
-    const reward = document.createElement("span");
-    reward.className = "quest-reward";
-    reward.textContent = `+${quest.xpReward} XP`;
-    top.append(badges, reward);
+    if (typeof quest.xpReward === "number") {
+      const reward = document.createElement("span");
+      reward.className = "quest-reward";
+      reward.textContent = `+${quest.xpReward} XP`;
+      top.append(badges, reward);
+    } else {
+      top.append(badges);
+    }
 
-    const title = document.createElement("h3");
-    title.textContent = quest.title;
-    const period = document.createElement("p");
-    period.className = "quest-period";
-    period.textContent = quest.period;
-    summary.append(top, title, period);
+    const titleText = typeof quest.title === "string" ? quest.title.trim() : "";
+    if (titleText) {
+      const title = document.createElement("h3");
+      title.textContent = titleText;
+      summary.append(top, title);
+    } else {
+      summary.append(top);
+    }
+    const periodText = typeof quest.period === "string" ? quest.period.trim() : "";
+    if (periodText) {
+      const period = document.createElement("p");
+      period.className = "quest-period";
+      period.textContent = periodText;
+      summary.append(period);
+    }
 
     const body = document.createElement("div");
     body.className = "quest-body";
-    const description = document.createElement("p");
-    description.textContent = quest.description;
-    body.append(description);
+    const descriptionText = typeof quest.description === "string" ? quest.description.trim() : "";
+    if (descriptionText) {
+      const description = document.createElement("p");
+      description.textContent = descriptionText;
+      body.append(description);
+    }
 
     const lootText = getQuestLootText(quest);
     if (lootText) {

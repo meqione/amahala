@@ -283,6 +283,7 @@
 .detail-sections p {
   margin: 0;
   color: var(--color-muted);
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 42rem) {
