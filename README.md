@@ -2,7 +2,7 @@
 
 A small personal portfolio for my work, learning, and projects. Built for SITE 1101 Individual Project 04.
 
-**Live site:** https://github.com/meqione/amahala
+**Live site:** [https://github.com/meqione/amahala](https://meqione.github.io/amahala/)
 
 ![Portfolio preview](assets/images/readme-preview.png)
 
